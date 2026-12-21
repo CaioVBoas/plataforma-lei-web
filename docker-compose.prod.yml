@@ -13,6 +13,12 @@ services:
       - '${WEB_PORT:-80}:80'
     networks:
       - plataforma_lei_net
+    # Rotação de logs: sem isso o json-file cresce sem limite no disco da VM
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
 
 networks:
   plataforma_lei_net:
