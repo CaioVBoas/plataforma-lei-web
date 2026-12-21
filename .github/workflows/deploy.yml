@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Item 12: um deploy de cada vez. Execuções novas esperam na fila; nunca cancelam um deploy em andamento.
+concurrency:
+  group: deploy-production-${{ github.repository }}
+  cancel-in-progress: false
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
@@ -61,7 +66,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Copy docker-compose.prod.yml to isolated Web directory on VM
+      # O compose novo vai para uma área de staging: só é instalado no passo seguinte,
+      # depois do pull da imagem. Assim um deploy que falha antes da troca
+      # não altera o docker-compose.prod.yml que está valendo na VM.
+      - name: Upload docker-compose.prod.yml to staging area on VM
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.VM_HOST }}
@@ -69,7 +77,7 @@ jobs:
           key: ${{ secrets.VM_SSH_KEY }}
           port: ${{ secrets.VM_SSH_PORT || 22 }}
           source: 'docker-compose.prod.yml'
-          target: ${{ secrets.VM_WEB_DIR || '/srv/plataforma-lei/web' }}
+          target: ${{ secrets.VM_WEB_DIR || '/srv/plataforma-lei/web' }}/.incoming
 
       - name: Pull image and restart only Web container on CIn VM
         uses: appleboy/ssh-action@v1.1.0
@@ -78,22 +86,127 @@ jobs:
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
           port: ${{ secrets.VM_SSH_PORT || 22 }}
+          # O padrão é 10 min: mataria o script no meio de um rollback
+          command_timeout: 30m
           script: |
-            set -e
-            WEB_DIR="${{ secrets.VM_WEB_DIR || '/srv/plataforma-lei/web' }}"
-            cd "$WEB_DIR"
-            docker network inspect plataforma_lei_net >/dev/null 2>&1 || docker network create plataforma_lei_net
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin || true
-            docker compose -f docker-compose.prod.yml pull
-            docker compose -f docker-compose.prod.yml up -d --remove-orphans
-            echo "⏳ Aguardando healthcheck do container Web..."
-            for i in $(seq 1 15); do
-              if wget -qO- http://localhost:80/health >/dev/null 2>&1; then
-                echo "✅ Frontend saudável em http://localhost:80/health"
-                exit 0
+            # Compatível com sh/dash e bash. Sem "set -e": cada falha é tratada explicitamente,
+            # porque algumas precisam disparar rollback em vez de abortar o script.
+            set -u
+
+            APP_DIR="${{ secrets.VM_WEB_DIR || '/srv/plataforma-lei/web' }}"
+            IMAGE="$(echo '${{ env.REGISTRY }}/${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+            NEW_IMAGE="$IMAGE:sha-${{ github.sha }}"
+            CONTAINER=plataforma_lei_web
+            IMAGE_VAR=WEB_IMAGE
+            COMPOSE=docker-compose.prod.yml
+            STAGED=.incoming/docker-compose.prod.yml
+            # Segundos que o "up --wait" espera o container ficar healthy. Precisa ser maior que os
+            # ~30 s que o HEALTHCHECK do Dockerfile leva para marcar healthy.
+            WAIT=60
+
+            PREV_ID=""
+            HAD_PREV_COMPOSE=0
+
+            # Grava IMAGE_VAR=<imagem> no .env do diretório (de forma atômica), para que um
+            # "docker compose up -d" manual na VM mantenha a versão deployada. Preserva as demais
+            # linhas, o modo e o dono do arquivo. Não imprime o conteúdo.
+            persist_image() {
+              envf="$APP_DIR/.env"
+              tmp="$(mktemp "$APP_DIR/.env.tmp.XXXXXX")" || return 1
+              if [ -f "$envf" ]; then
+                cp -p "$envf" "$tmp" || { rm -f "$tmp"; return 1; }
+                LC_ALL=C sed "/^$IMAGE_VAR=/d" "$envf" > "$tmp" || { rm -f "$tmp"; return 1; }
+                # arquivo sem quebra de linha no final: evita colar a nova linha na última
+                if [ -s "$tmp" ] && [ -n "$(tail -c1 "$tmp")" ]; then echo >> "$tmp"; fi
               fi
-              sleep 2
-            done
-            echo "❌ Falha no healthcheck do Frontend após deploy"
-            docker compose -f docker-compose.prod.yml logs --tail=50
-            exit 1
+              printf '%s=%s\n' "$IMAGE_VAR" "$NEW_IMAGE" >> "$tmp" || { rm -f "$tmp"; return 1; }
+              mv -f "$tmp" "$envf" || { rm -f "$tmp"; return 1; }
+            }
+
+            # Remove imagens antigas deste repositório, mantendo a atual e a anterior.
+            # Qualquer falha aqui é ignorada: não pode derrubar um deploy que deu certo.
+            cleanup_images() {
+              docker image ls "$IMAGE" --format '{{.Tag}}' 2>/dev/null | while read -r tag; do
+                [ "$tag" = "<none>" ] && continue
+                tid="$(docker image inspect -f '{{.Id}}' "$IMAGE:$tag" 2>/dev/null)" || continue
+                if [ "$tid" != "$NEW_ID" ] && [ "$tid" != "$PREV_ID" ]; then
+                  docker rmi "$IMAGE:$tag" >/dev/null 2>&1 && echo "   removida $IMAGE:$tag"
+                fi
+              done
+              return 0
+            }
+
+            # Volta para a versão que estava rodando antes e SEMPRE termina com erro.
+            rollback() {
+              echo "❌ $1"
+              docker logs --tail=80 "$CONTAINER" 2>&1
+              if [ -z "$PREV_ID" ]; then
+                echo "⚠️ Primeiro deploy: não havia container anterior, então não há versão para a qual voltar."
+                exit 1
+              fi
+              # Restaura o compose anterior junto com a imagem
+              if [ "$HAD_PREV_COMPOSE" = "1" ]; then mv -f "$COMPOSE.prev" "$COMPOSE"; fi
+              echo "↩️ Voltando para a versão anterior ($PREV_ID)..."
+              if WEB_IMAGE="$PREV_ID" docker compose -f "$COMPOSE" up -d --remove-orphans --wait --wait-timeout "$WAIT"; then
+                echo "✅ A versão anterior voltou a ficar saudável."
+              else
+                echo "🚨 A versão anterior TAMBÉM não ficou saudável. Intervenção manual necessária."
+              fi
+              exit 1
+            }
+
+            cd "$APP_DIR" || { echo "❌ Diretório $APP_DIR não existe"; exit 1; }
+            if [ ! -f "$STAGED" ]; then
+              echo "❌ $APP_DIR/$STAGED não encontrado (o passo de upload do compose falhou?)"
+              exit 1
+            fi
+            docker network inspect plataforma_lei_net >/dev/null 2>&1 || docker network create plataforma_lei_net || exit 1
+
+            # Registra o que está rodando AGORA (alvo do rollback), pelo ID da imagem do container:
+            # a tag "latest" já pode apontar para outro build.
+            if docker container inspect "$CONTAINER" >/dev/null 2>&1; then
+              PREV_ID="$(docker image inspect -f '{{.Id}}' "$(docker container inspect -f '{{.Image}}' "$CONTAINER")")"
+              echo "ℹ️ Em execução: $PREV_ID"
+            else
+              echo "ℹ️ Nenhum container $CONTAINER encontrado: primeiro deploy (não haverá rollback)."
+            fi
+
+            # 1) Baixa e valida a nova versão. Falhar aqui não altera nada na VM.
+            echo "⬇️ Baixando $NEW_IMAGE..."
+            if ! docker pull "$NEW_IMAGE"; then
+              echo "❌ Falha ao baixar $NEW_IMAGE. Nada foi alterado na VM."
+              echo "   Se o pacote no GHCR é privado: torne-o público (GitHub > Packages > plataforma-lei-web > Package settings > Change visibility > Public)"
+              echo "   ou faça um 'docker login ghcr.io' único na VM com um PAT com read:packages."
+              exit 1
+            fi
+            NEW_ID="$(docker image inspect -f '{{.Id}}' "$NEW_IMAGE")" || exit 1
+            if ! WEB_IMAGE="$NEW_IMAGE" docker compose --project-directory "$APP_DIR" -f "$STAGED" config -q; then
+              echo "❌ O novo docker-compose.prod.yml é inválido (ou faltam variáveis no .env). Nada foi alterado."
+              exit 1
+            fi
+
+            # 2) Troca: instala o compose novo (guardando o anterior) e sobe a nova imagem
+            echo "🔁 Trocando para $NEW_IMAGE..."
+            if [ -f "$COMPOSE" ]; then
+              cp -p "$COMPOSE" "$COMPOSE.prev" || { echo "❌ Não consegui guardar o compose anterior. Nada foi alterado."; exit 1; }
+              HAD_PREV_COMPOSE=1
+            fi
+            mv -f "$STAGED" "$COMPOSE" || { echo "❌ Não consegui instalar o novo compose."; exit 1; }
+            # --wait espera o status healthy do próprio container (e falha se ele parar ou ficar unhealthy)
+            if ! WEB_IMAGE="$NEW_IMAGE" docker compose -f "$COMPOSE" up -d --remove-orphans --wait --wait-timeout "$WAIT"; then
+              rollback "$NEW_IMAGE não subiu saudável."
+            fi
+            echo "✅ $NEW_IMAGE saudável."
+
+            # 3) Pós-sucesso (nada aqui desfaz o deploy)
+            if persist_image; then
+              echo "📌 $IMAGE_VAR gravado no .env: um 'docker compose up -d' manual mantém esta versão."
+            else
+              echo "⚠️ Não consegui gravar o .env. Grave manualmente: $IMAGE_VAR=$NEW_IMAGE"
+            fi
+            # Re-deploy do mesmo commit: a imagem anterior é a própria nova, então não há o que limpar
+            if [ "$PREV_ID" != "$NEW_ID" ]; then
+              echo "🧹 Removendo imagens antigas de $IMAGE (mantendo a atual e a anterior)..."
+              cleanup_images
+            fi
+            exit 0
