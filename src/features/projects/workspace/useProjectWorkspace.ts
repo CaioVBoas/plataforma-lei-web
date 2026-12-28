@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useToast } from '@/components/feedback/toastContext';
+import { panelAccess } from '@/domain/projectPanel';
 import type { Project } from '@/domain/types';
 import { useInvalidateQueries } from '@/hooks/useInvalidateQueries';
 import { queryKeys } from '@/lib/queryKeys';
@@ -26,8 +27,9 @@ const useRereadOnError = () => {
 
 /** Pedidos de ajuste que o docente ainda não marcou como resolvidos. Depois do registro, não há o que cobrar. */
 export const useOpenRequests = ({ id, stage }: Pick<Project, 'id' | 'stage'>) => {
-  const { data } = useProjectPanel('teacher', id, stage === 'negotiating');
-  return stage === 'negotiating' ? (data?.requests.filter((request) => !request.resolvedAt).length ?? 0) : 0;
+  const editable = panelAccess({ stage }) === 'edit';
+  const { data } = useProjectPanel('teacher', id, editable);
+  return editable ? (data?.requests.filter((request) => !request.resolvedAt).length ?? 0) : 0;
 };
 
 export const useWithdrawProject = () => {

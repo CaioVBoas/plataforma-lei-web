@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { QueryView } from '@/components/feedback/queryStates';
 import { Button } from '@/components/ui/button';
 import { PencilIcon } from '@/components/ui/icons';
-import { PANEL_FIELD_LABELS, PANEL_FIELDS, panelValues } from '@/domain/projectPanel';
+import { PANEL_FIELD_LABELS, PANEL_FIELDS, panelAccess, panelValues } from '@/domain/projectPanel';
 import type { Party, Project } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useProjectPanel } from '../hooks/useProjectPanel';
@@ -43,7 +43,7 @@ export const AgreementPanel = ({ side, project, className }: AgreementPanelProps
       <QueryView query={query}>
         {(panel) => {
           // O registro pode ter acabado de acontecer, antes de o combinado ser relido.
-          const editable = panel.editable && project.stage === 'negotiating';
+          const editable = panel.editable && panelAccess(project) === 'edit';
           const values = panelValues(panel);
           return (
             <>
