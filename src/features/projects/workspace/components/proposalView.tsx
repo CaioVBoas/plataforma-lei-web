@@ -8,7 +8,7 @@ import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { Tag } from '@/components/ui/tag';
 import { formatShortDate } from '@/domain/calendar';
 import { ORGANIZATION_LEFT } from '@/domain/deletedAccount';
-import { canWithdraw, organizationDeparted, projectStage } from '@/domain/projectLifecycle';
+import { canWithdraw, projectStage } from '@/domain/projectLifecycle';
 import type { Project } from '@/domain/types';
 import { paths } from '@/routes/paths';
 import { pluralize } from '@/utils/format';
@@ -17,9 +17,8 @@ import { WithdrawModal } from './withdrawModal';
 
 /** O estado da proposta em uma frase e o que acontece agora. */
 const situationOf = (project: Project) => {
-  const { stage, endedBy, organization } = project;
+  const { stage, endedBy, organization, organizationDeparted } = project;
   const { name } = organization;
-  if (organizationDeparted(project)) return { title: ORGANIZATION_LEFT, steps: ['Nada mais fica pendente.'] };
   if (stage === 'sent') {
     return {
       title: `Esperando a resposta de ${name}`,
@@ -30,12 +29,15 @@ const situationOf = (project: Project) => {
       ],
     };
   }
+  // De quem saiu não há o que propor de novo.
   if (stage === 'refused') {
-    return { title: `${name} recusou esta proposta`, steps: ['Esta turma não propõe esta demanda de novo. Outra turma sua pode.'] };
+    const next = organizationDeparted ? 'Nada mais fica pendente.' : 'Esta turma não propõe esta demanda de novo. Outra turma sua pode.';
+    return { title: `${name} recusou esta proposta`, steps: [next] };
   }
+  const byOrganization = organizationDeparted ? ORGANIZATION_LEFT : `${name} desistiu desta proposta`;
   return {
-    title: endedBy === 'organization' ? `${name} desistiu desta proposta` : 'Você desistiu desta proposta',
-    steps: ['Nada mais fica pendente. Enquanto a demanda estiver no cardápio, dá para propor de novo.'],
+    title: endedBy === 'organization' ? byOrganization : 'Você desistiu desta proposta',
+    steps: [organizationDeparted ? 'Nada mais fica pendente.' : 'Nada mais fica pendente. Enquanto a demanda estiver no cardápio, dá para propor de novo.'],
   };
 };
 
@@ -71,7 +73,7 @@ export const ProposalView = ({ project }: { project: Project }) => {
             </ul>
             <div className="mt-5 flex flex-wrap gap-2">
               {/* De quem saiu, a demanda já não abre. */}
-              {!organizationDeparted(project) && (
+              {!project.organizationDeparted && (
                 <Link to={paths.demand(project.demandId)} className={buttonClassName({ variant: 'secondary' })}>
                   Ver a demanda
                   <ArrowRightIcon size={16} />

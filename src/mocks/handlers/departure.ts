@@ -37,6 +37,7 @@ export const eraseOrganization = () => {
   for (const project of db.projects.filter((candidate) => candidate.organization.id === id)) {
     delete project.organization.logo;
     project.contact = { ...contact };
+    project.organizationDeparted = true;
     // Ninguém mais responde: a proposta enviada se encerra junto com a conta.
     if (project.stage === 'sent') Object.assign(project, { stage: 'withdrawn', endedBy: 'organization' });
   }
