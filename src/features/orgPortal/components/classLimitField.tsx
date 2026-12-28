@@ -13,11 +13,13 @@ export const ClassLimitField = forwardRef<HTMLInputElement, ClassLimitFieldProps
     label="Com quantas turmas vocês querem trabalhar ao mesmo tempo?"
     htmlFor={id}
     required
-    help="Cada turma que vocês aceitarem ocupa um lugar, e o lugar volta quando o projeto termina."
     hint={`Um número de ${CLASS_LIMIT.min} a ${CLASS_LIMIT.max}. Depois não dá para mudar.`}
     error={error}
   >
-    <Input ref={ref} id={id} inputMode="numeric" autoComplete="off" placeholder="Ex.: 2" className="h-14 text-center text-h3 tabular-nums" {...props} />
+    <p id={`${id}-about`} className="mb-2 text-small text-ink-2">
+      Cada turma que vocês aceitarem ocupa um lugar, e o lugar volta quando o projeto termina.
+    </p>
+    <Input ref={ref} id={id} aria-describedby={`${id}-about`} inputMode="numeric" autoComplete="off" placeholder="Ex.: 2" className="h-14 text-center text-h3 tabular-nums" {...props} />
   </Field>
 ));
 ClassLimitField.displayName = 'ClassLimitField';
