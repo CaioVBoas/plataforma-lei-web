@@ -30,6 +30,22 @@ export const useMarkOrgTutorialSeen = () => {
   });
 };
 
+/**
+ * Se a gravação falhar, a conta é lida de novo antes de mostrar o erro: quando
+ * o limite já existia (422), a pergunta some sozinha.
+ */
+export const useDefineClassLimit = () => {
+  const queryClient = useQueryClient();
+  const invalidate = useInvalidateQueries();
+  return useMutation({
+    mutationFn: orgPortalApi.defineClassLimit,
+    onSuccess: () => {
+      queryClient.setQueryData<Awaited<ReturnType<typeof orgPortalApi.getOrgAccount>>>(queryKeys.orgAccount, (account) => account && { ...account, classLimitDefined: true });
+    },
+    onError: () => invalidate([queryKeys.orgAccount]),
+  });
+};
+
 export const useOrgProfile = () => useQuery({ queryKey: queryKeys.orgProfile, queryFn: orgPortalApi.getOrgProfile });
 
 export const useUpdateOrgProfile = () => {

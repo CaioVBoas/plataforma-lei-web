@@ -1,4 +1,4 @@
-import type { Organization, OrganizationContact } from '@/domain/types';
+import type { OrgAccount, Organization, OrganizationContact } from '@/domain/types';
 import { ACCOUNT } from './seed/account';
 import { CALENDAR } from './seed/calendar';
 import { DEMANDS } from './seed/demands';
@@ -10,6 +10,9 @@ import { SUBMISSIONS } from './seed/submissions';
 
 /** O backend guarda o contato junto da organização, mas só o entrega a quem tem projeto com ela. */
 export type OrganizationRecord = Organization & { contact: OrganizationContact };
+
+/** A conta guarda o limite de turmas, mas a API só conta à tela se ele já existe. Nulo: ainda não respondeu. */
+export type OrgAccountRecord = Omit<OrgAccount, 'classLimitDefined'> & { classLimit: number | null };
 
 /**
  * Estado mutável do backend simulado. Vive só na memória da aba: recarregar a

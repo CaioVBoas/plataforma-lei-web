@@ -233,6 +233,8 @@ export interface OrgAccount {
   phone: string;
   /** Já abriu ou dispensou o Como funciona: o convite some do Início. */
   tutorialSeen?: boolean;
+  /** Já disse com quantas turmas quer trabalhar. O número não volta para a tela. */
+  classLimitDefined: boolean;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { classLimitProblem } from '@/domain/classLimit';
 import { canDeleteSubmission, canEditSubmission, missingForReview, publishedStage, SUBMISSION_LIMITS, unansweredQuestions } from '@/domain/submission';
 import type { Demand, DemandDraft, DemandSubmission, OrgAccount, Project } from '@/domain/types';
 import type { LoginPayload } from '@/features/auth/types';
@@ -54,6 +55,8 @@ const checkSignup = (payload: OrgSignupPayload) => {
   if (!EMAIL.test(payload.email.trim())) throw new RuleError('Informe um e-mail válido.');
   if (isRegistered('organizacao', payload.email)) throw new RuleError('Este e-mail já tem conta. Entre com ele ou use "Esqueci minha senha".');
   checkPasswordRules(payload.password);
+  const limitProblem = classLimitProblem(payload.classLimit);
+  if (limitProblem) throw new RuleError(limitProblem);
   if (db.organizations.some((organization) => normalizeText(organization.name) === normalizeText(organizationName))) {
     throw new RuleError('Esta organização já tem cadastro. Peça a quem cadastrou para entrar, ou fale com o L.E.I.');
   }
@@ -94,22 +97,32 @@ export const signup = (payload: OrgSignupPayload, code: string) => {
     history: [],
     contact: { focalName: name, focalRole: payload.position.trim(), email, channel: 'E-mail' },
   });
-  db.orgAccount = { organizationId: id, name, email, position: payload.position.trim(), phone: '' };
+  db.orgAccount = { organizationId: id, name, email, position: payload.position.trim(), phone: '', classLimit: payload.classLimit };
   resetAccess('organizacao', email, payload.password);
   return ORG_DEMO_TOKEN;
 };
 
-export const getAccount = (): OrgAccount => db.orgAccount;
+export const getAccount = (): OrgAccount => {
+  const { classLimit, ...account } = db.orgAccount;
+  return { ...account, classLimitDefined: classLimit !== null };
+};
+
+export const defineClassLimit = (classLimit: number) => {
+  if (db.orgAccount.classLimit !== null) throw new RuleError('O limite de turmas já foi definido.');
+  const problem = classLimitProblem(classLimit);
+  if (problem) throw new RuleError(problem);
+  db.orgAccount.classLimit = classLimit;
+};
 
 export const updateAccount = (input: OrgAccountInput): OrgAccount => {
   if (!input.name.trim()) throw new RuleError('Informe seu nome.');
   Object.assign(db.orgAccount, { name: input.name.trim(), position: input.position.trim(), phone: input.phone.trim() });
-  return db.orgAccount;
+  return getAccount();
 };
 
 export const markTutorialSeen = (): OrgAccount => {
   db.orgAccount.tutorialSeen = true;
-  return db.orgAccount;
+  return getAccount();
 };
 
 export const getProfile = (): OrgProfile => {

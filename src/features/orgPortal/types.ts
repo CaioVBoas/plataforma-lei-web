@@ -75,6 +75,7 @@ export interface OrgSignupPayload {
   organizationName: string;
   organizationType: string;
   location: string;
+  classLimit: number;
   name: string;
   position: string;
   email: string;
