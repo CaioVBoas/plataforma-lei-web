@@ -18,7 +18,9 @@ export const WithdrawModal = ({ project, onClose }: { project: Project; onClose:
       icon={<UndoIcon size={26} />}
       title="Desistir desta proposta?"
       description={
-        project.stage === 'sent'
+        project.organizationDeparted
+          ? `${name} saiu da plataforma, então ninguém é avisado e a demanda não volta para o cardápio. Não dá para voltar atrás.`
+          : project.stage === 'sent'
           ? `${name} deixa de esperar para responder. Você pode propor de novo depois.`
           : `Vocês deixam de trabalhar juntos nesta demanda e a turma sai do portal de ${name}. Não dá para voltar atrás.`
       }

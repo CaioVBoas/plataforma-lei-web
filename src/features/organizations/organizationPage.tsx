@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { QueryView } from '@/components/feedback/queryStates';
-import { buttonClassName, textLinkClassName } from '@/components/ui/buttonStyles';
+import { buttonClassName } from '@/components/ui/buttonStyles';
+import { ContactEmail } from '@/components/ui/contactEmail';
 import { FolderIcon, TrayIcon } from '@/components/ui/icons';
 import { AnchorIcon, Item, ItemList } from '@/components/ui/itemList';
 import { Monogram } from '@/components/ui/monogram';
@@ -110,14 +111,12 @@ const OrganizationView = ({ detail }: { detail: OrganizationDetail }) => {
               <dl>
                 <SideFact label="Ponto focal">
                   {contact.focalName}
-                  <span className="block text-small text-ink-2">{contact.focalRole}</span>
+                  {contact.focalRole && <span className="block text-small text-ink-2">{contact.focalRole}</span>}
                 </SideFact>
                 <SideFact label="E-mail">
-                  <a href={`mailto:${contact.email}`} className={textLinkClassName}>
-                    {contact.email}
-                  </a>
+                  <ContactEmail email={contact.email} name={contact.focalName} />
                 </SideFact>
-                <SideFact label="Canal preferido">{contact.channel}</SideFact>
+                {contact.channel && <SideFact label="Canal preferido">{contact.channel}</SideFact>}
               </dl>
             ) : (
               <p className="text-small text-ink-2">Aparece quando esta organização aceitar uma proposta sua.</p>

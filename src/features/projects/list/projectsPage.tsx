@@ -152,7 +152,8 @@ const ProjectsView = () => {
   const setFilter = (value: Filter) => setSearchParams(value === 'todos' ? {} : { estado: value }, { replace: true });
 
   if (isPending) return <LoadingState />;
-  if (error || !today) return <ErrorState error={error} onRetry={refetch} />;
+  // Uma releitura que falha não apaga a lista que já está na tela.
+  if (!today || (error && items.length === 0)) return <ErrorState error={error} onRetry={refetch} />;
 
   if (items.length === 0) {
     return (

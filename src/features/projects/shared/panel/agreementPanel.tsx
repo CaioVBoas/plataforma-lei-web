@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { QueryView } from '@/components/feedback/queryStates';
 import { Button } from '@/components/ui/button';
 import { PencilIcon } from '@/components/ui/icons';
-import { PANEL_FIELD_LABELS, PANEL_FIELDS, panelValues } from '@/domain/projectPanel';
+import { PANEL_FIELD_LABELS, PANEL_FIELDS, panelAccess, panelValues } from '@/domain/projectPanel';
 import type { Party, Project } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useProjectPanel } from '../hooks/useProjectPanel';
@@ -24,14 +24,17 @@ const INTRO: Record<Party, { edit: string; read: string }> = {
 
 interface AgreementPanelProps {
   side: Party;
-  project: Pick<Project, 'id' | 'stage' | 'milestones'>;
+  project: Pick<Project, 'id' | 'stage' | 'milestones' | 'semester' | 'organizationDeparted'>;
   className?: string;
 }
+
+/** De quem saiu não se espera mudança nem resposta. Só o docente chega a ler. */
+const DEPARTED_INTRO = 'A organização saiu da plataforma. Até o registro no SIGAA, você ainda pode mudar o combinado.';
 
 /** O combinado de uma turma aceita: ler, mudar, pedir ajuste e ver o que já mudou. */
 export const AgreementPanel = ({ side, project, className }: AgreementPanelProps) => {
   const query = useProjectPanel(side, project.id);
-  const { data: semester } = useCalendar();
+  const { data: calendar } = useCalendar();
   const [editing, setEditing] = useState(false);
   const done = new Set<string>(project.milestones.filter((milestone) => milestone.doneAt).map((milestone) => milestone.id));
 
@@ -43,19 +46,24 @@ export const AgreementPanel = ({ side, project, className }: AgreementPanelProps
       <QueryView query={query}>
         {(panel) => {
           // O registro pode ter acabado de acontecer, antes de o combinado ser relido.
-          const editable = panel.editable && project.stage === 'negotiating';
+          const editable = panel.editable && panelAccess(project) === 'edit';
           const values = panelValues(panel);
           return (
             <>
-              <p className="mb-4 text-small text-ink-2">{INTRO[side][editable ? 'edit' : 'read']}</p>
-              {editing && semester ? (
+              <p className="mb-4 text-small text-ink-2">{editable && project.organizationDeparted ? DEPARTED_INTRO : INTRO[side][editable ? 'edit' : 'read']}</p>
+              {editing && calendar ? (
                 <PanelForm
                   side={side}
                   projectId={project.id}
                   panel={panel}
-                  semester={semester}
+                  // O site só tem o calendário vigente: turma de outro semestre, quem confere as datas é a API.
+                  semester={calendar.id === project.semester ? calendar : undefined}
                   done={done}
-                  reload={async () => (await query.refetch()).data}
+                  // Releitura que falha devolve os dados antigos: compará-los daria um conflito sem nada.
+                  reload={async () => {
+                    const { data, isError } = await query.refetch();
+                    return isError ? undefined : data;
+                  }}
                   onClose={() => setEditing(false)}
                 />
               ) : (
@@ -76,7 +84,7 @@ export const AgreementPanel = ({ side, project, className }: AgreementPanelProps
                   )}
                 </div>
               )}
-              <AdjustmentRequests side={side} projectId={project.id} requests={panel.requests} editable={editable} />
+              <AdjustmentRequests side={side} projectId={project.id} requests={panel.requests} editable={editable} organizationDeparted={project.organizationDeparted} />
               <PanelHistory history={panel.history} reader={side} />
             </>
           );

@@ -1,4 +1,5 @@
 import { classLimitProblem, slotsLeft } from '@/domain/classLimit';
+import { DELETED_PROFESSOR_NAME } from '@/domain/deletedAccount';
 import { canDeleteSubmission, canEditSubmission, missingForReview, SUBMISSION_LIMITS, unansweredQuestions } from '@/domain/submission';
 import type { Demand, DemandDraft, DemandSubmission, OrgAccount, Project } from '@/domain/types';
 import type { LoginPayload } from '@/features/auth/types';
@@ -170,6 +171,13 @@ export const updateImages = (input: OrgImagesInput): OrgProfile => {
   return getProfile();
 };
 
+/** O docente da demonstração pode ter excluído a conta nesta mesma aba. */
+const teacherContact = () => {
+  const { name, email, phone } = db.account;
+  if (db.access.docente.deletedEmail === email.toLowerCase()) return { name: DELETED_PROFESSOR_NAME, email: '', phone: undefined };
+  return { name, email, phone: phone || undefined };
+};
+
 /**
  * Na demonstração há um docente só, dono de todos os projetos. As anotações
  * das etapas são do docente e não vão para a organização.
@@ -181,7 +189,7 @@ const toProjectSummary = (project: Project): OrgProjectSummary => ({
   disciplineName: project.disciplineName,
   semester: project.semester,
   teams: project.teams,
-  teacherName: db.account.name,
+  teacherName: teacherContact().name,
   createdAt: project.createdAt,
   stage: project.stage,
   endedBy: project.endedBy,
@@ -200,7 +208,7 @@ const toProposalSummary = ({ id, demandId, disciplineName, semester, teams, crea
   teams,
   createdAt,
   message,
-  teacherName: db.account.name,
+  teacherName: teacherContact().name,
   slotsLeft: slotsLeft(classLimitOf(db.orgAccount.organizationId), projectsOfOrganization(db.orgAccount.organizationId)),
 });
 
@@ -421,8 +429,8 @@ export const getProject = (id: string): OrgProjectDetail => {
   const discipline = db.disciplines.find((candidate) => candidate.id === project.disciplineId);
   return {
     ...toProjectSummary(project),
-    teacherEmail: db.account.email,
-    teacherPhone: db.account.phone || undefined,
+    teacherEmail: teacherContact().email,
+    teacherPhone: teacherContact().phone,
     coTeachers: (discipline?.coTeachers ?? []).map((coTeacher) => coTeacher.name ?? coTeacher.email),
     hasDemand: db.demands.some((demand) => demand.id === project.demandId),
   };

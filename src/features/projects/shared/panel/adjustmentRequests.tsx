@@ -28,7 +28,7 @@ const NewRequest = ({ projectId }: { projectId: string }) => {
       }}
     >
       <Field label="Pedir um ajuste" htmlFor={id} hint="O docente vê o pedido na plataforma e marca quando resolver.">
-        <Textarea id={id} rows={3} maxLength={PANEL_LIMITS.request} value={text} onChange={(event) => setText(event.target.value)} />
+        <Textarea id={id} rows={3} disabled={request.isPending} maxLength={PANEL_LIMITS.request} value={text} onChange={(event) => setText(event.target.value)} />
       </Field>
       <Button variant="secondary" size="xl" type="submit" className="mt-3" disabled={!text.trim() || request.isPending}>
         <ChatIcon size={20} />
@@ -43,9 +43,11 @@ interface AdjustmentRequestsProps {
   projectId: string;
   requests: AdjustmentRequest[];
   editable: boolean;
+  /** A organização saiu da plataforma: o pedido em aberto não tem mais quem o acompanhe. */
+  organizationDeparted?: boolean;
 }
 
-export const AdjustmentRequests = ({ side, projectId, requests, editable }: AdjustmentRequestsProps) => {
+export const AdjustmentRequests = ({ side, projectId, requests, editable, organizationDeparted }: AdjustmentRequestsProps) => {
   const resolve = useResolveRequest(projectId);
   // Quem não pode pedir e não tem pedido nenhum não precisa da seção.
   if (requests.length === 0 && !(side === 'organization' && editable)) return null;
@@ -58,8 +60,9 @@ export const AdjustmentRequests = ({ side, projectId, requests, editable }: Adju
       <ul className="flex flex-col gap-3">
         {ordered.map((request) => (
           <li key={request.id} className="rounded-lg border border-line p-4">
-            <p className={request.resolvedAt ? 'text-small font-semibold text-ink-3' : 'text-small font-semibold text-caution'}>
-              {request.resolvedAt ? `Resolvido em ${panelDay(request.resolvedAt)}` : 'Esperando o docente'} · pedido em {panelDay(request.createdAt)}
+            <p className={!request.resolvedAt && editable && !organizationDeparted ? 'text-small font-semibold text-caution' : 'text-small font-semibold text-ink-3'}>
+              {request.resolvedAt ? `Resolvido em ${panelDay(request.resolvedAt)}` : editable && !organizationDeparted ? 'Esperando o docente' : 'Ficou sem resolver'} · pedido em{' '}
+              {panelDay(request.createdAt)}
             </p>
             <p className="mt-1 text-body whitespace-pre-line text-ink">{request.text}</p>
             {side === 'teacher' && editable && !request.resolvedAt && (

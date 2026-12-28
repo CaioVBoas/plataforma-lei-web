@@ -22,7 +22,7 @@ const ClassCard = ({ project, today }: { project: OrgProjectSummary; today: IsoD
   const stage = STAGE_COPY[projectStage(project)];
   const next = nextMilestone(project.milestones);
   const panel = useProjectPanel('organization', project.id);
-  const deliverables = panel.isPending ? 'Carregando' : panel.isError ? 'Não deu para carregar' : panel.data.deliverables || 'Ainda não combinada';
+  const deliverables = panel.data ? panel.data.deliverables || 'Ainda não combinada' : panel.isPending ? 'Carregando' : 'Não deu para carregar';
 
   const rows = [
     { label: 'Etapa atual', value: next ? ORG_MILESTONE_COPY[next.id].title : 'Todas feitas' },

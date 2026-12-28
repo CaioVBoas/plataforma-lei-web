@@ -9,6 +9,7 @@ import { SearchInput } from '@/components/ui/formControls';
 import { ArrowLeftIcon, EyeIcon, TrayIcon } from '@/components/ui/icons';
 import { MonthPicker } from '@/components/ui/monthPicker';
 import { Page } from '@/components/ui/page';
+import { hasLeft } from '@/domain/deletedAccount';
 import { daysBetween, formatShortDate } from '@/domain/calendar';
 import { conversationOf, isAnswered } from '@/domain/questions';
 import type { Demand, DemandQuestion } from '@/domain/types';
@@ -52,7 +53,7 @@ const lastOf = (questions: DemandQuestion[]) => {
   const last = conversationOf(questions).at(-1);
   if (!last) return { stamp: '', text: '' };
   return last.kind === 'question'
-    ? { stamp: last.stamp, text: `${last.question.teacherName.split(' ')[0]}: ${last.question.text}` }
+    ? { stamp: last.stamp, text: `${hasLeft(last.question.teacherName) ? last.question.teacherName : last.question.teacherName.split(' ')[0]}: ${last.question.text}` }
     : { stamp: last.stamp, text: `Vocês: ${last.reply.text}` };
 };
 

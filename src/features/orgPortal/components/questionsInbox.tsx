@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent,
 import { useToast } from '@/components/feedback/toastContext';
 import { Button } from '@/components/ui/button';
 import { DoubleCheckIcon, SendIcon, UndoIcon } from '@/components/ui/icons';
+import { hasLeft } from '@/domain/deletedAccount';
 import { conversationOf, isAnswered } from '@/domain/questions';
 import { SUBMISSION_LIMITS } from '@/domain/submission';
 import type { Demand, DemandQuestion, IsoDate, QuestionReply } from '@/domain/types';
@@ -103,7 +104,11 @@ const Composer = ({ demandId, question }: { demandId: string; question: DemandQu
     answer.mutate(
       { demandId, questionId: question.id, text: sent },
       {
-        onSuccess: () => toast.show(`Resposta enviada. ${question.teacherName.split(' ')[0]} e os próximos docentes já veem na demanda.`),
+        onSuccess: () => toast.show(
+          hasLeft(question.teacherName)
+            ? 'Resposta enviada. Os próximos docentes já veem na demanda.'
+            : `Resposta enviada. ${question.teacherName.split(' ')[0]} e os próximos docentes já veem na demanda.`,
+        ),
         onError: () => setText((current) => current || sent),
       },
     );

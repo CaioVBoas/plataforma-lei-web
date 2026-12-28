@@ -36,6 +36,7 @@ interface ApiProposalState {
 }
 
 export interface ApiProject extends ApiProposalState {
+  organizationDeparted?: boolean;
   id: number;
   demandId: number;
   title: string;
@@ -122,6 +123,7 @@ export const projectFromApi = (project: ApiProject): Project => {
     teams: project.teams,
     createdAt: toIsoDate(project.createdAt),
     ...proposalState(project),
+    ...(project.organizationDeparted && { organizationDeparted: true }),
     milestones: project.milestones.map(toMilestone),
     plan,
     workload: project.workloads.map(({ activity, hours, participants }) => ({ activity, hours, participants })),

@@ -13,8 +13,9 @@ export const classLimitOf = (organizationId: string) =>
 
 export const projectsOfOrganization = (organizationId: string) => db.projects.filter((project) => project.organization.id === organizationId);
 
-/** Se a organização tem lugar para mais uma turma nesta demanda: é o que a mantém no cardápio. */
+/** No cardápio enquanto a organização está na plataforma e tem lugar para mais uma turma nesta demanda. */
 export const isOnMenu = ({ id, organization, takenByColleague }: DemandRecord) => {
+  if (db.departedOrganizations.includes(organization.id)) return false;
   const colleague = takenByColleague ? [{ demandId: id, stage: 'registered' as const, milestones: [] }] : [];
   return hasSlot(classLimitOf(organization.id), [...projectsOfOrganization(organization.id), ...colleague], id);
 };

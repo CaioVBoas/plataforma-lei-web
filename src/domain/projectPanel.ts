@@ -28,18 +28,19 @@ export type PanelValues = Record<PanelField, string>;
 
 export const panelValues = ({ scope, deliverables, calendar }: ProjectPanel): PanelValues => ({ scope, deliverables, ...calendar });
 
-/** Só o que ficou diferente de `base`. */
+/** Só o que ficou diferente de `base`. Espaço nas pontas não é mudança: a API apara. */
 export const panelChanges = (base: PanelValues, edits: Partial<PanelValues>): Partial<PanelValues> =>
-  Object.fromEntries(PANEL_FIELDS.filter((field) => edits[field] !== undefined && edits[field] !== base[field]).map((field) => [field, edits[field]]));
+  Object.fromEntries(PANEL_FIELDS.filter((field) => edits[field] !== undefined && edits[field].trim() !== base[field].trim()).map((field) => [field, edits[field]]));
 
 /**
  * O que impede salvar. Só se cobra o que a pessoa está mudando: uma data antiga
  * fora do lugar não trava a mudança de um texto. Etapa feita não muda de data.
+ * Sem o calendário do semestre da turma, o limite do semestre fica com a API.
  */
 export const panelProblems = (
   base: PanelValues,
   changes: Partial<PanelValues>,
-  semester: Pick<SemesterCalendar, 'startsAt' | 'endsAt'>,
+  semester: Pick<SemesterCalendar, 'startsAt' | 'endsAt'> | undefined,
   done: ReadonlySet<string>,
 ) => {
   const problems: Partial<PanelValues> = {};
@@ -52,7 +53,7 @@ export const panelProblems = (
     if (date === undefined) return;
     if (done.has(field)) problems[field] = 'Essa etapa já aconteceu e a data não muda mais.';
     else if (!date) problems[field] = 'Escolha uma data.';
-    else if (date < semester.startsAt || date > semester.endsAt) {
+    else if (semester && (date < semester.startsAt || date > semester.endsAt)) {
       problems[field] = `Use uma data do semestre: de ${formatShortDate(semester.startsAt)} a ${formatShortDate(semester.endsAt)}.`;
     } else {
       const earlier = DATE_FIELDS[index - 1];
