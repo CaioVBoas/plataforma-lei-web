@@ -34,6 +34,10 @@ interface SkillsCoverageProps {
  * são e quais faltam. Sem disciplina cadastrada, só a lista do que a demanda pede.
  */
 export const SkillsCoverage = ({ skills, matches }: SkillsCoverageProps) => {
+  if (skills.length === 0) {
+    return <p className="text-body text-ink-2">As competências desta demanda ainda não foram definidas. Por isso não dá para dizer quanto as suas turmas cobrem.</p>;
+  }
+
   if (matches.length === 0) {
     return (
       <>

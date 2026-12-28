@@ -6,7 +6,7 @@ import type { DisciplineMatch } from '@/domain/matching';
 import type { Demand, IsoDate } from '@/domain/types';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
-import { CONSTRAINT_COPY, isNew, matchTag, SCOPE_COPY } from '../utils/demandPresentation';
+import { CONSTRAINT_COPY, isNew, matchTag, NO_SKILLS_LABEL, SCOPE_COPY } from '../utils/demandPresentation';
 
 interface DemandCardProps {
   demand: Demand;
@@ -22,7 +22,10 @@ interface DemandCardProps {
  */
 export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
   const scope = SCOPE_COPY[demand.scopeFit];
-  const match = matchTag(best);
+  const match = matchTag(demand, best);
+  const hasSkills = demand.skills.length > 0;
+  // Sem competências não há o que contar. Se o título da linha fala da altura do curso, o aviso vem aqui.
+  const coverage = !hasSkills ? (match.label === NO_SKILLS_LABEL ? undefined : NO_SKILLS_LABEL) : best && `${best.covered.length} de ${demand.skills.length} competências`;
   const facts = [scope.label, ...demand.constraints.map((constraint) => CONSTRAINT_COPY[constraint].label)];
 
   return (
@@ -48,10 +51,10 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
       <div className="mt-5 border-t border-line pt-4">
         <div className="flex items-center justify-between gap-3">
           <p className={cn('min-w-0 truncate text-small', match.tone === 'accent' ? 'font-medium text-ink' : 'text-ink-3')}>{match.label}</p>
-          {best && <CoverageMeter covered={best.covered.length} total={demand.skills.length} fits={best.fits} />}
+          {best && hasSkills && <CoverageMeter covered={best.covered.length} total={demand.skills.length} fits={best.fits} />}
         </div>
         <p className="mt-1 truncate text-small text-ink-3">
-          {best && `${best.covered.length} de ${demand.skills.length} competências · `}
+          {coverage && `${coverage} · `}
           <span className={scope.tone === 'caution' ? 'text-caution' : undefined}>{facts[0]}</span>
           {facts.length > 1 && ` · ${facts.slice(1).join(' · ')}`}
         </p>

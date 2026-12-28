@@ -10,7 +10,7 @@ import { FilterDropdown } from '@/components/ui/filterDropdown';
 import { SearchInput } from '@/components/ui/formControls';
 import { Page } from '@/components/ui/page';
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
-import { rankDisciplines } from '@/domain/matching';
+import { isListedFor, rankDisciplines } from '@/domain/matching';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useCurrentDisciplines } from '@/features/disciplines/useDisciplines';
 import { paths } from '@/routes/paths';
@@ -66,7 +66,7 @@ export const MenuPage = () => {
   }
 
   const byScope = {
-    turmas: ranked.filter(({ best }) => best?.fits),
+    turmas: ranked.filter(({ best }) => best && isListedFor(best)),
     todas: ranked,
   };
   const term = normalizeText(search.trim());

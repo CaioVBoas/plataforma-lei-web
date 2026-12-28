@@ -8,10 +8,10 @@ import { Monogram } from '@/components/ui/monogram';
 import { Tag } from '@/components/ui/tag';
 import { WarningNote } from '@/components/ui/warningNote';
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
-import type { DemandMatch } from '@/domain/matching';
+import { needsConfirmation, type DemandMatch } from '@/domain/matching';
 import type { SemesterCalendar } from '@/domain/types';
 import { SkillChecklist } from '@/features/demands/components/skillsCoverage';
-import { CONSTRAINT_COPY, SCOPE_COPY } from '@/features/demands/utils/demandPresentation';
+import { CONSTRAINT_COPY, NO_SKILLS_LABEL, SCOPE_COPY } from '@/features/demands/utils/demandPresentation';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { LEVEL_COPY } from '@/features/disciplines/utils/disciplinePresentation';
 import { paths } from '@/routes/paths';
@@ -57,18 +57,27 @@ export const MatchPanel = ({ item, discipline, calendar, onAdopt }: MatchPanelPr
       <p className="mt-1.5 text-small text-ink-2">{demand.problem}</p>
 
       <div className="mt-5 border-t border-line pt-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-small font-medium text-ink">Por que combina com {discipline.name}</p>
-          <CoverageMeter covered={match.covered.length} total={demand.skills.length} fits={match.fits} />
-        </div>
-        <SkillChecklist skills={demand.skills} covered={new Set(match.covered)} className="mt-3" />
+        {match.noVerdict ? (
+          <>
+            <p className="text-small font-medium text-ink">{NO_SKILLS_LABEL}</p>
+            <p className="mt-1 text-small text-ink-2">Sem elas não dá para dizer se combina com {discipline.name}.</p>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-small font-medium text-ink">Por que combina com {discipline.name}</p>
+              <CoverageMeter covered={match.covered.length} total={demand.skills.length} fits={match.fits} />
+            </div>
+            <SkillChecklist skills={demand.skills} covered={new Set(match.covered)} className="mt-3" />
+          </>
+        )}
         <p className="mt-3 text-small text-ink-3">
           <span className={scope.tone === 'caution' ? 'text-caution' : undefined}>{scope.label}</span>
           {demand.constraints.map((constraint) => ` · ${CONSTRAINT_COPY[constraint].label}`).join('')}
         </p>
       </div>
 
-      {!match.fits && !match.aboveLevel && (
+      {needsConfirmation(match) && !match.aboveLevel && (
         <WarningNote role="status" title="Esta demanda não serve bem para a turma" className="mt-4">
           A turma cobre {match.covered.length} de {demand.skills.length} competências e não trabalha {joinWithAnd(match.missing)}. Dá para levar, mas o resultado com a organização fica por sua conta.
         </WarningNote>

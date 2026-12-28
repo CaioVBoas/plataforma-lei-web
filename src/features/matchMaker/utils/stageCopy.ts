@@ -69,6 +69,9 @@ export const resultsStage = (selected: DemandMatch | undefined, view: MatchMaker
   if (!selected) return { tone: 'identity', pose: 'idle', ...EMPTY_STAGE[view] };
   const { demand, match } = selected;
   const total = demand.skills.length;
+  if (match.noVerdict) {
+    return { tone: 'action', pose: 'think', title: 'Sem competências definidas', text: `${demand.title} ainda não diz quais competências pede. Leia o problema para decidir se é da turma.` };
+  }
   return {
     tone: 'action',
     pose: 'think',

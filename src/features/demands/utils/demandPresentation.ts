@@ -13,8 +13,11 @@ export const SCOPE_COPY: Record<ScopeFit, { label: string; tone: StatusTone }> =
   'needs-cut': { label: 'Precisa de recorte', tone: 'caution' },
 };
 
+export const NO_SKILLS_LABEL = 'Competências ainda não definidas';
+
 /** Versão curta para tag: a disciplina que mais combina, ou por que nenhuma combina. */
-export const matchTag = (best: DisciplineMatch | undefined): { label: string; tone: StatusTone } => {
+export const matchTag = (demand: Pick<Demand, 'skills'>, best: DisciplineMatch | undefined): { label: string; tone: StatusTone } => {
+  if (demand.skills.length === 0 && !best?.aboveLevel) return { label: NO_SKILLS_LABEL, tone: 'neutral' };
   if (!best) return { label: 'Sem disciplina cadastrada', tone: 'neutral' };
   if (best.fits) return { label: best.discipline.name, tone: 'accent' };
   return { label: best.aboveLevel ? 'Acima do nível das suas turmas' : 'Não combina com suas turmas', tone: 'neutral' };

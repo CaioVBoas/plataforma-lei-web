@@ -8,7 +8,8 @@ import { Modal } from '@/components/ui/modal';
 import { Stepper } from '@/components/ui/stepper';
 import { formatShortDate } from '@/domain/calendar';
 import { maxTeams } from '@/domain/disciplineRules';
-import { rankDisciplines, type DisciplineMatch } from '@/domain/matching';
+import { needsConfirmation, rankDisciplines, type DisciplineMatch } from '@/domain/matching';
+import { NO_SKILLS_LABEL } from '../utils/demandPresentation';
 import type { Demand, Project, SemesterCalendar } from '@/domain/types';
 import { DisciplineForm } from '@/features/disciplines/components/disciplineForm';
 import { useCreateDiscipline } from '@/features/disciplines/useDisciplines';
@@ -49,10 +50,10 @@ const DisciplineOption = ({ match, demand, selected, name, onSelect }: Disciplin
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-body font-medium text-ink">{discipline.name}</span>
-          {!blocked && !match.fits && <Tag tone="caution">Não combina</Tag>}
+          {!blocked && needsConfirmation(match) && <Tag tone="caution">Não combina</Tag>}
         </span>
         <span className="mt-0.5 block text-small text-ink-2">
-          Cobre {match.covered.length} de {demand.skills.length} competências ·{' '}
+          {match.noVerdict ? NO_SKILLS_LABEL : `Cobre ${match.covered.length} de ${demand.skills.length} competências`} ·{' '}
           {match.aboveLevel ? `Acima do ${LEVEL_COPY[discipline.level].label.toLowerCase()}` : projectsLabel(discipline)}
         </span>
       </span>
@@ -100,7 +101,7 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
   const selected = selectedMatch?.discipline;
   // Cobertura baixa não bloqueia (regra 9): o docente pode levar, mas confirma que viu o aviso.
   const [acknowledged, setAcknowledged] = useState(false);
-  const needsAck = Boolean(selectedMatch && !selectedMatch.fits);
+  const needsAck = Boolean(selectedMatch && needsConfirmation(selectedMatch));
   const teamLimit = selected ? maxTeams(selected) : 1;
   const [teams, setTeams] = useState(DEFAULT_TEAMS);
   const effectiveTeams = Math.min(teams, teamLimit);

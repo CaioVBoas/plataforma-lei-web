@@ -1,15 +1,15 @@
-import type { DemandMatch } from '@/domain/matching';
+import { isListedFor, type DemandMatch } from '@/domain/matching';
 import type { MatchMakerView } from '@/routes/paths';
 import { normalizeText } from '@/utils/format';
 
 export const MATCH_MAKER_VIEWS = ['combinam', 'parte'] as const satisfies readonly MatchMakerView[];
 
 export const VIEW_HELP: Record<MatchMakerView, string> = {
-  combinam: 'A turma cobre pelo menos metade das competências e a demanda cabe na altura do curso.',
+  combinam: 'A turma cobre pelo menos metade das competências e a demanda cabe na altura do curso. As sem competências definidas também aparecem aqui.',
   parte: 'A turma cobre menos da metade. Dá para levar, mas a janela pede que você confirme.',
 };
 
-export const itemsForView = (view: MatchMakerView, suggestions: DemandMatch[]) => suggestions.filter(({ match }) => match.fits === (view === 'combinam'));
+export const itemsForView = (view: MatchMakerView, suggestions: DemandMatch[]) => suggestions.filter(({ match }) => isListedFor(match) === (view === 'combinam'));
 
 /** Só competências que a turma trabalha e que alguma demanda da lista pede: todo chip leva a algum resultado. */
 export const filterableSkills = (items: DemandMatch[]) => [...new Set(items.flatMap(({ match }) => match.covered))].sort((a, b) => a.localeCompare(b, 'pt-BR'));

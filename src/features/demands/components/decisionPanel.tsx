@@ -5,6 +5,7 @@ import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ArrowRightIcon, BellIcon, CheckIcon, FolderIcon } from '@/components/ui/icons';
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
 import type { DisciplineMatch } from '@/domain/matching';
+import { NO_SKILLS_LABEL } from '../utils/demandPresentation';
 import type { SemesterCalendar } from '@/domain/types';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { paths } from '@/routes/paths';
@@ -100,11 +101,17 @@ export const DecisionPanel = ({ detail, isMyProject, best, calendar, hasDiscipli
             ? `Combina com ${best.discipline.name}`
             : best?.aboveLevel
               ? 'Acima do nível das suas turmas'
-              : 'Não combina com suas turmas'}
+              : best?.noVerdict
+                ? NO_SKILLS_LABEL
+                : 'Não combina com suas turmas'}
       </p>
       {best && hasDisciplines && (
         <p className="mt-1 text-small text-ink-2">
-          {best.aboveLevel && !best.fits
+          {best.noVerdict
+            ? best.aboveLevel
+              ? 'A demanda pede mais do que a altura do curso das suas turmas. As competências dela ainda não foram definidas.'
+              : 'Sem elas não dá para dizer se combina com as suas turmas. Leia o problema para decidir.'
+            : best.aboveLevel && !best.fits
             ? `A turma cobre ${best.covered.length} de ${demand.skills.length} competências, mas a demanda pede mais do que a altura do curso dela.`
             : `Cobre ${best.covered.length} de ${demand.skills.length} competências pedidas.`}
         </p>
