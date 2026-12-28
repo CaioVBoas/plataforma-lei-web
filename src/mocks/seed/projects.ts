@@ -19,6 +19,19 @@ const archivedPlan = (title: string, summary: string): PlanSection[] => [
   { title: 'Resumo', limit: 1500, text: summary },
 ];
 
+type ProposalSeed = Pick<Project, 'id' | 'demandId' | 'title' | 'organization' | 'disciplineId' | 'disciplineName' | 'teams' | 'createdAt' | 'stage'> &
+  Partial<Pick<Project, 'message' | 'endedBy' | 'endReason'>>;
+
+/** Proposta sem aceite: sem etapas, plano nem contato. */
+const proposal = (seed: ProposalSeed): Project => ({
+  ...seed,
+  semester: '2026.2',
+  contact: { focalName: '', focalRole: '', email: '', channel: '' },
+  milestones: [],
+  plan: [],
+  workload: [],
+});
+
 export const PROJECTS: Project[] = [
   // Em andamento: já registrado no SIGAA, próxima etapa é a entrega parcial.
   {
@@ -32,6 +45,7 @@ export const PROJECTS: Project[] = [
     semester: '2026.2',
     teams: 2,
     createdAt: '2026-07-22',
+    stage: 'registered',
     sigaaCode: 'PJ-2026-0412',
     milestones: milestones({
       plan: { dueAt: '2026-07-29', doneAt: '2026-07-24' },
@@ -60,6 +74,7 @@ export const PROJECTS: Project[] = [
     semester: '2026.2',
     teams: 2,
     createdAt: '2026-08-17',
+    stage: 'negotiating',
     milestones: milestones({
       plan: { dueAt: '2026-08-24', doneAt: '2026-08-20' },
       kickoff: { dueAt: '2026-08-31' },
@@ -83,6 +98,7 @@ export const PROJECTS: Project[] = [
     semester: '2026.2',
     teams: 1,
     createdAt: '2026-08-03',
+    stage: 'registered',
     sigaaCode: 'PJ-2026-0433',
     milestones: milestones({
       plan: { dueAt: '2026-08-10', doneAt: '2026-08-07' },
@@ -106,6 +122,7 @@ export const PROJECTS: Project[] = [
     semester: '2025.2',
     teams: 1,
     createdAt: '2025-07-30',
+    stage: 'registered',
     sigaaCode: 'PJ-2025-0879',
     milestones: milestones({
       plan: { dueAt: '2025-08-06', doneAt: '2025-08-04' },
@@ -119,6 +136,68 @@ export const PROJECTS: Project[] = [
     workload: [],
     outcome: { summary: 'A central passou a registrar os retornos numa agenda única.', adoption: 'partial' },
   },
+  // Propostas esperando a resposta do Hospital das Clínicas: entrar no portal dele para aceitar ou recusar.
+  proposal({
+    id: 'hc-2026-2',
+    demandId: 'hc',
+    title: 'Fila de consultas do interior',
+    organization: { id: 'hospital-das-clinicas', name: 'Hospital das Clínicas', type: 'Órgão público' },
+    disciplineId: 'es1',
+    disciplineName: 'Engenharia de Software 1',
+    teams: 2,
+    createdAt: '2026-08-21',
+    stage: 'sent',
+    message: 'A turma já estudou levantamento de requisitos e quer começar acompanhando um dia da central de regulação.',
+  }),
+  proposal({
+    id: 'hc-farmacia-2026-2',
+    demandId: 'hc-farmacia',
+    title: 'Fila da farmácia de alto custo',
+    organization: { id: 'hospital-das-clinicas', name: 'Hospital das Clínicas', type: 'Órgão público' },
+    disciplineId: 'ds',
+    disciplineName: 'Desenvolvimento de Software',
+    teams: 2,
+    createdAt: '2026-08-22',
+    stage: 'sent',
+  }),
+  // Uma recusa e uma desistência, também com o Hospital das Clínicas.
+  proposal({
+    id: 'hc-farmacia-es1-2026-2',
+    demandId: 'hc-farmacia',
+    title: 'Fila da farmácia de alto custo',
+    organization: { id: 'hospital-das-clinicas', name: 'Hospital das Clínicas', type: 'Órgão público' },
+    disciplineId: 'es1',
+    disciplineName: 'Engenharia de Software 1',
+    teams: 1,
+    createdAt: '2026-08-10',
+    stage: 'refused',
+    endedBy: 'organization',
+    endReason: 'Precisamos de uma turma que também construa a aplicação.',
+  }),
+  // Desistiu depois do aceite: as etapas ficam guardadas, com prazos vencidos que ninguém deve cobrar.
+  {
+    ...proposal({
+      id: 'hc-ds-2026-2',
+      demandId: 'hc',
+      title: 'Fila de consultas do interior',
+      organization: { id: 'hospital-das-clinicas', name: 'Hospital das Clínicas', type: 'Órgão público' },
+      disciplineId: 'ds',
+      disciplineName: 'Desenvolvimento de Software',
+      teams: 1,
+      createdAt: '2026-08-12',
+      stage: 'withdrawn',
+      endedBy: 'teacher',
+      endReason: 'A turma fechou as equipes em outro tema.',
+    }),
+    milestones: milestones({
+      plan: { dueAt: '2026-08-21', doneAt: '2026-08-18' },
+      kickoff: { dueAt: '2026-08-28' },
+      sigaa: { dueAt: '2026-09-12' },
+      midterm: { dueAt: '2026-10-09' },
+      final: { dueAt: '2026-11-27' },
+      closing: { dueAt: '2026-12-04' },
+    }),
+  },
   // Concluídos: o resultado de cada um está no histórico da organização.
   {
     id: 'hc-2025-2',
@@ -131,6 +210,7 @@ export const PROJECTS: Project[] = [
     semester: '2025.2',
     teams: 2,
     createdAt: '2025-07-28',
+    stage: 'registered',
     sigaaCode: 'PJ-2025-0877',
     milestones: milestones({
       plan: { dueAt: '2025-08-04', doneAt: '2025-08-01' },
@@ -158,6 +238,7 @@ export const PROJECTS: Project[] = [
     semester: '2025.1',
     teams: 2,
     createdAt: '2025-03-10',
+    stage: 'registered',
     sigaaCode: 'PJ-2025-0213',
     milestones: milestones({
       plan: { dueAt: '2025-03-17', doneAt: '2025-03-14' },
@@ -185,6 +266,7 @@ export const PROJECTS: Project[] = [
     semester: '2024.2',
     teams: 1,
     createdAt: '2024-08-12',
+    stage: 'registered',
     sigaaCode: 'PJ-2024-0655',
     milestones: milestones({
       plan: { dueAt: '2024-08-19', doneAt: '2024-08-16' },

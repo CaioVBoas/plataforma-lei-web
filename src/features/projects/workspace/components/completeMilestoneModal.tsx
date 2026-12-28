@@ -77,6 +77,12 @@ export const CompleteMilestoneModal = ({ project, milestone, onClose }: Complete
     >
       <form id={formId} onSubmit={submit} className="flex flex-col gap-5">
         {milestone.id === 'sigaa' && (
+          <p className="text-small text-ink-2">
+            Ao registrar aqui, a proposta vira projeto: o plano trava e nem você nem a organização conseguem mais desistir pela plataforma.
+          </p>
+        )}
+
+        {milestone.id === 'sigaa' && (
           <Field label="Código do registro" htmlFor={`${formId}-code`} hint="A plataforma não acessa o SIGAA. Ela só guarda o que você informar.">
             <div className="w-60">
               <Input id={`${formId}-code`} required value={sigaaCode} onChange={(event) => setSigaaCode(event.target.value)} placeholder="PJ-2026-0000" />

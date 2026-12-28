@@ -39,7 +39,7 @@ const firstMessage = (error: unknown): string | undefined => {
 const NEXT_STEPS = [
   'O texto é analisado. Se faltar algo, chega uma pergunta.',
   'Aprovada, entra no cardápio dos docentes.',
-  'Um docente pergunta o que precisar e leva para a turma.',
+  'Um docente pergunta o que precisar e pede a demanda para a turma. Vocês aceitam ou recusam.',
   'Vocês recebem o contato e marcam a primeira reunião.',
 ];
 

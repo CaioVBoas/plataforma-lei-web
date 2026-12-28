@@ -1,13 +1,17 @@
 import type { OrgAccountRecord, OrganizationRecord } from '../db';
 
-/** Quem entra no portal da organização na demonstração: o ponto focal do Hospital das Clínicas. */
+/**
+ * Quem entra no portal da organização na demonstração: o ponto focal do Hospital
+ * das Clínicas. Uma turma já ocupa um dos dois lugares e há duas propostas:
+ * aceitando uma, o limite fecha.
+ */
 export const ORG_ACCOUNT: OrgAccountRecord = {
   organizationId: 'hospital-das-clinicas',
   name: 'Renata Vasconcelos',
   email: 'renata.vasconcelos@exemplo.org.br',
   position: 'Coordenadora do núcleo de regulação',
   phone: '(81) 98765-4321',
-  classLimit: 3,
+  classLimit: 2,
 };
 
 /** Cadastro anterior ao limite de turmas: entrar com este e-mail mostra a pergunta. */

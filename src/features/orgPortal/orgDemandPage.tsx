@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { CoverBanner } from '@/components/ui/coverBanner';
 import { buttonClassName, textLinkClassName } from '@/components/ui/buttonStyles';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
-import { ArrowRightIcon, ChatIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
+import { ArrowRightIcon, ChatIcon, CheckIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { Page } from '@/components/ui/page';
 import { SideCard } from '@/components/ui/sideCard';
 import { UnderlineTabs } from '@/components/ui/underlineTabs';
@@ -15,6 +15,7 @@ import { isOngoing } from '@/domain/projectLifecycle';
 import { canDeleteSubmission, canEditSubmission, isTriageQuestion, submissionTitle, unansweredQuestions } from '@/domain/submission';
 import type { DemandSubmission } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
+import { useScrollToHash } from '@/hooks/useScrollToHash';
 import { useTabParam } from '@/hooks/useTabParam';
 import { demandCover } from '@/lib/covers';
 import { paths } from '@/routes/paths';
@@ -22,6 +23,7 @@ import { DemandContent, DemandFacts } from './components/demandContent';
 import { DemandPreviewCard } from './components/demandPreviewCard';
 import { JourneyTrack } from './components/journeyTrack';
 import { OrgProjectCard } from './components/orgProjectCard';
+import { ProposalSection } from './components/proposalSection';
 import { StageTag } from './components/orgDemandCard';
 import { QuestionsInbox } from './components/questionsInbox';
 import { ReviewNote } from './components/reviewNote';
@@ -75,7 +77,7 @@ const NEXT: Record<OrgDemandDetail['stage'], string> = {
   draft: 'Depois de enviar, o texto é analisado e a resposta aparece aqui.',
   'in-review': 'Se estiver tudo certo, a demanda entra no cardápio e os docentes passam a ver.',
   'needs-changes': 'Depois de enviar, o texto é analisado de novo.',
-  open: 'Quando um docente escolher, vocês recebem o contato dele.',
+  open: 'Quando um docente pedir a demanda para uma turma, vocês aceitam ou recusam. Aceitando, recebem o contato dele.',
   'in-project': 'Vocês participam da reunião de abertura, da entrega parcial e da entrega final.',
   done: 'O resultado fica no perfil de vocês, para a próxima turma não começar do zero.',
 };
@@ -106,13 +108,30 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
       na disciplina <span className="font-semibold">{single.disciplineName}</span>, com {single.teacherName}, em {single.semester}
     </>
   );
+  const waiting = detail.proposals.length;
   if (stage === 'in-project') {
-    if (where) return <>Virou projeto {where}.</>;
+    if (where) {
+      const rest = detail.onMenu ? ' A demanda continua no cardápio para outras turmas.' : ' Vocês estão no limite de turmas, então ela saiu do cardápio.';
+      return (
+        <>
+          {single.stage === 'registered' ? 'Virou projeto' : 'Vocês aceitaram a turma'} {where}.{rest}
+        </>
+      );
+    }
     return projects.length > 1 ? 'Uma turma está trabalhando nesta demanda. Os projetos dela estão nesta página.' : 'Uma turma está trabalhando nesta demanda.';
+  }
+  if (!detail.onMenu) {
+    return (
+      <>
+        Fora do cardápio: vocês estão no limite de turmas. Ela volta quando um projeto terminar ou uma turma desistir.
+        {waiting > 0 && ' As propostas desta página só podem ser aceitas quando um lugar voltar.'}
+      </>
+    );
   }
   return (
     <>
-      No cardápio desde {formatShortDate(demand.publishedAt)}. Os docentes do CIn já podem ver, perguntar e escolher.
+      No cardápio desde {formatShortDate(demand.publishedAt)}. Os docentes do CIn já podem ver, perguntar e propor.
+      {waiting > 0 && <> {waiting === 1 ? 'Uma turma espera' : `${waiting} turmas esperam`} a resposta de vocês.</>}
       {where && !isOngoing(single) && <> Já houve um projeto concluído, {where}.</>}
       {projects.length > 1 && <> {projects.length} projetos já foram concluídos e estão nesta página.</>}
     </>
@@ -146,16 +165,19 @@ const DemandProjects = ({ projects }: { projects: OrgProjectSummary[] }) => {
  */
 const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   const isSubmission = detail.kind === 'submission';
-  // Só no cardápio dá para responder: em projeto, a conversa é direto com o docente.
-  const unanswered = !isSubmission && detail.stage === 'open' ? unansweredQuestions(detail.demand).length : 0;
+  // Só no cardápio dá para responder: fora dele, a conversa é direto com o docente.
+  const unanswered = !isSubmission && detail.onMenu ? unansweredQuestions(detail.demand).length : 0;
+  const proposals = isSubmission ? 0 : detail.proposals.length;
   const editable = isSubmission && canEditSubmission(detail.submission);
-  const yourTurn = editable || unanswered > 0;
+  const yourTurn = editable || proposals > 0 || unanswered > 0;
   const review = isSubmission ? detail.submission.review : undefined;
   // A pergunta se responde no topo da página: aqui o botão só serve para quem prefere mexer no texto todo.
   const asked = isSubmission && detail.submission.stage === 'needs-changes' && isTriageQuestion(review);
   const editLabel = asked ? 'Mudar o texto' : detail.kind === 'submission' && detail.submission.stage === 'needs-changes' ? 'Reescrever' : 'Continuar escrevendo';
   const yourTask = !editable
-    ? 'Um docente espera a resposta.'
+    ? proposals > 0
+      ? 'Aceitem ou recusem a turma.'
+      : 'Um docente espera a resposta.'
     : asked
       ? 'Respondam a pergunta no topo.'
       : isSubmission && detail.submission.stage === 'needs-changes'
@@ -171,6 +193,13 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
         {editLabel}
       </Link>
     );
+  } else if (proposals > 0) {
+    action = (
+      <Link to={{ hash: 'propostas' }} replace className={buttonClassName({ variant: 'primary', size: 'xl', fullWidth: true })}>
+        <CheckIcon size={20} />
+        {proposals === 1 ? 'Responder a turma' : `Responder ${proposals} turmas`}
+      </Link>
+    );
   } else if (unanswered > 0 && !isSubmission) {
     action = (
       <Link to={paths.orgDemand(detail.demand.id, 'perguntas')} className={buttonClassName({ variant: 'primary', size: 'xl', fullWidth: true })}>
@@ -182,7 +211,7 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   // Fica junto da ação principal: responder uma pergunta não esconde o projeto.
   const projectLink = single && (
     <Link to={paths.orgProject(single.id)} className={buttonClassName({ variant: 'secondary', fullWidth: true })}>
-      {isOngoing(single) ? 'Acompanhar o projeto' : 'Ver o resultado'}
+      {isOngoing(single) ? 'Acompanhar a turma' : 'Ver o resultado'}
       <ArrowRightIcon size={16} />
     </Link>
   );
@@ -190,7 +219,7 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   return (
     <SideCard title="O que acontece agora">
       <div className="mb-4">
-        <StageTag stage={detail.stage} review={review} />
+        <StageTag stage={detail.stage} review={review} offMenu={!isSubmission && !detail.onMenu} />
       </div>
       <div className="flex flex-col gap-3.5">
         <Block title="Agora">{situationText(detail)}</Block>
@@ -224,6 +253,7 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
 
 const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
   const [tab, setTab] = useTabParam(TABS);
+  useScrollToHash();
   const isSubmission = detail.kind === 'submission';
   const title = isSubmission ? submissionTitle(detail.submission) : detail.demand.title;
   const problem = isSubmission ? detail.submission.problem : detail.demand.problem;
@@ -245,6 +275,9 @@ const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
 
       <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
+          {!isSubmission && detail.proposals.length > 0 && (
+            <ProposalSection className="mb-10 scroll-mt-20" items={detail.proposals.map((proposal) => ({ proposal, demandTitle: detail.demand.title }))} />
+          )}
           {!isSubmission && detail.projects.length > 1 && <DemandProjects projects={detail.projects} />}
           <DemandFacts affectedPublic={draft.affectedPublic} meetingCadence={draft.meetingCadence} />
           {isSubmission ? (

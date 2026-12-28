@@ -1,6 +1,6 @@
 import { daysBetween } from '@/domain/calendar';
 import type { DisciplineMatch } from '@/domain/matching';
-import type { Demand, DemandConstraint, IsoDate, ScopeFit } from '@/domain/types';
+import type { Demand, DemandConstraint, IsoDate, ProposalStage, ScopeFit } from '@/domain/types';
 import type { StatusTone } from '@/components/ui/statusLabel';
 
 /** Publicada há até uma semana: aparece como nova. */
@@ -12,6 +12,12 @@ export const SCOPE_COPY: Record<ScopeFit, { label: string; tone: StatusTone }> =
   fits: { label: 'Cabe no semestre', tone: 'neutral' },
   'needs-cut': { label: 'Precisa de recorte', tone: 'caution' },
 };
+
+export const EXPECTED_OUTCOME_TITLE = 'O que ajudaria, nas palavras da organização';
+
+/** Sem um recorte próprio, o escopo repete o que a organização escreveu: não se mostra duas vezes. */
+export const ownScopeNote = ({ scopeNote, expectedOutcome }: Pick<Demand, 'scopeNote' | 'expectedOutcome'>) =>
+  scopeNote === expectedOutcome ? undefined : scopeNote;
 
 export const NO_SKILLS_LABEL = 'Competências ainda não definidas';
 
@@ -33,3 +39,12 @@ export const CONSTRAINT_COPY: Record<DemandConstraint, { label: string; detail: 
 /** O que cabe num semestre, dito no começo para a organização não esperar um sistema pronto. */
 export const SEMESTER_DELIVERY =
   'Pesquisa com usuários, protótipo ou prova de conceito. Um sistema pronto para uso costuma ficar fora de um semestre; combine isso com a organização na reunião de abertura.';
+
+/** A etiqueta da demanda que o docente já propôs. */
+export const MY_PROPOSAL_TAG: Record<ProposalStage, string> = {
+  sent: 'Proposta enviada',
+  negotiating: 'Proposta aceita',
+  registered: 'Seu projeto',
+  refused: 'Proposta recusada',
+  withdrawn: 'Proposta desfeita',
+};

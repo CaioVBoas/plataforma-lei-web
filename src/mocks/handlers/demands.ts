@@ -2,28 +2,26 @@ import { isOngoing } from '@/domain/projectLifecycle';
 import type { Demand } from '@/domain/types';
 import type { DemandDetail } from '@/features/demands/types';
 import { db, findOrThrow, RuleError } from '../db';
-import { forTeacher, projectsOfDemand } from './demandView';
+import { forTeacher, isOnMenu, projectsOfDemand } from './demandView';
 import { conversationOf, nextTime } from '@/domain/questions';
 
 const findDemand = (id: string) => findOrThrow(db.demands, id, 'Demanda não encontrada.');
 
-/** Demanda com projeto em aberto fica fora do cardápio (regra 3). */
-export const listMenu = (): Demand[] => db.demands.filter((demand) => demand.status !== 'in-project').map(forTeacher);
+/** Organização no limite de turmas tira as demandas dela do cardápio (regra 3). */
+export const listMenu = (): Demand[] => db.demands.filter(isOnMenu).map(forTeacher);
 
-/** Quem chega por link a uma demanda de outra turma ainda a lê e pode pedir aviso. */
+/** Quem chega por link a uma demanda fora do cardápio ainda a lê e pode pedir aviso. */
 export const getDemand = (id: string): DemandDetail => {
   const demand = findDemand(id);
-  const [project] = projectsOfDemand(id);
-
   const { contact: _contact, ...organization } = findOrThrow(db.organizations, demand.organization.id, 'Organização não encontrada.');
-  return { demand: forTeacher(demand), organization, projectId: project?.id };
+  return { demand: forTeacher(demand), organization };
 };
 
 export const toggleWatch = (id: string): Demand => {
   const demand = findDemand(id);
   const mine = projectsOfDemand(id).some(isOngoing);
   // Desligar vale sempre, para o aviso de uma demanda que liberou não ficar preso.
-  if (!demand.watching && (demand.status !== 'in-project' || mine)) throw new RuleError('O aviso vale só para demandas que estão em projeto de outra disciplina.');
+  if (!demand.watching && (isOnMenu(demand) || mine)) throw new RuleError('O aviso vale só para demandas fora do cardápio.');
   demand.watching = !demand.watching;
   return forTeacher(demand);
 };
@@ -39,7 +37,7 @@ export const askQuestion = (id: string, text: string): Demand => {
   const question = text.trim();
   if (!question) throw new RuleError('Escreva a pergunta.');
   if (question.length > QUESTION_LIMIT) throw new RuleError(`A pergunta passa de ${QUESTION_LIMIT} caracteres. Tente ser mais direto.`);
-  if (demand.status === 'in-project') throw new RuleError('Esta demanda já virou projeto. Fale com a organização pelo contato do projeto.');
+  if (!isOnMenu(demand)) throw new RuleError('Esta demanda não está no cardápio agora. Se a sua proposta foi aceita, fale com a organização pelo contato dela.');
   const today = db.calendar.today;
   demand.questions.push({
     id: `${id}-q${demand.questions.length + 1}`,

@@ -27,9 +27,11 @@ const MILESTONE_AHEAD_DAYS = 21;
 
 const count = (demands: OrgDemandSummary[], ...stages: OrgDemandSummary['stage'][]) => demands.filter((demand) => stages.includes(demand.stage)).length;
 
+const countOnMenu = (demands: OrgDemandSummary[]) => demands.filter((demand) => demand.stage === 'open' && demand.onMenu).length;
+
 const heroLine = (organizationName: string, demands: OrgDemandSummary[]) => {
   if (demands.length === 0) return `Boas-vindas ao PLEI. Conte o primeiro problema de ${organizationName} e o L.E.I. ajuda a levar para uma turma do CIn.`;
-  const onMenu = count(demands, 'open');
+  const onMenu = countOnMenu(demands);
   const base = `${organizationName} no PLEI.`;
   if (onMenu > 0) return `${base} ${onMenu === 1 ? 'Uma demanda está' : `${onMenu} demandas estão`} no cardápio, à vista dos docentes do CIn.`;
   return `${base} Acompanhe aqui cada pedido, do envio ao fim do projeto.`;
@@ -50,7 +52,7 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
   }
 
   const inReview = count(demands, 'in-review');
-  const onMenu = count(demands, 'open');
+  const onMenu = countOnMenu(demands);
   const running = count(demands, 'in-project');
   const draft = demands.find((demand) => demand.stage === 'draft');
   const waiting = demands.filter((demand) => demandGuidance(demand).yourTurn && demand.stage !== 'draft');
@@ -70,7 +72,7 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
           stats={[
             { value: inReview, label: 'em análise' },
             { value: onMenu, label: 'no cardápio' },
-            { value: running, label: 'em projeto' },
+            { value: running, label: 'com turma' },
           ]}
         />
       }
@@ -100,7 +102,7 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
               icon={<BellIcon size={32} variant="duotone" />}
               tone={waiting.length > 0 ? 'caution' : 'brand'}
               title="Ver o que espera por vocês"
-              text={waiting.length > 0 ? 'Perguntas e demandas devolvidas.' : 'Nada esperando agora.'}
+              text={waiting.length > 0 ? 'Turmas, demandas devolvidas e perguntas que precisam de resposta.' : 'Nada esperando agora.'}
               badge={waiting.length > 0 ? String(waiting.length) : undefined}
             />
           </li>

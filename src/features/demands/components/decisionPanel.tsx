@@ -6,7 +6,7 @@ import { ArrowRightIcon, BellIcon, CheckIcon, FolderIcon } from '@/components/ui
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
 import type { DisciplineMatch } from '@/domain/matching';
 import { NO_SKILLS_LABEL } from '../utils/demandPresentation';
-import type { SemesterCalendar } from '@/domain/types';
+import type { Demand, SemesterCalendar } from '@/domain/types';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { paths } from '@/routes/paths';
 import { Tag } from '@/components/ui/tag';
@@ -20,21 +20,30 @@ const Fine = ({ children }: { children: ReactNode }) => <p className="mt-3 text-
 
 interface DecisionPanelProps {
   detail: DemandDetail;
-  /** O projeto do docente com esta demanda ainda está em aberto. */
-  isMyProject: boolean;
+  /** A proposta em aberto do docente para esta demanda. */
+  proposal: Demand['myProposal'];
+  /** Um projeto meu com esta demanda que já encerrou. */
+  previousProjectId?: string;
   best: DisciplineMatch<DisciplineWithUsage> | undefined;
   calendar: SemesterCalendar;
   hasDisciplines: boolean;
-  onAdopt: () => void;
+  onPropose: () => void;
 }
 
+const PROPOSAL_PANEL = {
+  sent: { title: 'Você propôs esta demanda', text: 'Falta a organização aceitar ou recusar.', action: 'Acompanhar a proposta' },
+  negotiating: { title: 'A organização aceitou sua proposta', text: 'Combinem os detalhes e registre no SIGAA.', action: 'Abrir a proposta' },
+  registered: { title: 'Esta demanda é um projeto seu', text: 'Acompanhe as etapas e o plano no projeto.', action: 'Abrir projeto' },
+};
+
 /**
- * A coluna da decisão. Demanda livre vai direto para a turma; a que já está com
- * outra turma só permite pedir aviso. Cada estado tem uma única ação primária.
+ * A coluna da decisão. Demanda no cardápio recebe a proposta; a que está fora
+ * só permite pedir aviso. Cada estado tem uma única ação primária.
  */
-export const DecisionPanel = ({ detail, isMyProject, best, calendar, hasDisciplines, onAdopt }: DecisionPanelProps) => {
+export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calendar, hasDisciplines, onPropose }: DecisionPanelProps) => {
   const watch = useToggleWatch();
   const { demand } = detail;
+  const windowOpen = isLinkWindowOpen(calendar);
 
   const watchError = watch.isError && (
     <p role="alert" className="mt-3 text-small text-critical">
@@ -43,32 +52,42 @@ export const DecisionPanel = ({ detail, isMyProject, best, calendar, hasDiscipli
   );
 
   // Um projeto meu já encerrado continua a um clique, qualquer que seja o estado da demanda.
-  const previousProject = detail.projectId && (
-    <Link to={paths.project(detail.projectId)} className={cn(buttonClassName({ variant: 'secondary', fullWidth: true }), 'mt-2')}>
+  const previousProject = previousProjectId && (
+    <Link to={paths.project(previousProjectId)} className={cn(buttonClassName({ variant: 'secondary', fullWidth: true }), 'mt-2')}>
       <FolderIcon size={16} />
       Ver o projeto anterior
     </Link>
   );
 
-  if (isMyProject && detail.projectId) {
+  const mine = proposal && proposal.stage !== 'refused' && proposal.stage !== 'withdrawn' ? PROPOSAL_PANEL[proposal.stage] : undefined;
+  if (proposal && mine) {
     return (
       <Panel>
-        <p className="text-h4">Esta demanda é um projeto seu</p>
-        <p className="mt-1 text-small text-ink-2">Acompanhe as etapas e o plano no projeto.</p>
-        <Link to={paths.project(detail.projectId)} className={cn(buttonClassName({ variant: 'primary', fullWidth: true }), 'mt-4')}>
+        <p className="text-h4">{mine.title}</p>
+        <p className="mt-1 text-small text-ink-2">{mine.text}</p>
+        {proposal.stage === 'sent' && demand.status === 'full' && (
+          <p className="mt-2 text-small text-caution">A organização está no limite de turmas. Ela só consegue aceitar quando um lugar voltar.</p>
+        )}
+        <Link to={paths.project(proposal.id)} className={cn(buttonClassName({ variant: 'primary', fullWidth: true }), 'mt-4')}>
           <FolderIcon size={16} />
-          Abrir projeto
+          {mine.action}
         </Link>
+        {demand.status === 'open' && windowOpen && (
+          <Button variant="secondary" fullWidth className="mt-2" onClick={onPropose}>
+            Propor com outra turma
+          </Button>
+        )}
+        {previousProject}
       </Panel>
     );
   }
 
-  if (demand.status === 'in-project') {
+  if (demand.status === 'full') {
     return (
       <Panel>
-        <Tag tone="neutral">Em projeto</Tag>
-        <p className="mt-2.5 text-h4">Outra turma está com esta demanda</p>
-        <p className="mt-1 text-small text-ink-2">Ela volta para o cardápio quando o projeto encerrar, ou se o docente desistir antes do registro no SIGAA.</p>
+        <Tag tone="neutral">Fora do cardápio</Tag>
+        <p className="mt-2.5 text-h4">A organização está no limite de turmas</p>
+        <p className="mt-1 text-small text-ink-2">Ela volta para o cardápio quando um projeto dela encerrar ou uma turma desistir.</p>
         <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={watch.isPending} onClick={() => watch.mutate(demand.id)}>
           {demand.watching ? (
             <>
@@ -89,11 +108,9 @@ export const DecisionPanel = ({ detail, isMyProject, best, calendar, hasDiscipli
     );
   }
 
-  const windowOpen = isLinkWindowOpen(calendar);
-
   return (
     <Panel>
-      <Tag tone="positive">Livre no cardápio</Tag>
+      <Tag tone="positive">No cardápio</Tag>
       <p className="mt-2.5 text-h4">
         {!hasDisciplines
           ? 'Nenhuma turma cadastrada ainda'
@@ -116,8 +133,8 @@ export const DecisionPanel = ({ detail, isMyProject, best, calendar, hasDiscipli
             : `Cobre ${best.covered.length} de ${demand.skills.length} competências pedidas.`}
         </p>
       )}
-      <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={!windowOpen} onClick={onAdopt}>
-        Levar para uma disciplina
+      <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={!windowOpen} onClick={onPropose}>
+        Propor para uma disciplina
         <ArrowRightIcon size={16} />
       </Button>
       {previousProject}
@@ -129,8 +146,8 @@ export const DecisionPanel = ({ detail, isMyProject, best, calendar, hasDiscipli
       )}
       <Fine>
         {windowOpen
-          ? 'Você escolhe a turma e as equipes antes de criar o projeto.'
-          : `O prazo de ${calendar.id} para levar demandas terminou em ${formatShortDate(calendar.linkDeadline)}.`}
+          ? 'Você escolhe a turma e as equipes. A organização aceita ou recusa.'
+          : `O prazo de ${calendar.id} para propor demandas terminou em ${formatShortDate(calendar.linkDeadline)}.`}
       </Fine>
       {watchError}
     </Panel>

@@ -107,7 +107,7 @@ export const MenuPage = () => {
   return (
     <Page title={TITLE} subtitle={SUBTITLE}>
       {!isLinkWindowOpen(calendar) && (
-        <WarningNote title={`O prazo para levar demandas às turmas de ${calendar.id} terminou em ${formatShortDate(calendar.linkDeadline)}`} className="mb-6">
+        <WarningNote title={`O prazo para propor demandas às turmas de ${calendar.id} terminou em ${formatShortDate(calendar.linkDeadline)}`} className="mb-6">
           Você ainda pode explorar as demandas e perguntar às organizações.
         </WarningNote>
       )}

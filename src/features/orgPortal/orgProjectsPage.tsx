@@ -12,19 +12,20 @@ import { projectStage, type ProjectStage } from '@/domain/projectLifecycle';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { normalizeText } from '@/utils/format';
 import { OrgProjectCard } from './components/orgProjectCard';
+import { ProposalSection } from './components/proposalSection';
 import { SubmitDemandLink } from './components/submitDemandLink';
 import type { OrgProjectSummary } from './types';
-import { useOrgProjects } from './useOrgPortal';
+import { useOrgDemands, useOrgProjects } from './useOrgPortal';
 
 type Filter = 'todos' | 'planejamento' | 'andamento' | 'concluidos';
 
 const FILTERS: Filter[] = ['todos', 'planejamento', 'andamento', 'concluidos'];
 const STAGE_BY_FILTER: Record<Exclude<Filter, 'todos'>, ProjectStage> = { planejamento: 'planning', andamento: 'running', concluidos: 'done' };
-const LABELS: Record<Filter, string> = { todos: 'Todos', planejamento: 'Em planejamento', andamento: 'Em andamento', concluidos: 'Concluídos' };
+const LABELS: Record<Filter, string> = { todos: 'Todos', planejamento: 'Em negociação', andamento: 'Em andamento', concluidos: 'Concluídos' };
 
 const HELP: Record<Filter, string> = {
-  todos: 'Cada projeto é uma turma trabalhando num problema de vocês. São seis etapas.',
-  planejamento: 'O docente revisa o plano e marca a primeira reunião.',
+  todos: 'Cada turma aceita trabalha num problema de vocês. São seis etapas.',
+  planejamento: 'Vocês aceitaram. O docente revisa o plano e marca a primeira reunião.',
   andamento: 'A turma trabalha. Vocês veem as duas entregas.',
   concluidos: 'Já terminaram. Veja o que ficou com vocês.',
 };
@@ -34,11 +35,12 @@ const SUBTITLE = 'As turmas que trabalham, ou já trabalharam, nos problemas de 
 
 export const OrgProjectsPage = () => {
   const { data: projects } = useOrgProjects();
+  const { data: demands } = useOrgDemands();
   const { data: calendar } = useCalendar();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
 
-  if (!projects || !calendar) {
+  if (!projects || !demands || !calendar) {
     return (
       <Page title={TITLE} subtitle={SUBTITLE}>
         <LoadingState />
@@ -46,21 +48,26 @@ export const OrgProjectsPage = () => {
     );
   }
 
+  const proposals = demands.flatMap((demand) => demand.proposals.map((proposal) => ({ proposal, demandTitle: demand.title })));
+  const proposalSection = proposals.length > 0 && <ProposalSection items={proposals} className="mb-10" />;
+
   if (projects.length === 0) {
     return (
       <Page title={TITLE} subtitle={SUBTITLE}>
-        <EmptyState
-          title="Nenhum projeto ainda"
-          description="Quando um docente levar uma demanda de vocês para a turma, o projeto aparece aqui."
-          action={<SubmitDemandLink />}
-        />
+        {proposalSection || (
+          <EmptyState
+            title="Nenhuma turma aceita ainda"
+            description="Quando um docente pedir uma demanda de vocês para a turma, o pedido aparece aqui para vocês aceitarem ou recusarem."
+            action={<SubmitDemandLink />}
+          />
+        )}
       </Page>
     );
   }
 
   const requested = searchParams.get('estado') as Filter | null;
   const filter: Filter = requested && FILTERS.includes(requested) ? requested : 'todos';
-  const matches = (project: OrgProjectSummary, value: Filter) => value === 'todos' || projectStage(project.milestones) === STAGE_BY_FILTER[value];
+  const matches = (project: OrgProjectSummary, value: Filter) => value === 'todos' || projectStage(project) === STAGE_BY_FILTER[value];
   const count = (value: Filter) => projects.filter((project) => matches(project, value)).length;
   // Primeiro o que está em curso, depois os concluídos, do mais recente ao mais antigo.
   const param = (key: string) => searchParams.get(key) ?? 'todos';
@@ -88,10 +95,11 @@ export const OrgProjectsPage = () => {
   const filtering = narrowing || filter !== 'todos';
   const visible = projects
     .filter((project) => matches(project, filter) && passesRow(project))
-    .sort((a, b) => Number(projectStage(a.milestones) === 'done') - Number(projectStage(b.milestones) === 'done') || b.semester.localeCompare(a.semester));
+    .sort((a, b) => Number(projectStage(a) === 'done') - Number(projectStage(b) === 'done') || b.semester.localeCompare(a.semester));
 
   return (
     <Page title={TITLE} subtitle={SUBTITLE}>
+      {proposalSection}
       <FilterBar label="Filtrar projetos" onClear={filtering ? () => {
           setSearch('');
           setSearchParams({}, { replace: true });
@@ -144,7 +152,7 @@ export const OrgProjectsPage = () => {
       ) : (
         <EmptyState
           title={narrowing ? 'Nada com esses filtros' : `Nada em "${LABELS[filter]}"`}
-          description={narrowing ? 'Mude ou limpe os filtros para ver outros projetos.' : 'Nenhum projeto neste estado agora.'}
+          description={narrowing ? 'Mude ou limpe os filtros para ver outras turmas.' : 'Nenhuma turma aceita neste estado agora.'}
         />
       )}
     </Page>

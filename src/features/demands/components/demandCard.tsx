@@ -6,7 +6,7 @@ import type { DisciplineMatch } from '@/domain/matching';
 import type { Demand, IsoDate } from '@/domain/types';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
-import { CONSTRAINT_COPY, isNew, matchTag, NO_SKILLS_LABEL, SCOPE_COPY } from '../utils/demandPresentation';
+import { CONSTRAINT_COPY, isNew, matchTag, MY_PROPOSAL_TAG, NO_SKILLS_LABEL, SCOPE_COPY } from '../utils/demandPresentation';
 
 interface DemandCardProps {
   demand: Demand;
@@ -38,7 +38,11 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
           <Monogram name={demand.organization.name} logo={demand.organization.logo} size="sm" />
           <p className="truncate text-small font-semibold text-ink-2">{demand.organization.name}</p>
         </div>
-        {demand.invitation ? (
+        {demand.myProposal ? (
+          <Tag tone={demand.myProposal.stage === 'refused' || demand.myProposal.stage === 'withdrawn' ? 'neutral' : 'positive'}>
+            {MY_PROPOSAL_TAG[demand.myProposal.stage]}
+          </Tag>
+        ) : demand.invitation ? (
           <Tag tone="accent">Indicada para você</Tag>
         ) : (
           isNew(demand, today) && <Tag tone="accent">Nova</Tag>

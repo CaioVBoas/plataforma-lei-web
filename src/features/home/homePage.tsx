@@ -12,13 +12,14 @@ import { ArrowRightIcon, PlusIcon, TrayIcon } from '@/components/ui/icons';
 import { Page } from '@/components/ui/page';
 import { formatShortDate, isLinkWindowOpen, semesterWeek } from '@/domain/calendar';
 import { rankDemandsFor } from '@/domain/matching';
-import type { Account, Demand, SemesterCalendar } from '@/domain/types';
+import type { Account, Demand, Project, SemesterCalendar } from '@/domain/types';
 import { useAccount, useUpdateAccount } from '@/features/account/useAccount';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useMenu } from '@/features/demands/useDemands';
 import { useCurrentDisciplines } from '@/features/disciplines/useDisciplines';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { useAgenda } from '@/features/projects/shared/hooks/useAgenda';
+import { useProjects } from '@/features/projects/shared/hooks/useProjects';
 import type { AgendaItem } from '@/features/projects/shared/utils/agenda';
 import { MILESTONE_COPY, milestoneDateLine } from '@/features/projects/shared/utils/projectPresentation';
 import { paths } from '@/routes/paths';
@@ -27,11 +28,13 @@ import { pluralize } from '@/utils/format';
 interface NextStepsProps {
   agenda: AgendaItem[];
   invitations: Demand[];
+  /** Propostas sem resposta da organização. */
+  waiting: Project[];
   today: string;
 }
 
-const NextSteps = ({ agenda, invitations, today }: NextStepsProps) => {
-  if (agenda.length === 0 && invitations.length === 0) {
+const NextSteps = ({ agenda, invitations, waiting, today }: NextStepsProps) => {
+  if (agenda.length === 0 && invitations.length === 0 && waiting.length === 0) {
     return (
       <EmptyState
         title="Nada pendente"
@@ -72,6 +75,11 @@ const NextSteps = ({ agenda, invitations, today }: NextStepsProps) => {
           />
         </li>
       ))}
+      {waiting.map((project) => (
+        <li key={project.id}>
+          <StepCard to={paths.project(project.id)} kind="Proposta enviada" tone="neutral" title="Esperando a organização" context={`${project.title} · ${project.organization.name}`} />
+        </li>
+      ))}
     </ul>
   );
 };
@@ -97,6 +105,7 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
   const { agenda } = useAgenda();
   const { data: disciplines } = useCurrentDisciplines();
   const { data: demands } = useMenu();
+  const { data: projects = [] } = useProjects();
   const firstName = account.name.split(' ')[0];
   const update = useUpdateAccount();
 
@@ -161,6 +170,7 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
         <NextSteps
           agenda={agenda}
           invitations={demands.filter((demand) => demand.invitation && demand.status === 'open')}
+          waiting={projects.filter((project) => project.stage === 'sent')}
           today={calendar.today}
         />
       )}

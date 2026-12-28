@@ -8,9 +8,12 @@ const STAGE_COPY: Record<OrgDemandStage, { label: string; tone: StatusTone }> = 
   'in-review': { label: 'Em análise', tone: 'accent' },
   'needs-changes': { label: 'Não pôde ser publicada', tone: 'caution' },
   open: { label: 'No cardápio', tone: 'positive' },
-  'in-project': { label: 'Em projeto', tone: 'positive' },
+  'in-project': { label: 'Com turma', tone: 'positive' },
   done: { label: 'Concluída', tone: 'neutral' },
 };
+
+/** Publicada, sem turma e fora do cardápio porque a organização está no limite. */
+export const OFF_MENU_COPY: { label: string; tone: StatusTone } = { label: 'Fora do cardápio', tone: 'caution' };
 
 /** Cada estado do pedido com o nome que a organização entende e a cor de estado dos tokens. */
 export const stageCopy = (stage: OrgDemandStage, review?: SubmissionReview): { label: string; tone: StatusTone } =>
@@ -27,7 +30,7 @@ export const VIEW_STAGES: Record<OrgDemandsView, OrgDemandStage[]> = {
 export const VIEW_LABELS: Record<OrgDemandsView, string> = {
   preparo: 'Em preparo',
   cardapio: 'No cardápio',
-  projeto: 'Em projeto',
+  projeto: 'Com turma',
   concluidas: 'Concluídas',
 };
 
@@ -36,7 +39,7 @@ export const JOURNEY = [
   { label: 'Envio', stages: ['draft'] },
   { label: 'Análise', stages: ['in-review', 'needs-changes'] },
   { label: 'No cardápio', stages: ['open'] },
-  { label: 'Projeto com a turma', stages: ['in-project'] },
+  { label: 'Turma com vocês', stages: ['in-project'] },
   { label: 'Concluída', stages: ['done'] },
 ] as const satisfies readonly { label: string; stages: readonly OrgDemandStage[] }[];
 
@@ -54,7 +57,7 @@ export const ORG_MILESTONE_COPY: Record<MilestoneId, { title: string; descriptio
   },
   sigaa: {
     title: 'Registro na UFPE',
-    description: 'O docente registra o projeto na UFPE. Daqui em diante, é compromisso oficial.',
+    description: 'O docente registra o projeto na UFPE. Daqui em diante, é compromisso oficial e ninguém desiste por aqui.',
   },
   midterm: {
     title: 'Entrega parcial',

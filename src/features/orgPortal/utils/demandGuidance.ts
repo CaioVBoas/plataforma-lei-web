@@ -24,6 +24,16 @@ export const demandGuidance = (demand: OrgDemandSummary): DemandGuidance => {
   const toProjects = onlyProject ? paths.orgProject(onlyProject) : detail;
   const questions = demand.unanswered;
 
+  // Turma esperando resposta vem antes de qualquer outra coisa: com vários pedidos ou um, a tela é a da demanda.
+  const proposals = demand.proposals.length;
+  if (proposals > 0) {
+    return {
+      now: `${proposals === 1 ? 'Uma turma quer' : `${proposals} turmas querem`} trabalhar nesta demanda e espera${proposals === 1 ? '' : 'm'} a resposta de vocês.`,
+      yourTurn: true,
+      action: { label: proposals === 1 ? 'Ver a turma e responder' : 'Ver as turmas e responder', to: paths.orgDemand(demand.id), icon: 'answer' },
+    };
+  }
+
   switch (demand.stage) {
     case 'draft':
       return {
@@ -50,7 +60,14 @@ export const demandGuidance = (demand: OrgDemandSummary): DemandGuidance => {
         action: { label: 'Ver a demanda', to: detail, icon: 'see' },
       };
     case 'open': {
-      const waiting = 'Os docentes do CIn já podem ver e escolher.';
+      if (demand.onMenu === false) {
+        return {
+          now: 'Fora do cardápio: vocês estão no limite de turmas. Ela volta quando um projeto terminar ou uma turma desistir.',
+          yourTurn: false,
+          action: { label: 'Ver a demanda', to: detail, icon: 'see' },
+        };
+      }
+      const waiting = 'Os docentes do CIn já podem ver e propor.';
       if (questions > 0) {
         return {
           now: `${waiting} ${questions === 1 ? 'Uma pergunta espera' : `${questions} perguntas esperam`} resposta de vocês.`,
@@ -62,9 +79,9 @@ export const demandGuidance = (demand: OrgDemandSummary): DemandGuidance => {
     }
     case 'in-project':
       return {
-        now: 'Uma turma está trabalhando nesta demanda. Acompanhem as etapas do projeto.',
+        now: 'Uma turma está com vocês nesta demanda. Acompanhem as etapas.',
         yourTurn: false,
-        action: { label: several ? 'Ver os projetos' : 'Acompanhar o projeto', to: toProjects, icon: 'follow' },
+        action: { label: several ? 'Ver as turmas' : 'Acompanhar a turma', to: toProjects, icon: 'follow' },
       };
     default:
       return {

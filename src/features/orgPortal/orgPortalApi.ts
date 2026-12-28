@@ -129,3 +129,19 @@ export const getOrgProject = (id: string) =>
   mocksEnabled
     ? mockRequest(() => server.getProject(id))
     : api.get<ApiOrgProject>(`/org-portal/projects/${id}`).then((response) => orgProjectFromApi(response.data));
+
+/** Aceitar, recusar e desistir da turma; o motivo é opcional. */
+export const acceptProposal = async (id: string): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.acceptProposal(id));
+  await apiClient.post(`/org-portal/proposals/${id}/accept`);
+};
+
+export const refuseProposal = async ({ id, reason }: { id: string; reason?: string }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.refuseProposal(id, reason));
+  await apiClient.post(`/org-portal/proposals/${id}/refuse`, { reason: reason?.trim() || undefined });
+};
+
+export const withdrawFromProject = async ({ id, reason }: { id: string; reason?: string }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.withdrawFromProject(id, reason));
+  await apiClient.post(`/org-portal/projects/${id}/withdraw`, { reason: reason?.trim() || undefined });
+};

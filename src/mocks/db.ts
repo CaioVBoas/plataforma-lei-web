@@ -1,4 +1,4 @@
-import type { OrgAccount, Organization, OrganizationContact } from '@/domain/types';
+import type { Demand, OrgAccount, Organization, OrganizationContact } from '@/domain/types';
 import { ACCOUNT } from './seed/account';
 import { CALENDAR } from './seed/calendar';
 import { DEMANDS } from './seed/demands';
@@ -10,6 +10,13 @@ import { SUBMISSIONS } from './seed/submissions';
 
 /** O backend guarda o contato junto da organização, mas só o entrega a quem tem projeto com ela. */
 export type OrganizationRecord = Organization & { contact: OrganizationContact };
+
+/**
+ * A demanda como fica guardada: se está no cardápio e a proposta de quem lê são
+ * calculadas na saída. `takenByColleague` é a turma de um colega, que a
+ * demonstração não traz como projeto.
+ */
+export type DemandRecord = Omit<Demand, 'status' | 'myProposal'> & { takenByColleague?: boolean };
 
 /** A conta guarda o limite de turmas, mas a API só conta à tela se ele já existe. Nulo: ainda não respondeu. */
 export type OrgAccountRecord = Omit<OrgAccount, 'classLimitDefined'> & { classLimit: number | null };
@@ -31,6 +38,8 @@ export const db = {
   spareOrgAccount: structuredClone(ORG_ACCOUNT_WITHOUT_LIMIT),
   /** Pedidos das organizações que ainda não entraram no cardápio. */
   submissions: structuredClone(SUBMISSIONS),
+  /** Organizações que excluíram a conta: as demandas delas não voltam ao cardápio. */
+  departedOrganizations: [] as string[],
   /**
    * Senha e exclusão de conta de cada portal. Na demonstração qualquer senha
    * entra, até alguém trocar a senha: daí só a nova serve. Conta excluída não

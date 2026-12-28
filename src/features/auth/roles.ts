@@ -16,7 +16,7 @@ export const ROLE_COPY: Record<UserRole, RoleCopy> = {
   docente: {
     label: 'Docente do CIn',
     short: 'Docente',
-    pitch: 'Escolha um problema real no cardápio e leve para uma disciplina que você está lecionando.',
+    pitch: 'Escolha um problema real no cardápio e proponha para uma disciplina que você está lecionando.',
     available: true,
     soon: '',
   },
