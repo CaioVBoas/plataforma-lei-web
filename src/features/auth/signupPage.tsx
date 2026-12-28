@@ -57,8 +57,10 @@ const signupSchema = z
 type SignupValues = z.infer<typeof signupSchema>;
 
 /** O erro do servidor vai para o campo de que ele fala; o resto fica acima do botão. */
-const serverErrorFor = (message: string | undefined, field: 'email' | 'organizationName' | 'general') => {
-  if (!message || isTermsError(message)) return undefined;
+const serverErrorFor = (error: Error | null, field: 'email' | 'organizationName' | 'general') => {
+  // A recusa do aceite aparece junto da caixa, não aqui.
+  if (!error || isTermsError(error)) return undefined;
+  const { message } = error;
   const about = /e-mail/i.test(message) ? 'email' : /organização já tem cadastro/i.test(message) ? 'organizationName' : 'general';
   return about === field ? message : undefined;
 };
@@ -212,7 +214,7 @@ const useTermsAcceptance = <Values extends { acceptedTermsVersion: string }>(con
         field.onChange(version);
       },
     },
-    serverError: requests.map((request) => request.error?.message).find(isTermsError),
+    serverError: requests.map((request) => request.error).find(isTermsError)?.message,
     drop: () => {
       field.onChange('');
       refetch();
@@ -256,8 +258,8 @@ const TeacherSignup = () => {
     sendCode.mutate(payload(), {
       onSuccess: setSent,
       onError: (error) => {
-        if (isTermsError(error.message)) askAgain();
-        else if (serverErrorFor(error.message, 'email')) phases.setPhase(0);
+        if (isTermsError(error)) askAgain();
+        else if (serverErrorFor(error, 'email')) phases.setPhase(0);
       },
     });
   const phases = usePhases(form, TEACHER_PHASES, TEACHER_LABELS, requestCode);
@@ -285,7 +287,7 @@ const TeacherSignup = () => {
                 toast.show('Conta criada. Boas-vindas ao PLEI!');
                 navigate(paths.home, { replace: true });
               },
-              onError: (error) => isTermsError(error.message) && askAgain(),
+              onError: (error) => isTermsError(error) && askAgain(),
             },
           )
         }
@@ -309,7 +311,7 @@ const TeacherSignup = () => {
             <Field label="Nome" htmlFor="signup-name" required error={visibleError(errors.name?.message, watch('name'), attempted)}>
               <Input id="signup-name" autoComplete="name" {...register('name')} />
             </Field>
-            <Field label="E-mail institucional" htmlFor="signup-email" required help="O seu e-mail da UFPE, terminado em @ufpe.br ou @cin.ufpe.br. Ele recebe o código de confirmação." error={visibleError(errors.email?.message, watch('email'), attempted) ?? serverErrorFor(sendCode.error?.message, 'email')}>
+            <Field label="E-mail institucional" htmlFor="signup-email" required help="O seu e-mail da UFPE, terminado em @ufpe.br ou @cin.ufpe.br. Ele recebe o código de confirmação." error={visibleError(errors.email?.message, watch('email'), attempted) ?? serverErrorFor(sendCode.error, 'email')}>
               <Input id="signup-email" type="email" autoComplete="email" placeholder="nome@cin.ufpe.br" {...register('email', { onChange: () => sendCode.reset() })} />
             </Field>
             <Field label="Departamento" htmlFor="signup-department" required error={visibleError(errors.department?.message, watch('department'), attempted)}>
@@ -323,7 +325,7 @@ const TeacherSignup = () => {
           </>
         )}
       </PhaseFields>
-      <PhaseActions onBack={phase > 0 ? phases.back : undefined} pending={sendCode.isPending} isLast={phases.isLast} error={serverErrorFor(sendCode.error?.message, 'general')} />
+      <PhaseActions onBack={phase > 0 ? phases.back : undefined} pending={sendCode.isPending} isLast={phases.isLast} error={serverErrorFor(sendCode.error, 'general')} />
       {phases.problems}
     </form>
   );
@@ -385,9 +387,9 @@ const OrganizationSignup = () => {
     sendCode.mutate(payload(), {
       onSuccess: setSent,
       onError: (error) => {
-        if (isTermsError(error.message)) askAgain();
-        else if (serverErrorFor(error.message, 'organizationName')) phases.setPhase(0);
-        else if (serverErrorFor(error.message, 'email')) phases.setPhase(1);
+        if (isTermsError(error)) askAgain();
+        else if (serverErrorFor(error, 'organizationName')) phases.setPhase(0);
+        else if (serverErrorFor(error, 'email')) phases.setPhase(1);
       },
     });
   const phases = usePhases(form, ORG_PHASES, ORG_LABELS, requestCode);
@@ -415,7 +417,7 @@ const OrganizationSignup = () => {
                 toast.show('Organização cadastrada. Boas-vindas ao PLEI!');
                 navigate(paths.orgHome, { replace: true });
               },
-              onError: (error) => isTermsError(error.message) && askAgain(),
+              onError: (error) => isTermsError(error) && askAgain(),
             },
           )
         }
@@ -436,7 +438,7 @@ const OrganizationSignup = () => {
       <PhaseFields>
         {phase === 0 && (
           <>
-            <Field label="Nome da organização" htmlFor="signup-org-name" required error={visibleError(errors.organizationName?.message, watch('organizationName'), attempted) ?? serverErrorFor(sendCode.error?.message, 'organizationName')}>
+            <Field label="Nome da organização" htmlFor="signup-org-name" required error={visibleError(errors.organizationName?.message, watch('organizationName'), attempted) ?? serverErrorFor(sendCode.error, 'organizationName')}>
               <Input id="signup-org-name" autoComplete="organization" {...register('organizationName', { onChange: () => sendCode.reset() })} />
             </Field>
             <div>
@@ -457,7 +459,7 @@ const OrganizationSignup = () => {
             <Field label="Seu cargo" htmlFor="signup-org-position" required error={visibleError(errors.position?.message, watch('position'), attempted)}>
               <Input id="signup-org-position" autoComplete="organization-title" placeholder="Ex.: Coordenadora" {...register('position')} />
             </Field>
-            <Field label="E-mail" htmlFor="signup-org-email" required help="É com ele que você entra, e ele recebe o código de confirmação. Os docentes recebem este contato quando levarem uma demanda de vocês para a turma." error={visibleError(errors.email?.message, watch('email'), attempted) ?? serverErrorFor(sendCode.error?.message, 'email')}>
+            <Field label="E-mail" htmlFor="signup-org-email" required help="É com ele que você entra, e ele recebe o código de confirmação. Os docentes recebem este contato quando levarem uma demanda de vocês para a turma." error={visibleError(errors.email?.message, watch('email'), attempted) ?? serverErrorFor(sendCode.error, 'email')}>
               <Input id="signup-org-email" type="email" autoComplete="email" placeholder="nome@organizacao.org.br" {...register('email', { onChange: () => sendCode.reset() })} />
             </Field>
           </>
@@ -469,7 +471,7 @@ const OrganizationSignup = () => {
           </>
         )}
       </PhaseFields>
-      <PhaseActions onBack={phase > 0 ? phases.back : undefined} pending={sendCode.isPending} isLast={phases.isLast} error={serverErrorFor(sendCode.error?.message, 'general')} />
+      <PhaseActions onBack={phase > 0 ? phases.back : undefined} pending={sendCode.isPending} isLast={phases.isLast} error={serverErrorFor(sendCode.error, 'general')} />
       {phases.problems}
     </form>
   );

@@ -53,9 +53,14 @@ export class NotFoundError extends Error {
 
 /** Violação de regra de negócio. A mensagem vai direto para a tela, então é escrita para o docente. */
 export class RuleError extends Error {
-  constructor(message: string) {
+  /** `code` é o mesmo que a API manda no corpo do erro, para quem precisa reagir à recusa sem ler o texto. */
+  /** O mesmo que a API manda no corpo do erro, para reagir à recusa sem ler o texto. */
+  code?: string;
+
+  constructor(message: string, code?: string) {
     super(message);
     this.name = 'RuleError';
+    this.code = code;
   }
 }
 
