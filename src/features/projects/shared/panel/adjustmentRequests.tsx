@@ -28,7 +28,7 @@ const NewRequest = ({ projectId }: { projectId: string }) => {
       }}
     >
       <Field label="Pedir um ajuste" htmlFor={id} hint="O docente vê o pedido na plataforma e marca quando resolver.">
-        <Textarea id={id} rows={3} maxLength={PANEL_LIMITS.request} value={text} onChange={(event) => setText(event.target.value)} />
+        <Textarea id={id} rows={3} disabled={request.isPending} maxLength={PANEL_LIMITS.request} value={text} onChange={(event) => setText(event.target.value)} />
       </Field>
       <Button variant="secondary" size="xl" type="submit" className="mt-3" disabled={!text.trim() || request.isPending}>
         <ChatIcon size={20} />

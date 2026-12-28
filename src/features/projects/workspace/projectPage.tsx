@@ -103,7 +103,10 @@ const ProjectView = ({ project, calendar }: { project: Project; calendar: Semest
             <UnderlineTabs label="Seções do projeto" value={tab} options={TABS} onChange={changeTab} />
           </div>
           {tab === 'etapas' && <MilestoneTimeline milestones={project.milestones} today={calendar.today} />}
-          {tab === 'combinado' && <AgreementPanel side="teacher" project={project} />}
+          {/* Fica montado fora da aba: trocar de aba não pode descartar o que está sendo escrito. */}
+          <div hidden={tab !== 'combinado'}>
+            <AgreementPanel side="teacher" project={project} />
+          </div>
           {tab === 'plano' && <PlanTab project={project} today={calendar.today} />}
           {tab === 'demanda' && <DemandTab project={project} />}
         </div>

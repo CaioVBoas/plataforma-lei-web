@@ -39,6 +39,10 @@ export const PanelForm = ({ side, projectId, panel, semester, done, reload, onCl
   const [base, setBase] = useState(panel);
   const [edits, setEdits] = useState<Partial<PanelValues>>({});
   const [outdated, setOutdated] = useState<PanelField[]>();
+  const [reloading, setReloading] = useState(false);
+  const [reloadFailed, setReloadFailed] = useState(false);
+  // Enquanto salva, e até a versão nova chegar, nada se digita: o que entrasse agora se perderia.
+  const busy = update.isPending || reloading;
 
   const saved = panelValues(base);
   const values: PanelValues = { ...saved, ...edits };
@@ -49,7 +53,8 @@ export const PanelForm = ({ side, projectId, panel, semester, done, reload, onCl
   const edit = (field: PanelField, value: string) => setEdits((current) => ({ ...current, [field]: value }));
   const keepNew = (field: PanelField) => setEdits(({ [field]: _discarded, ...rest }) => rest);
 
-  const save = () =>
+  const save = () => {
+    setReloadFailed(false);
     update.mutate(
       { version: base.version, changes },
       {
@@ -59,15 +64,24 @@ export const PanelForm = ({ side, projectId, panel, semester, done, reload, onCl
         },
         onError: async (error) => {
           if (!(error instanceof PanelOutdatedError)) return;
+          setReloading(true);
           const fresh = await reload();
-          if (!fresh) return;
+          setReloading(false);
+          if (!fresh) {
+            setReloadFailed(true);
+            return;
+          }
           const before = panelValues(base);
           const after = panelValues(fresh);
-          setOutdated(PANEL_FIELDS.filter((field) => before[field] !== after[field]));
+          // Campo mexido e desfeito não é mudança da pessoa: sem isto ele reverteria o outro lado.
+          setEdits((current) => panelChanges(before, current));
+          // Um segundo conflito soma ao primeiro, que a pessoa pode não ter conferido ainda.
+          setOutdated((previous) => PANEL_FIELDS.filter((field) => previous?.includes(field) || before[field] !== after[field]));
           setBase(fresh);
         },
       },
     );
+  };
 
   return (
     <form
@@ -79,75 +93,82 @@ export const PanelForm = ({ side, projectId, panel, semester, done, reload, onCl
         else if (Object.keys(problems).length === 0) save();
       }}
     >
-      {outdated && (
-        <WarningNote role="alert" title={`O combinado mudou enquanto ${reader}`}>
-          <p>Nada foi salvo, e o que está nos campos continua lá. Confira e salve de novo.</p>
-          <ul className="mt-2 flex flex-col gap-3">
-            {outdated.map((field) => (
-              <li key={field}>
-                <p className="font-semibold">{PANEL_FIELD_LABELS[field]} agora está assim:</p>
-                <p className="whitespace-pre-line">{panelValueText(field, saved[field])}</p>
-                {edits[field] !== undefined && edits[field] !== saved[field] && (
-                  <Button variant="secondary" size="xl" className="mt-1.5 max-w-full" onClick={() => keepNew(field)}>
-                    Ficar com este e apagar o meu
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </WarningNote>
-      )}
+      <fieldset disabled={busy} className="contents">
+        {outdated && (
+          <WarningNote role="alert" title={`O combinado mudou enquanto ${reader}`}>
+            <p>Nada foi salvo, e o que está nos campos continua lá. Confira e salve de novo.</p>
+            <ul className="mt-2 flex flex-col gap-3">
+              {outdated.map((field) => (
+                <li key={field}>
+                  <p className="font-semibold">{PANEL_FIELD_LABELS[field]} agora está assim:</p>
+                  <p className="whitespace-pre-line">{panelValueText(field, saved[field])}</p>
+                  {edits[field] !== undefined && edits[field] !== saved[field] && (
+                    <Button variant="secondary" size="xl" className="mt-1.5 max-w-full" onClick={() => keepNew(field)}>
+                      Ficar com este e apagar o meu
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </WarningNote>
+        )}
 
-      {(['scope', 'deliverables'] as const).map((field) => (
-        <Field
-          key={field}
-          label={PANEL_FIELD_LABELS[field]}
-          htmlFor={`${id}-${field}`}
-          error={problems[field]}
-          hint={`${values[field].length} de ${PANEL_LIMITS[field]} caracteres.`}
-        >
-          <AutoResizeTextarea id={`${id}-${field}`} maxLength={PANEL_LIMITS[field]} value={values[field]} onChange={(event) => edit(field, event.target.value)} />
-        </Field>
-      ))}
-
-      {/* As colunas saem do espaço do próprio formulário, que pode ser uma coluna estreita numa janela larga. */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4">
-        {DATE_FIELDS.map((field) => (
+        {(['scope', 'deliverables'] as const).map((field) => (
           <Field
             key={field}
             label={PANEL_FIELD_LABELS[field]}
             htmlFor={`${id}-${field}`}
             error={problems[field]}
-            hint={done.has(field) ? 'Já aconteceu.' : undefined}
+            hint={`${values[field].length} de ${PANEL_LIMITS[field]} caracteres.`}
           >
-            <Input
-              id={`${id}-${field}`}
-              type="date"
-              min={semester.startsAt}
-              max={semester.endsAt}
-              disabled={done.has(field)}
-              value={values[field].slice(0, 10)}
-              onChange={(event) => edit(field, event.target.value)}
-            />
+            <AutoResizeTextarea id={`${id}-${field}`} maxLength={PANEL_LIMITS[field]} value={values[field]} onChange={(event) => edit(field, event.target.value)} />
           </Field>
         ))}
-      </div>
 
-      {update.isError && !(update.error instanceof PanelOutdatedError) && (
-        <p role="alert" className="text-small text-critical">
-          {update.error.message}
-        </p>
-      )}
+        {/* As colunas saem do espaço do próprio formulário, que pode ser uma coluna estreita numa janela larga. */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4">
+          {DATE_FIELDS.map((field) => (
+            <Field
+              key={field}
+              label={PANEL_FIELD_LABELS[field]}
+              htmlFor={`${id}-${field}`}
+              error={problems[field]}
+              hint={done.has(field) ? 'Já aconteceu.' : undefined}
+            >
+              <Input
+                id={`${id}-${field}`}
+                type="date"
+                min={semester.startsAt}
+                max={semester.endsAt}
+                disabled={done.has(field)}
+                value={values[field].slice(0, 10)}
+                onChange={(event) => edit(field, event.target.value)}
+              />
+            </Field>
+          ))}
+        </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Button variant="primary" size="xl" type="submit" disabled={update.isPending}>
-          <CheckIcon size={20} />
-          {update.isPending ? 'Salvando' : 'Salvar mudanças'}
-        </Button>
-        <Button variant="secondary" size="xl" onClick={onClose} disabled={update.isPending}>
-          Cancelar
-        </Button>
-      </div>
+        {update.isError && !(update.error instanceof PanelOutdatedError) && (
+          <p role="alert" className="text-small text-critical">
+            {update.error.message}
+          </p>
+        )}
+        {reloadFailed && (
+          <p role="alert" className="text-small text-critical">
+            O combinado mudou, mas não deu para ler a versão nova. Nada foi salvo, e o que você digitou continua. Salve de novo em instantes.
+          </p>
+        )}
+
+        <div className="flex flex-wrap gap-3">
+          <Button variant="primary" size="xl" type="submit">
+            <CheckIcon size={20} />
+            {busy ? 'Salvando' : 'Salvar mudanças'}
+          </Button>
+          <Button variant="secondary" size="xl" onClick={onClose}>
+            Cancelar
+          </Button>
+        </div>
+      </fieldset>
     </form>
   );
 };
