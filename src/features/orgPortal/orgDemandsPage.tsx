@@ -40,7 +40,7 @@ const EMPTY: Record<OrgDemandsTab, string> = {
   preparo: 'Nenhum rascunho nem demanda em análise.',
   cardapio: 'Quando uma demanda é aprovada, ela entra no cardápio e aparece aqui.',
   projeto: 'Quando um docente leva uma demanda para a disciplina, ela vira projeto e aparece aqui.',
-  concluidas: 'Os projetos encerrados ficam aqui.',
+  concluidas: 'Demandas antigas que saíram da plataforma ficam aqui. Os projetos encerrados estão em Projetos.',
 };
 
 const inTab = (demand: OrgDemandSummary, tab: OrgDemandsTab) =>

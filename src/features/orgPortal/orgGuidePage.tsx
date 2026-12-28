@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ArrowRightIcon, ChatIcon, CheckIcon, FolderIcon, PlusIcon } from '@/components/ui/icons';
 import { Page, Section } from '@/components/ui/page';
+import { isOngoing } from '@/domain/projectLifecycle';
 import type { OrgDemandStage } from '@/domain/submission';
 import { Faq, Rules, Stages, StepTabs, type FaqItem, type GuideStep, type RuleGroup } from '@/features/guide/components/guideBlocks';
 import { LeiContact } from '@/features/guide/components/leiContact';
@@ -21,6 +22,8 @@ const goTo = (to: string, label: string) => (
 const useJourney = (): GuideStep[] => {
   const { data: demands = [] } = useOrgDemands();
   const reached = (...stages: OrgDemandStage[]) => demands.some((demand) => stages.includes(demand.stage));
+  // Um projeto encerrado já percorreu o caminho até o fim, mesmo com outro em aberto na mesma demanda.
+  const finished = reached('done') || demands.some((demand) => demand.projects.some((project) => !isOngoing(project)));
   return [
     {
       title: 'Contem o problema',
@@ -37,18 +40,18 @@ const useJourney = (): GuideStep[] => {
       title: 'Um docente escolhe',
       text: 'Docentes do CIn veem a demanda, podem perguntar antes de decidir e quem se interessa leva direto para a turma.',
       aside: goTo(paths.orgDemands('cardapio'), 'No cardápio'),
-      done: reached('in-project', 'done'),
+      done: finished || reached('in-project'),
     },
     {
       title: 'A turma trabalha com vocês',
       text: 'Vocês recebem o contato do docente e combinam tudo na reunião de abertura. Durante o semestre, há uma entrega parcial e uma final.',
       aside: goTo(paths.orgProjects, 'Projetos'),
-      done: reached('in-project', 'done'),
+      done: finished || reached('in-project'),
     },
     {
       title: 'O resultado fica com vocês',
       text: 'No fim, o docente conta o que ficou com vocês. O texto entra no perfil da organização, para a próxima turma não começar do zero.',
-      done: reached('done'),
+      done: finished,
     },
   ];
 };
@@ -69,7 +72,7 @@ const RULE_GROUPS: RuleGroup[] = [
     rules: [
       'Docentes perguntam pela própria demanda. A resposta de vocês fica visível para todos.',
       'O primeiro docente que levar a demanda para a turma fica com ela.',
-      'Cada demanda vai para uma única turma.',
+      'Cada demanda fica com uma turma por vez.',
     ],
   },
   {

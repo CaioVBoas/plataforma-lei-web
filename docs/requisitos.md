@@ -48,7 +48,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF06 | Convite para o tutorial no primeiro acesso, dispensável | Pronto |
 | RF07 | Sem disciplina cadastrada, pedir o cadastro antes de tudo (F4) | Pronto |
 | RF08 | Próximos passos: indicações do L.E.I. e a próxima etapa de cada projeto, com atraso em destaque | Pronto |
-| RF09 | Sugestões do cardápio que combinam com turma com vaga | Pronto |
+| RF09 | Sugestões do cardápio que combinam com as turmas do semestre | Pronto |
 | RF10 | Contador único no sino da barra superior: indicações, demandas liberadas e etapas nos próximos 14 dias | Pronto |
 | RF10a | Avisos no portal (sino e página Avisos): o que pede decisão e as respostas das organizações às perguntas do docente | Pronto |
 | RF10b | Barra lateral recolhível e barra superior com avisos e conta; Avisos só pelo sino | Pronto |
@@ -75,7 +75,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | --- | --- | --- |
 | RF18 | Janela de confirmação com a disciplina que mais combina já marcada, número de equipes e o que acontece depois | Pronto |
 | RF19 | Cadastrar disciplina dentro da janela quando não há nenhuma | Pronto |
-| RF20 | Avisar quando nenhuma turma tem vaga | Pronto |
+| RF20 | Avisar quando nenhuma turma está no nível pedido | Pronto |
 | RF21 | Projeto nasce na etapa 1 com o plano pronto e prazos derivados do calendário | Parcial: plano vem do seed, não de um modelo de linguagem |
 | RF22 | Card "Próximo passo" com uma única ação e a data | Pronto |
 | RF23 | Registrar cada etapa em ordem, com data (nunca no futuro), anotação e código do SIGAA | Pronto |
@@ -89,8 +89,8 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 
 | # | Requisito | Status |
 | --- | --- | --- |
-| RF29 | Cadastrar, editar e remover disciplina (remover só sem projeto), com o formulário em blocos e o resumo de equipes e projetos | Pronto: integrado à API (PLEI-41) e conferido no navegador; o código da disciplina passou a ser obrigatório |
-| RF30 | Lista com vagas livres e demandas compatíveis; abas do semestre atual e anteriores | Pronto |
+| RF29 | Cadastrar, editar e remover disciplina (remover só sem projeto), com o formulário em blocos e o resumo de equipes | Pronto: integrado à API (PLEI-41) e conferido no navegador; o código da disciplina passou a ser obrigatório |
+| RF30 | Lista com projetos em curso e demandas compatíveis; abas do semestre atual e anteriores | Pronto |
 | RF31 | Detalhe com projetos da turma, demandas que combinam e formulário de competências | Pronto |
 | RF31a | Disciplina com mais de um docente, convidado pelo e-mail institucional; projeto mostra a coordenação compartilhada (F7) | Parcial: integrado à API (PLEI-41), que só aceita colega que já tem conta de docente; sem e-mail enviado |
 | RF32 | Ementa, carga horária; duplicar para o próximo semestre, pausar recebimento, arquivar | A fazer: depende do modelo `Course` da API |
@@ -130,8 +130,8 @@ Cada regra do `fluxos.md` foi testada direto no backend simulado, incluindo os c
 | --- | --- | --- |
 | 1. Levar é direto; o primeiro fica com a demanda | Levar demanda que já está em projeto é recusado | Parcial: falta conferir no navegador |
 | 2. Aviso para demanda de outra turma | Ligar o aviso só vale para demanda em projeto de outro docente; desligar vale sempre | Parcial: falta conferir no navegador |
-| 3. Uma demanda, um projeto | A demanda levada sai do cardápio de todos | Pronto |
-| 4. Só semestre atual e com vaga | Disciplina antiga e disciplina sem vaga recusadas; equipes precisam caber na turma | Pronto |
+| 3. Um projeto em aberto por demanda | A demanda levada sai do cardápio de todos e volta quando o projeto encerra; a organização vê todos os projetos dela | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
+| 4. Só semestre atual, sem limite de projetos por turma | Disciplina antiga recusada; equipes precisam caber na turma | Parcial: falta conferir no navegador |
 | 5. Prazo de vinculação | Depois do prazo, levar é recusado | Pronto |
 | 6. Contato só depois do projeto | Organização sem projeto não entrega contato | Pronto |
 | 7. Desistir só no planejamento | Desistir depois do SIGAA é recusado; antes, a demanda volta livre | Pronto |

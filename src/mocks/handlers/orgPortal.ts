@@ -4,7 +4,6 @@ import {
   canEditSubmission,
   isTriageQuestion,
   missingForReview,
-  publishedStage,
   SUBMISSION_LIMITS,
   submissionTitle,
   unansweredQuestions,
@@ -28,6 +27,8 @@ import { normalizeText } from '@/utils/format';
 import { db, findOrThrow, NotFoundError, RuleError } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
 import { conversationOf, nextTime } from '@/domain/questions';
+import { isOngoing } from '@/domain/projectLifecycle';
+import { projectsOfDemand } from './demandView';
 import { ORG_ACCOUNT_WITHOUT_LIMIT, ORG_WITHOUT_LIMIT } from '../seed/orgAccount';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -175,8 +176,6 @@ export const updateImages = (input: OrgImagesInput): OrgProfile => {
   return getProfile();
 };
 
-const projectOfDemand = (demandId: string) => db.projects.find((project) => project.demandId === demandId);
-
 /**
  * Na demonstração há um docente só, dono de todos os projetos. As anotações
  * das etapas são do docente e não vão para a organização.
@@ -201,40 +200,49 @@ const summarizeSubmission = (submission: DemandSubmission): OrgDemandSummary => 
   stage: submission.stage,
   date: submission.review?.at ?? submission.updatedAt,
   unanswered: 0,
+  projectIds: [],
+  projects: [],
   review: submission.review,
 });
 
 const summarizeDemand = (demand: Demand): OrgDemandSummary => {
-  const project = projectOfDemand(demand.id);
+  const projects = projectsOfDemand(demand.id);
+  const taken = demand.status === 'in-project';
   return {
     id: demand.id,
     title: demand.title,
     problem: demand.problem,
-    stage: publishedStage(demand, project?.milestones),
-    date: project?.createdAt ?? demand.publishedAt,
-    unanswered: demand.status === 'in-project' ? 0 : unansweredQuestions(demand).length,
-    projectId: project?.id,
+    stage: demand.status,
+    date: (taken && projects.find(isOngoing)?.createdAt) || demand.publishedAt,
+    unanswered: taken ? 0 : unansweredQuestions(demand).length,
+    projectIds: projects.map((project) => project.id),
+    projects: projects.map(toProjectSummary),
   };
 };
 
-/** Projeto antigo cuja demanda já saiu da plataforma: continua na lista como concluída, levando ao projeto. */
-const summarizeArchived = (project: Project): OrgDemandSummary => ({
-  id: project.demandId,
-  title: project.title,
-  problem: project.outcome?.summary ?? '',
-  stage: 'done',
-  date: project.createdAt,
-  unanswered: 0,
-  projectId: project.id,
-  archived: true,
-});
+/** Projetos antigos cuja demanda já saiu da plataforma: uma linha concluída, levando a eles. */
+const summarizeArchived = (demandId: string): OrgDemandSummary => {
+  const projects = projectsOfDemand(demandId);
+  const [latest] = projects;
+  return {
+    id: demandId,
+    title: latest.title,
+    problem: latest.outcome?.summary ?? '',
+    stage: 'done',
+    date: latest.createdAt,
+    unanswered: 0,
+    projectIds: projects.map((project) => project.id),
+    projects: projects.map(toProjectSummary),
+    archived: true,
+  };
+};
 
 export const listDemands = (): OrgDemandSummary[] => {
   const archived = db.projects.filter((project) => isMine(project) && !db.demands.some((demand) => demand.id === project.demandId));
   return [
     ...db.submissions.filter(isMine).map(summarizeSubmission),
     ...db.demands.filter(isMine).map(summarizeDemand),
-    ...archived.map(summarizeArchived),
+    ...[...new Set(archived.map((project) => project.demandId))].map(summarizeArchived),
   ].sort((a, b) => b.date.localeCompare(a.date));
 };
 
@@ -264,12 +272,11 @@ export const getDemand = (id: string): OrgDemandDetail => {
   }
 
   const demand = findMyDemand(id);
-  const project = projectOfDemand(id);
   return {
     kind: 'published',
-    stage: publishedStage(demand, project?.milestones),
+    stage: demand.status,
     demand: forOrganization(demand),
-    project: project && toProjectSummary(project),
+    projects: projectsOfDemand(id).map(toProjectSummary),
   };
 };
 

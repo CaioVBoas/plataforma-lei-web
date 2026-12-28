@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ArrowRightIcon, BellIcon, CheckIcon, FolderIcon } from '@/components/ui/icons';
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
-import { freeSlots } from '@/domain/disciplineRules';
 import type { DisciplineMatch } from '@/domain/matching';
 import type { SemesterCalendar } from '@/domain/types';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
@@ -20,6 +19,8 @@ const Fine = ({ children }: { children: ReactNode }) => <p className="mt-3 text-
 
 interface DecisionPanelProps {
   detail: DemandDetail;
+  /** O projeto do docente com esta demanda ainda está em aberto. */
+  isMyProject: boolean;
   best: DisciplineMatch<DisciplineWithUsage> | undefined;
   calendar: SemesterCalendar;
   hasDisciplines: boolean;
@@ -30,7 +31,7 @@ interface DecisionPanelProps {
  * A coluna da decisão. Demanda livre vai direto para a turma; a que já está com
  * outra turma só permite pedir aviso. Cada estado tem uma única ação primária.
  */
-export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt }: DecisionPanelProps) => {
+export const DecisionPanel = ({ detail, isMyProject, best, calendar, hasDisciplines, onAdopt }: DecisionPanelProps) => {
   const watch = useToggleWatch();
   const { demand } = detail;
 
@@ -40,7 +41,15 @@ export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt 
     </p>
   );
 
-  if (detail.projectId) {
+  // Um projeto meu já encerrado continua a um clique, qualquer que seja o estado da demanda.
+  const previousProject = detail.projectId && (
+    <Link to={paths.project(detail.projectId)} className={cn(buttonClassName({ variant: 'secondary', fullWidth: true }), 'mt-2')}>
+      <FolderIcon size={16} />
+      Ver o projeto anterior
+    </Link>
+  );
+
+  if (isMyProject && detail.projectId) {
     return (
       <Panel>
         <p className="text-h4">Esta demanda é um projeto seu</p>
@@ -58,7 +67,7 @@ export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt 
       <Panel>
         <Tag tone="neutral">Em projeto</Tag>
         <p className="mt-2.5 text-h4">Outra turma está com esta demanda</p>
-        <p className="mt-1 text-small text-ink-2">Se o docente desistir antes do registro no SIGAA, ela volta para o cardápio.</p>
+        <p className="mt-1 text-small text-ink-2">Ela volta para o cardápio quando o projeto encerrar, ou se o docente desistir antes do registro no SIGAA.</p>
         <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={watch.isPending} onClick={() => watch.mutate(demand.id)}>
           {demand.watching ? (
             <>
@@ -72,6 +81,7 @@ export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt 
             </>
           )}
         </Button>
+        {previousProject}
         <Fine>{demand.watching ? 'Você recebe um aviso quando ela voltar para o cardápio. Clique de novo para desligar.' : 'O aviso aparece aqui no portal.'}</Fine>
         {watchError}
       </Panel>
@@ -79,7 +89,6 @@ export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt 
   }
 
   const windowOpen = isLinkWindowOpen(calendar);
-  const anySlot = best ? freeSlots(best.discipline) > 0 : false;
 
   return (
     <Panel>
@@ -97,13 +106,14 @@ export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt 
         <p className="mt-1 text-small text-ink-2">
           {best.aboveLevel && !best.fits
             ? `A turma cobre ${best.covered.length} de ${demand.skills.length} competências, mas a demanda pede mais do que a altura do curso dela.`
-            : `Cobre ${best.covered.length} de ${demand.skills.length} competências pedidas${anySlot ? '.' : ', mas a turma está sem vaga.'}`}
+            : `Cobre ${best.covered.length} de ${demand.skills.length} competências pedidas.`}
         </p>
       )}
       <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={!windowOpen} onClick={onAdopt}>
         Levar para uma disciplina
         <ArrowRightIcon size={16} />
       </Button>
+      {previousProject}
       {demand.watching && (
         <Button variant="secondary" fullWidth className="mt-2" disabled={watch.isPending} onClick={() => watch.mutate(demand.id)}>
           <CheckIcon size={16} />

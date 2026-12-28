@@ -16,15 +16,16 @@ A versão anterior tinha cinco objetos com ciclos próprios: demanda, reserva, p
 
 | Objeto | O que é | Estados |
 | --- | --- | --- |
-| **Demanda** | Problema publicado por uma organização | Livre ou Em projeto |
-| **Disciplina** | Turma que o docente leciona no semestre | Tem vagas ou Sem vagas |
+| **Demanda** | Problema publicado por uma organização, que pode ter vários projetos ao longo do tempo | Livre ou Em projeto |
+| **Disciplina** | Turma que o docente leciona no semestre | Semestre atual ou anterior |
 | **Projeto** | Uma demanda levada para uma disciplina | Planejamento, Em andamento, Concluído |
 
 ```
                  levar para a disciplina
   Livre ─────────────────────────────────────▶ Em projeto
     ▲                                              │
-    └────── desistir antes do registro no SIGAA ◀──┘
+    └── projeto encerrado, ou desistência antes ◀──┘
+              do registro no SIGAA
 ```
 
 A proposta deixou de ser uma tela separada. Ela virou o **plano do projeto**, que já nasce escrito e é revisado dentro do próprio projeto.
@@ -52,8 +53,8 @@ Só a próxima etapa pendente tem ação. As outras mostram a data prevista ou a
 
 1. **Levar é direto.** Demanda livre vai para a turma na mesma hora, sem guardar antes. Se dois docentes tentarem levar a mesma, o primeiro fica com ela e o segundo é avisado.
 2. **Demanda com outra turma pode voltar.** Quem abre a demanda que está em projeto de outro docente pode pedir aviso para quando ela voltar a ficar livre.
-3. **Uma demanda, um projeto.** Ao ser levada para uma disciplina, a demanda sai do cardápio de todo mundo.
-4. **Só disciplinas do semestre atual com vaga** recebem demandas. Cada disciplina define quantos projetos comporta.
+3. **Um projeto em aberto por demanda.** Ao ser levada para uma disciplina, a demanda sai do cardápio de todo mundo. Quando o projeto encerra, ela volta ao cardápio e pode virar outro projeto; os anteriores continuam guardados. A regra está em `demandStatus` (`src/domain/projectLifecycle.ts`) e o limite de turmas (PLEI-74) vai trocá-la.
+4. **Só disciplinas do semestre atual** recebem demandas. Uma turma pode ter vários projetos; não há limite por turma.
 5. **Existe prazo de vinculação.** Depois do prazo do semestre, nenhuma demanda nova entra em disciplina deste semestre.
 6. **O contato da organização só aparece depois** que a demanda vira projeto. Antes disso, o docente vê quem é a organização e como ela trabalha, mas não o e-mail ou o telefone.
 7. **Desistir só no planejamento.** Enquanto o registro no SIGAA não foi feito, o docente pode desistir e a demanda volta a ficar livre no cardápio. Depois do registro, o compromisso é institucional.
@@ -122,11 +123,11 @@ O caminho inverso do F1. Em vez de abrir uma demanda e ver qual turma serve, o d
 
 Na busca o caranguejo sai do canto e anda pela água, um terço mais longe a cada passo, e na volta atravessa de novo até o canto. Enquanto o cardápio abre, ele patrulha a água de um lado ao outro. O mascote pula uma vez ao escolher uma turma. Com `prefers-reduced-motion`, a busca é pulada, o mascote fica parado e a cortina aparece direto, por menos tempo. Os tokens de movimento (`animate-mascot-*`, `animate-curtain-in`) estão no `index.css`.
 
-1. **Escolher a turma** (`/match-maker`). Só disciplinas do semestre atual, cada uma com quantas demandas combinam e as vagas. Já vem marcada a turma com mais demandas que combinam, e o balão mostra a turma marcada. Sem disciplina cadastrada, a tela leva ao cadastro. Também abre direto pela turma, em "Abrir no Match Maker" na página da disciplina (`?turma=`).
+1. **Escolher a turma** (`/match-maker`). Só disciplinas do semestre atual, cada uma com quantas demandas combinam e quantos projetos tem em curso. Já vem marcada a turma com mais demandas que combinam, e o balão mostra a turma marcada. Sem disciplina cadastrada, a tela leva ao cadastro. Também abre direto pela turma, em "Abrir no Match Maker" na página da disciplina (`?turma=`).
 2. **Busca.** Três passos reais, na ordem em que a regra roda: competências da turma, demandas do cardápio, quantas combinam. Cada passo mostra o número que a regra de fato contou, nunca uma estimativa. Dura 2,6 segundos e **Ver agora** pula. Não repete para a mesma turma na mesma visita.
-3. **Ver as sugestões.** No alto, vagas e altura do curso. Depois a linha de busca e filtros do portal: busca pelo nome da demanda ou da organização, **Mostrar** (Combinam e Combinam em parte, cada um com a contagem; combinam em parte são as que a turma cobre em menos da metade das competências) e **Competência** (as que a turma trabalha e alguma sugestão pede). Demanda acima da altura do curso e demanda sem nenhuma competência em comum não aparecem. Trocar o Mostrar zera a competência. Os cartões entram em sequência.
+3. **Ver as sugestões.** No alto, projetos da turma e altura do curso. Depois a linha de busca e filtros do portal: busca pelo nome da demanda ou da organização, **Mostrar** (Combinam e Combinam em parte, cada um com a contagem; combinam em parte são as que a turma cobre em menos da metade das competências) e **Competência** (as que a turma trabalha e alguma sugestão pede). Demanda acima da altura do curso e demanda sem nenhuma competência em comum não aparecem. Trocar o Mostrar zera a competência. Os cartões entram em sequência.
 4. **Escolher uma sugestão.** O cartão é uma escolha (rádio, setas do teclado): o vermelho da ação marca a selecionada, o palco acompanha e o painel ao lado mostra por que combina, competência por competência, o que falta e o que pesa na rotina. Em tela estreita o painel vem abaixo e a tela rola até ele. Cobertura abaixo da metade mostra o aviso da regra 9 no `WarningNote`, como na janela de levar.
-5. **Decidir.** A ação primária é **Levar para a turma**, que abre a janela de levar com a turma do Match Maker marcada. Sem vaga, acima do nível ou depois do prazo de vinculação, o botão desliga e a frase embaixo diz o que fazer. **Ver a demanda completa** leva ao detalhe do cardápio.
+5. **Decidir.** A ação primária é **Levar para a turma**, que abre a janela de levar com a turma do Match Maker marcada. Acima do nível ou depois do prazo de vinculação, o botão desliga e a frase embaixo diz o que fazer. **Ver a demanda completa** leva ao detalhe do cardápio.
 6. Ao confirmar, a cortina de cor cobre a tela por 1,5 segundo e o docente cai no projeto, como no F1.
 
 Não existe "pular" ou "não tenho interesse": a decisão da equipe é que a demanda simplesmente não é levada.
@@ -145,7 +146,7 @@ O docente entra com o e-mail institucional. O Início abre com o convite do masc
 
 ### F5. Demanda que liberou
 
-Quando o docente pediu aviso e a outra turma desiste antes do SIGAA, a demanda volta ao cardápio e aparece nos Avisos como livre.
+Quando o docente pediu aviso e o projeto da outra turma encerra, ou ela desiste antes do SIGAA, a demanda volta ao cardápio e aparece nos Avisos como livre.
 
 ### F6. Chegar por indicação do L.E.I.
 
@@ -170,7 +171,7 @@ A pergunta e a resposta da análise (até 1000 caracteres) ficam fora do texto d
 
 Demandas antigas, escritas no formulário longo, continuam legíveis e podem ser editadas: os campos que o formulário não mostra são preservados até o próximo envio, e as referências aparecem com a opção de remover.
 
-Os estados que a organização vê, do envio ao fim: Rascunho, Em análise, Falta uma resposta, Não pôde ser publicada, No cardápio, Em projeto e Concluída. O detalhe mostra esse caminho numa linha de cinco passos. Na demonstração, a análise publica a demanda alguns segundos depois do envio.
+Os estados que a organização vê, do envio ao fim: Rascunho, Em análise, Falta uma resposta, Não pôde ser publicada, No cardápio, Em projeto e Concluída (o projeto antigo cuja demanda saiu da plataforma). O detalhe mostra esse caminho numa linha de cinco passos. Na demonstração, a análise publica a demanda alguns segundos depois do envio.
 
 ### F9. A organização responde os docentes
 
@@ -178,7 +179,7 @@ As perguntas que os docentes fazem na demanda (regra 12) chegam no portal da org
 
 ### F10. A organização acompanha o projeto
 
-Quando um docente leva a demanda para uma disciplina, ela vira projeto e aparece em Projetos: disciplina, docente, semestre, equipes, o próximo passo contado do lado da organização e as seis etapas com a data feita ou prevista. O contato do docente (e-mail, telefone se ele informou, colegas que dividem a disciplina) fica na coluna lateral. As anotações das etapas e o plano do SIGAA são do docente e não aparecem. No encerramento, o resultado e se a organização usa a entrega aparecem em "O que ficou com vocês".
+Uma demanda pode acumular projetos. Com um só, o cartão e o detalhe da demanda levam direto a ele; com mais de um, o detalhe lista todos em "Projetos desta demanda". Quando um docente leva a demanda para uma disciplina, ela vira projeto e aparece em Projetos: disciplina, docente, semestre, equipes, o próximo passo contado do lado da organização e as seis etapas com a data feita ou prevista. O contato do docente (e-mail, telefone se ele informou, colegas que dividem a disciplina) fica na coluna lateral. As anotações das etapas e o plano do SIGAA são do docente e não aparecem. No encerramento, o resultado e se a organização usa a entrega aparecem em "O que ficou com vocês".
 
 ### F11. O perfil da organização
 
@@ -199,7 +200,7 @@ A plataforma ainda só guarda o número; a recusa de turmas acima dele entra com
 1. **Uma pergunta por tela, uma ação primária por tela.**
 2. **O próximo passo está sempre visível**, no Início e no topo do projeto.
 3. **Nada que não funcione.** Se a ação não existe, o controle não aparece.
-4. **Estado calculado, não guardado.** O estado do projeto, as vagas e a compatibilidade saem das regras em `src/domain`.
+4. **Estado calculado, não guardado.** O estado do projeto, a disponibilidade da demanda e a compatibilidade saem das regras em `src/domain`.
 5. **Linguagem da sala de aula**, não do sistema: "levar para a disciplina", e não "vincular demanda".
 6. **Cada elemento tem uma aparência só.** Rótulo estático (tipo, competência) é texto sobre fundo cinza claro, sem borda. Contagem é texto puro, apagada quando é zero. Link é texto vermelho, sublinhado só no hover. Só botão tem borda (secundário) ou preenchimento (primário), e um menu de ações é sempre o kebab de 32px. Nenhuma ação aparece só no hover.
 7. **Card para escolher, lista para percorrer.** O que o docente escolhe ou decide (próximos passos, demandas, organizações, colegas) é card em grade de duas colunas. Lista fica para índices que se percorrem em coluna (disciplinas, projetos de uma turma, histórico): âncora de 40px à esquerda, no máximo três linhas e a linha inteira clicável.
