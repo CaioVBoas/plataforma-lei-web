@@ -8,7 +8,6 @@ import { Monogram } from '@/components/ui/monogram';
 import { Tag } from '@/components/ui/tag';
 import { WarningNote } from '@/components/ui/warningNote';
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
-import { freeSlots } from '@/domain/disciplineRules';
 import type { DemandMatch } from '@/domain/matching';
 import type { SemesterCalendar } from '@/domain/types';
 import { SkillChecklist } from '@/features/demands/components/skillsCoverage';
@@ -36,17 +35,14 @@ export const MatchPanel = ({ item, discipline, calendar, onAdopt }: MatchPanelPr
   const { demand, match } = item;
   const scope = SCOPE_COPY[demand.scopeFit];
   const windowOpen = isLinkWindowOpen(calendar);
-  const hasSlot = freeSlots(discipline) > 0;
-  const canTake = windowOpen && hasSlot && !match.aboveLevel;
+  const canTake = windowOpen && !match.aboveLevel;
 
   // Explica por que "Levar" está desligado, na ordem em que o docente consegue resolver.
   const blockedReason = !windowOpen
     ? `O prazo de ${calendar.id} para levar demandas terminou em ${formatShortDate(calendar.linkDeadline)}.`
     : match.aboveLevel
       ? `Esta demanda pede mais do que a altura do curso de ${discipline.name}, que está no ${LEVEL_COPY[discipline.level].label.toLowerCase()}.`
-      : !hasSlot
-        ? `${discipline.name} está sem vaga de projeto. Libere uma vaga na disciplina para levar.`
-        : undefined;
+      : undefined;
 
   return (
     // A chave na demanda reinicia a entrada ao trocar de sugestão: o clique ganha resposta visível.

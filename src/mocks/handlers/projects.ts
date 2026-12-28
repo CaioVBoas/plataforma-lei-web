@@ -1,5 +1,5 @@
 import { daysBetween, isLinkWindowOpen } from '@/domain/calendar';
-import { freeSlots, maxTeams } from '@/domain/disciplineRules';
+import { maxTeams } from '@/domain/disciplineRules';
 import { isAboveLevel } from '@/domain/matching';
 import { buildMilestones, canWithdraw, emptyPlanSections, isPlanLocked, nextMilestone } from '@/domain/projectLifecycle';
 import type { Project } from '@/domain/types';
@@ -24,9 +24,6 @@ export const adoptDemand = ({ demandId, disciplineId, teams }: AdoptDemandInput)
   // Cobertura abaixo da metade não bloqueia (regra 9): a tela avisa e o docente confirma. Só a altura do curso impede.
   if (isAboveLevel(demand, discipline)) {
     throw new RuleError(`Esta demanda pede mais do que a altura do curso de ${discipline.name}. Se a turma dá conta, ajuste a disciplina.`);
-  }
-  if (freeSlots(discipline) === 0) {
-    throw new RuleError(`${discipline.name} não tem vaga. Aumente as vagas da disciplina ou escolha outra.`);
   }
   if (!isLinkWindowOpen(db.calendar)) throw new RuleError('O prazo para levar demandas para disciplinas deste semestre terminou.');
   if (teams < 1 || teams > maxTeams(discipline)) {

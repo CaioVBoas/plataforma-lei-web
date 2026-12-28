@@ -67,7 +67,7 @@ const RULE_GROUPS: RuleGroup[] = [
     icon: <CheckIcon size={20} />,
     title: 'Quando combina',
     rules: [
-      'Só turmas do semestre atual e com vaga recebem demandas, até o prazo do semestre.',
+      'Só turmas do semestre atual recebem demandas, até o prazo do semestre.',
       'A turma precisa cobrir metade das competências e estar na altura do curso que a demanda pede.',
       'Dúvidas vão pela própria demanda, e a resposta fica para todos.',
     ],
@@ -123,7 +123,7 @@ const FAQ: FaqItem[] = [
   },
   {
     question: 'Posso levar duas demandas para a mesma turma?',
-    answer: 'Pode, se a disciplina comportar. Cada disciplina tem um número de vagas que você define no cadastro, e cada projeto ocupa uma.',
+    answer: 'Pode. Uma turma pode ter vários projetos; o número de equipes de cada um precisa caber na turma.',
   },
 ];
 

@@ -160,7 +160,6 @@ export interface Discipline {
   /** Quem divide a disciplina com o docente. Todos veem e editam os projetos dela. */
   coTeachers: CoTeacher[];
   /** Quantos projetos a turma comporta ao mesmo tempo. */
-  projectSlots: number;
   /** O que a disciplina trabalha. É a base da compatibilidade com as demandas. */
   skills: string[];
 }

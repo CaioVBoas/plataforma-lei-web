@@ -11,7 +11,6 @@ import { WelcomeHero } from '@/components/ui/welcomeHero';
 import { ArrowRightIcon, PlusIcon, TrayIcon } from '@/components/ui/icons';
 import { Page } from '@/components/ui/page';
 import { formatShortDate, isLinkWindowOpen, semesterWeek } from '@/domain/calendar';
-import { freeSlots } from '@/domain/disciplineRules';
 import { rankDemandsFor } from '@/domain/matching';
 import type { Account, Demand, SemesterCalendar } from '@/domain/types';
 import { useAccount, useUpdateAccount } from '@/features/account/useAccount';
@@ -88,11 +87,10 @@ const inviteText = (count: number) =>
 
 const semesterLine = (calendar: SemesterCalendar, disciplines: DisciplineWithUsage[]) => {
   const week = semesterWeek(calendar);
-  const slots = disciplines.reduce((total, discipline) => total + freeSlots(discipline), 0);
   const base = `Semana ${week.current} de ${week.total} do semestre ${calendar.id}.`;
   if (!isLinkWindowOpen(calendar)) return base;
   if (disciplines.length === 0) return `${base} Cadastre suas turmas para começar.`;
-  return `${base} Suas turmas têm ${pluralize(slots, 'vaga', 'vagas')} para projetos até ${formatShortDate(calendar.linkDeadline)}.`;
+  return `${base} Suas turmas podem receber demandas até ${formatShortDate(calendar.linkDeadline)}.`;
 };
 
 const HomeContent = ({ account, calendar }: { account: Account; calendar: SemesterCalendar }) => {
@@ -111,7 +109,6 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
   }
 
   const running = agenda.length;
-  const freeSlotsTotal = disciplines.reduce((total, discipline) => total + freeSlots(discipline), 0);
 
   return (
     <Page
@@ -123,7 +120,7 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
           line={semesterLine(calendar, disciplines)}
           stats={[
             { value: running, label: running === 1 ? 'projeto em curso' : 'projetos em curso' },
-            { value: freeSlotsTotal, label: freeSlotsTotal === 1 ? 'vaga livre' : 'vagas livres' },
+            { value: disciplines.length, label: disciplines.length === 1 ? 'disciplina ativa' : 'disciplinas ativas' },
           ]}
         />
       }

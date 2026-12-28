@@ -31,6 +31,6 @@ export const useUpdatePlanSection = () => useProjectMutation(projectsApi.updateP
 
 export const useUpdateTeams = () => useProjectMutation(projectsApi.updateTeams);
 
-/** Concluir o projeto libera vaga na disciplina e escreve no histórico da organização. */
+/** Concluir o projeto muda a contagem da disciplina e escreve no histórico da organização. */
 export const useCompleteMilestone = () =>
   useProjectMutation(projectsApi.completeMilestone, [queryKeys.disciplines, queryKeys.organizations]);

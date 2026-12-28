@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ArrowRightIcon, BellIcon, CheckIcon, FolderIcon } from '@/components/ui/icons';
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
-import { freeSlots } from '@/domain/disciplineRules';
 import type { DisciplineMatch } from '@/domain/matching';
 import type { SemesterCalendar } from '@/domain/types';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
@@ -79,7 +78,6 @@ export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt 
   }
 
   const windowOpen = isLinkWindowOpen(calendar);
-  const anySlot = best ? freeSlots(best.discipline) > 0 : false;
 
   return (
     <Panel>
@@ -97,7 +95,7 @@ export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt 
         <p className="mt-1 text-small text-ink-2">
           {best.aboveLevel && !best.fits
             ? `A turma cobre ${best.covered.length} de ${demand.skills.length} competências, mas a demanda pede mais do que a altura do curso dela.`
-            : `Cobre ${best.covered.length} de ${demand.skills.length} competências pedidas${anySlot ? '.' : ', mas a turma está sem vaga.'}`}
+            : `Cobre ${best.covered.length} de ${demand.skills.length} competências pedidas.`}
         </p>
       )}
       <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={!windowOpen} onClick={onAdopt}>
