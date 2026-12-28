@@ -171,7 +171,7 @@ const OrganizationView = ({ detail }: { detail: OrganizationDetail }) => {
                 <p className="mt-1 text-small text-ink-2">{entry.result}</p>
                 {entry.adoption && <p className="mt-1 text-small text-ink-2">{ADOPTION_COPY[entry.adoption]}.</p>}
                 {entry.deliveryConfirmed !== undefined && (
-                  <p className="mt-1 text-small text-ink-3">{entry.deliveryConfirmed ? 'Entrega confirmada pela organização' : 'Entrega ainda não confirmada pela organização'}</p>
+                  <p className="mt-1 text-small text-ink-3">{entry.deliveryConfirmed ? 'Entrega confirmada pela organização' : 'Entrega sem confirmação da organização'}</p>
                 )}
                 <p className="mt-1 truncate text-small text-ink-3">
                   {entry.disciplineName} · {entry.teacherName}
