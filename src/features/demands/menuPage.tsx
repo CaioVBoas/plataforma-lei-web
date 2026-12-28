@@ -112,7 +112,7 @@ export const MenuPage = () => {
         </WarningNote>
       )}
 
-      <FilterBar label="Filtrar o cardápio" onClear={search || scope !== 'turmas' ? () => setSearchParams({}, { replace: true }) : undefined} >
+      <FilterBar label="Filtrar o cardápio" onClear={search || scope !== 'turmas' ? () => setSearchParams({}, { replace: true }) : undefined}>
         <SearchInput
           aria-label="Buscar no cardápio"
           placeholder="Buscar no cardápio"

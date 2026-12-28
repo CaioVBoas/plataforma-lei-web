@@ -114,7 +114,7 @@ const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; d
 
           {tab === 'competencias' && <SkillsCoverage skills={demand.skills} matches={matches} />}
 
-          {tab === 'perguntas' && <DemandQuestions demand={demand} canAsk={demand.status === 'open'} />}
+          {tab === 'perguntas' && <DemandQuestions demand={demand} isMyProject={Boolean(detail.projectId)} />}
 
           {tab === 'inspiracao' && (
             <>
