@@ -81,6 +81,13 @@ export const isOverdue = (milestone: Milestone, today: IsoDate) => !milestone.do
 /** Regra 7: depois do registro no SIGAA, o compromisso é institucional. */
 export const canWithdraw = ({ stage }: Pick<Project, 'stage'>, by: Party) => Boolean(transition(stage, 'withdraw', by));
 
+/**
+ * A organização só desiste depois de aceitar, e o aceite cria as etapas. Desistência
+ * dela sem etapas é a proposta que a exclusão da conta encerrou.
+ */
+export const organizationDeparted = ({ stage, endedBy, milestones }: Pick<Project, 'stage' | 'endedBy' | 'milestones'>) =>
+  stage === 'withdrawn' && endedBy === 'organization' && milestones.length === 0;
+
 /** Regra 8: o plano registrado é o texto oficial. */
 export const isPlanLocked = ({ stage }: Pick<Project, 'stage'>) => stage === 'registered';
 

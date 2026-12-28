@@ -7,7 +7,8 @@ import { Page } from '@/components/ui/page';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { Tag } from '@/components/ui/tag';
 import { formatShortDate } from '@/domain/calendar';
-import { canWithdraw, projectStage } from '@/domain/projectLifecycle';
+import { ORGANIZATION_LEFT } from '@/domain/deletedAccount';
+import { canWithdraw, organizationDeparted, projectStage } from '@/domain/projectLifecycle';
 import type { Project } from '@/domain/types';
 import { paths } from '@/routes/paths';
 import { pluralize } from '@/utils/format';
@@ -15,8 +16,10 @@ import { STAGE_COPY } from '../../shared/utils/projectPresentation';
 import { WithdrawModal } from './withdrawModal';
 
 /** O estado da proposta em uma frase e o que acontece agora. */
-const situationOf = ({ stage, endedBy, organization }: Project) => {
+const situationOf = (project: Project) => {
+  const { stage, endedBy, organization } = project;
   const { name } = organization;
+  if (organizationDeparted(project)) return { title: ORGANIZATION_LEFT, steps: ['Nada mais fica pendente.'] };
   if (stage === 'sent') {
     return {
       title: `Esperando a resposta de ${name}`,
@@ -67,10 +70,13 @@ export const ProposalView = ({ project }: { project: Project }) => {
               ))}
             </ul>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link to={paths.demand(project.demandId)} className={buttonClassName({ variant: 'secondary' })}>
-                Ver a demanda
-                <ArrowRightIcon size={16} />
-              </Link>
+              {/* De quem saiu, a demanda já não abre. */}
+              {!organizationDeparted(project) && (
+                <Link to={paths.demand(project.demandId)} className={buttonClassName({ variant: 'secondary' })}>
+                  Ver a demanda
+                  <ArrowRightIcon size={16} />
+                </Link>
+              )}
               {canWithdraw(project, 'teacher') && (
                 <Button variant="destructive" onClick={() => setWithdrawing(true)}>
                   <UndoIcon size={16} />
