@@ -32,10 +32,12 @@ interface DisciplineItemProps {
   discipline: DisciplineWithUsage;
   matches: number;
   projects: number;
+  /** Proposta ou projeto em qualquer estado: o servidor guarda o registro e não remove a turma. */
+  hasRecords: boolean;
 }
 
 /** Três linhas: nome, fatos da turma e ocupação. Ementa, competências e formulário ficam no detalhe. */
-const DisciplineItem = ({ discipline, matches, projects }: DisciplineItemProps) => {
+const DisciplineItem = ({ discipline, matches, projects, hasRecords }: DisciplineItemProps) => {
   const navigate = useNavigate();
   const toast = useToast();
   const remove = useRemoveDiscipline();
@@ -44,7 +46,7 @@ const DisciplineItem = ({ discipline, matches, projects }: DisciplineItemProps) 
   const actions: ActionMenuItem[] = [];
   // Só turmas do semestre atual têm formulário; as antigas guardam o histórico como está.
   if (discipline.isCurrent) actions.push({ label: 'Editar', onSelect: () => navigate(paths.disciplineEdit(discipline.id)) });
-  if (projects === 0) {
+  if (!hasRecords) {
     actions.push({
       label: 'Remover',
       destructive: true,
@@ -89,7 +91,7 @@ const DisciplineItem = ({ discipline, matches, projects }: DisciplineItemProps) 
       <ConfirmDialog
         icon={<TrashIcon size={26} />}
         title={`Remover ${discipline.name}?`}
-        description="A disciplina sai da sua lista e deixa de receber indicações. Os projetos já encerrados continuam no histórico."
+        description="A disciplina sai da sua lista e deixa de receber indicações."
         confirmLabel="Sim, remover"
         confirmIcon={<TrashIcon size={20} />}
         cancelLabel="Não, manter"
@@ -145,6 +147,7 @@ const DisciplineList = ({ disciplines, menu, projects, tab, onCreate }: GroupsPr
           discipline={discipline}
           matches={discipline.isCurrent ? matchingDemands(menu, discipline).length : 0}
           projects={projects.filter((project) => project.disciplineId === discipline.id && isAccepted(project)).length}
+          hasRecords={projects.some((project) => project.disciplineId === discipline.id)}
         />
       ))}
     </ItemList>

@@ -71,6 +71,9 @@ export const proposalBlock = (
 
 export const nextMilestone = (milestones: Milestone[]) => milestones.find((milestone) => !milestone.doneAt);
 
+/** Só turma aceita tem etapa a cumprir: quem desistiu depois do aceite guarda as etapas, mas não deve prazo. */
+export const nextStep = (project: Pick<Project, 'stage' | 'milestones'>) => (isAccepted(project) ? nextMilestone(project.milestones) : undefined);
+
 export const completedCount = (milestones: Milestone[]) => milestones.filter((milestone) => milestone.doneAt).length;
 
 export const isOverdue = (milestone: Milestone, today: IsoDate) => !milestone.doneAt && daysBetween(today, milestone.dueAt) < 0;

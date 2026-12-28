@@ -31,7 +31,7 @@ export const CONSTRAINT_COPY: Record<DemandConstraint, { label: string; detail: 
 export const SEMESTER_DELIVERY =
   'Pesquisa com usuários, protótipo ou prova de conceito. Um sistema pronto para uso costuma ficar fora de um semestre; combine isso com a organização na reunião de abertura.';
 
-/** A etiqueta da demanda que o docente já propôs. Só chegam as propostas em aberto. */
+/** A etiqueta da demanda que o docente já propôs. */
 export const MY_PROPOSAL_TAG: Record<ProposalStage, string> = {
   sent: 'Proposta enviada',
   negotiating: 'Proposta aceita',

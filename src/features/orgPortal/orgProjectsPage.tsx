@@ -24,7 +24,7 @@ const STAGE_BY_FILTER: Record<Exclude<Filter, 'todos'>, ProjectStage> = { planej
 const LABELS: Record<Filter, string> = { todos: 'Todos', planejamento: 'Em negociação', andamento: 'Em andamento', concluidos: 'Concluídos' };
 
 const HELP: Record<Filter, string> = {
-  todos: 'Cada projeto é uma turma trabalhando num problema de vocês. São seis etapas.',
+  todos: 'Cada turma aceita trabalha num problema de vocês. São seis etapas.',
   planejamento: 'Vocês aceitaram. O docente revisa o plano e marca a primeira reunião.',
   andamento: 'A turma trabalha. Vocês veem as duas entregas.',
   concluidos: 'Já terminaram. Veja o que ficou com vocês.',
@@ -56,7 +56,7 @@ export const OrgProjectsPage = () => {
       <Page title={TITLE} subtitle={SUBTITLE}>
         {proposalSection || (
           <EmptyState
-            title="Nenhum projeto ainda"
+            title="Nenhuma turma aceita ainda"
             description="Quando um docente pedir uma demanda de vocês para a turma, o pedido aparece aqui para vocês aceitarem ou recusarem."
             action={<SubmitDemandLink />}
           />
@@ -152,7 +152,7 @@ export const OrgProjectsPage = () => {
       ) : (
         <EmptyState
           title={narrowing ? 'Nada com esses filtros' : `Nada em "${LABELS[filter]}"`}
-          description={narrowing ? 'Mude ou limpe os filtros para ver outros projetos.' : 'Nenhum projeto neste estado agora.'}
+          description={narrowing ? 'Mude ou limpe os filtros para ver outras turmas.' : 'Nenhuma turma aceita neste estado agora.'}
         />
       )}
     </Page>

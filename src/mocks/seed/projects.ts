@@ -174,19 +174,30 @@ export const PROJECTS: Project[] = [
     endedBy: 'organization',
     endReason: 'Precisamos de uma turma que também construa a aplicação.',
   }),
-  proposal({
-    id: 'hc-ds-2026-2',
-    demandId: 'hc',
-    title: 'Fila de consultas do interior',
-    organization: { id: 'hospital-das-clinicas', name: 'Hospital das Clínicas', type: 'Órgão público' },
-    disciplineId: 'ds',
-    disciplineName: 'Desenvolvimento de Software',
-    teams: 1,
-    createdAt: '2026-08-12',
-    stage: 'withdrawn',
-    endedBy: 'teacher',
-    endReason: 'A turma fechou as equipes em outro tema.',
-  }),
+  // Desistiu depois do aceite: as etapas ficam guardadas, com prazos vencidos que ninguém deve cobrar.
+  {
+    ...proposal({
+      id: 'hc-ds-2026-2',
+      demandId: 'hc',
+      title: 'Fila de consultas do interior',
+      organization: { id: 'hospital-das-clinicas', name: 'Hospital das Clínicas', type: 'Órgão público' },
+      disciplineId: 'ds',
+      disciplineName: 'Desenvolvimento de Software',
+      teams: 1,
+      createdAt: '2026-08-12',
+      stage: 'withdrawn',
+      endedBy: 'teacher',
+      endReason: 'A turma fechou as equipes em outro tema.',
+    }),
+    milestones: milestones({
+      plan: { dueAt: '2026-08-21', doneAt: '2026-08-18' },
+      kickoff: { dueAt: '2026-08-28' },
+      sigaa: { dueAt: '2026-09-12' },
+      midterm: { dueAt: '2026-10-09' },
+      final: { dueAt: '2026-11-27' },
+      closing: { dueAt: '2026-12-04' },
+    }),
+  },
   // Concluídos: o resultado de cada um está no histórico da organização.
   {
     id: 'hc-2025-2',

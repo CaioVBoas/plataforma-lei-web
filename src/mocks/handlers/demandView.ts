@@ -1,5 +1,5 @@
 import { hasSlot } from '@/domain/classLimit';
-import { isOpenProposal } from '@/domain/projectLifecycle';
+import { isOngoing } from '@/domain/projectLifecycle';
 import type { Demand } from '@/domain/types';
 import { db, type DemandRecord } from '../db';
 
@@ -22,18 +22,20 @@ export const isOnMenu = ({ id, organization, takenByColleague }: DemandRecord) =
 /**
  * A demanda como o docente que está na sessão a vê: com a logo atual da
  * organização, a indicação do L.E.I. só se ela foi para ele e ele ainda não
- * propôs a demanda, e a proposta dele que está em aberto.
+ * propôs a demanda, e a proposta dele. Com mais de uma turma, vale a aceita,
+ * depois a enviada, depois as encerradas; em empate, a mais recente.
  */
 export const forTeacher = ({ invitation, takenByColleague, ...demand }: DemandRecord): Demand => {
   const logo = db.organizations.find((organization) => organization.id === demand.organization.id)?.logo;
   const projects = projectsOfDemand(demand.id);
   const mine = invitation && invitation.to.toLowerCase() === db.account.email.toLowerCase() && projects.length === 0;
-  const open = projects.find(isOpenProposal);
+  const recent = [...projects].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const proposal = recent.find(isOngoing) ?? recent.find((project) => project.stage === 'sent') ?? recent[0];
   return {
     ...demand,
     status: isOnMenu({ ...demand, takenByColleague }) ? 'open' : 'full',
     organization: logo ? { ...demand.organization, logo } : demand.organization,
     ...(mine ? { invitation } : {}),
-    ...(open ? { myProposal: { id: open.id, stage: open.stage } } : {}),
+    ...(proposal ? { myProposal: { id: proposal.id, stage: proposal.stage } } : {}),
   };
 };

@@ -53,7 +53,9 @@ const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps
   const mine = projects.filter((project) => project.demandId === demand.id);
   // A lista de projetos pode ser mais antiga que a demanda: a proposta que ainda não está nela vale como veio.
   const listed = mine.find((project) => project.id === demand.myProposal?.id);
-  const proposal = listed && !isOpenProposal(listed) ? undefined : demand.myProposal;
+  // Recusada, desistida ou encerrada não ocupa a coluna da decisão: a demanda pode receber outra proposta.
+  const ended = demand.myProposal?.stage === 'refused' || demand.myProposal?.stage === 'withdrawn' || (listed && !isOpenProposal(listed));
+  const proposal = ended ? undefined : demand.myProposal;
   const accepted = Boolean(proposal && proposal.stage !== 'sent');
   const previous = mine.find((project) => projectStage(project) === 'done');
 

@@ -66,7 +66,7 @@ const TeamCard = ({ project }: { project: Project }) => {
             <UndoIcon size={16} />
             Desistir da proposta
           </Button>
-          <p className="mt-1 text-caption text-ink-3">Possível até o registro no SIGAA. A organização é avisada no portal dela.</p>
+          <p className="mt-1 text-caption text-ink-3">Possível até o registro no SIGAA. A turma sai do portal da organização.</p>
         </div>
       )}
 

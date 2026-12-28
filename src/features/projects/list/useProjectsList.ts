@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { isOverdue, nextMilestone, projectStage, type ProjectStage } from '@/domain/projectLifecycle';
+import { isOverdue, nextStep, projectStage, type ProjectStage } from '@/domain/projectLifecycle';
 import type { IsoDate, Milestone, Project } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useProjects } from '../shared/hooks/useProjects';
@@ -27,7 +27,7 @@ export const useProjectsList = () => {
     if (!projects || !today) return [];
     return projects
       .map((project) => {
-        const next = nextMilestone(project.milestones);
+        const next = nextStep(project);
         const closing = project.milestones.find((milestone) => milestone.id === 'closing');
         return {
           project,

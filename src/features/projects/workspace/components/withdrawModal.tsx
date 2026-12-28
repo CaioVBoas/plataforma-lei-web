@@ -20,7 +20,7 @@ export const WithdrawModal = ({ project, onClose }: { project: Project; onClose:
       description={
         project.stage === 'sent'
           ? `${name} deixa de esperar para responder. Você pode propor de novo depois.`
-          : `Vocês deixam de trabalhar juntos nesta demanda e ${name} é avisada no portal dela. Não dá para voltar atrás.`
+          : `Vocês deixam de trabalhar juntos nesta demanda e a turma sai do portal de ${name}. Não dá para voltar atrás.`
       }
       confirmLabel="Sim, desistir"
       confirmIcon={<UndoIcon size={20} />}
@@ -41,7 +41,7 @@ export const WithdrawModal = ({ project, onClose }: { project: Project; onClose:
       }
       onClose={onClose}
     >
-      <ReasonField value={reason} onChange={setReason} reader="A organização" />
+      <ReasonField value={reason} onChange={setReason} />
     </ConfirmDialog>
   );
 };

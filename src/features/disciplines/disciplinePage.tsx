@@ -71,6 +71,8 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
   const navigate = useNavigate();
   const update = useUpdateDiscipline();
   const remove = useRemoveDiscipline();
+  const { data: projects = [] } = useProjects();
+  const hasRecords = projects.some((project) => project.disciplineId === discipline.id);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   const removeDiscipline = () =>
@@ -98,13 +100,13 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas px-5 py-3.5 sm:px-6">
-        {discipline.activeProjects === 0 ? (
+        {!hasRecords ? (
           <Button variant="destructive" size="sm" onClick={() => setConfirmingRemove(true)}>
             <TrashIcon size={16} />
             Remover disciplina
           </Button>
         ) : (
-          <span className="text-small text-ink-3">Com projeto em curso, a disciplina não pode ser removida.</span>
+          <span className="text-small text-ink-3">Turma com proposta ou projeto não pode ser removida: o histórico fica guardado.</span>
         )}
         <Button variant="primary" type="submit" form={formId} disabled={update.isPending}>
           <CheckIcon size={16} />
@@ -115,7 +117,7 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
         <ConfirmDialog
           icon={<TrashIcon size={26} />}
           title={`Remover ${discipline.name}?`}
-          description="A disciplina sai da sua lista e deixa de receber indicações. Os projetos já encerrados continuam no histórico."
+          description="A disciplina sai da sua lista e deixa de receber indicações."
           confirmLabel="Sim, remover"
           confirmIcon={<TrashIcon size={20} />}
           cancelLabel="Não, manter"

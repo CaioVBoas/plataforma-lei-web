@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useToast } from '@/components/feedback/toastContext';
 import { useInvalidateQueries } from '@/hooks/useInvalidateQueries';
 import { queryKeys } from '@/lib/queryKeys';
 import * as orgPortalApi from './orgPortalApi';
@@ -103,8 +104,11 @@ export const useOrgProject = (id: string) => useQuery({ queryKey: queryKeys.orgP
  */
 const useProposalAnswer = <Payload,>(mutationFn: (payload: Payload) => Promise<void>) => {
   const invalidate = useInvalidateQueries();
+  const toast = useToast();
   return useMutation({
     mutationFn,
+    // Aqui, e não no cartão: se a proposta mudou do outro lado, ele some na releitura e levaria o erro.
+    onError: (error) => toast.show(error.message),
     // Sem esperar a releitura: o cartão sai da tela com ela, e levaria junto o aviso e a navegação.
     onSettled: () => {
       void invalidate([queryKeys.org, queryKeys.projects, queryKeys.demands, queryKeys.disciplines, queryKeys.organizations]);

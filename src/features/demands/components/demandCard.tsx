@@ -36,7 +36,9 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
           <p className="truncate text-small font-semibold text-ink-2">{demand.organization.name}</p>
         </div>
         {demand.myProposal ? (
-          <Tag tone="positive">{MY_PROPOSAL_TAG[demand.myProposal.stage]}</Tag>
+          <Tag tone={demand.myProposal.stage === 'refused' || demand.myProposal.stage === 'withdrawn' ? 'neutral' : 'positive'}>
+            {MY_PROPOSAL_TAG[demand.myProposal.stage]}
+          </Tag>
         ) : demand.invitation ? (
           <Tag tone="accent">Indicada para você</Tag>
         ) : (
