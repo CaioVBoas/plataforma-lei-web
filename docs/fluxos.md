@@ -24,7 +24,8 @@ A versão anterior tinha cinco objetos com ciclos próprios: demanda, reserva, p
                  levar para a disciplina
   Livre ─────────────────────────────────────▶ Em projeto
     ▲                                              │
-    └────── desistir antes do registro no SIGAA ◀──┘
+    └── projeto encerrado, ou desistência antes ◀──┘
+              do registro no SIGAA
 ```
 
 A proposta deixou de ser uma tela separada. Ela virou o **plano do projeto**, que já nasce escrito e é revisado dentro do próprio projeto.
@@ -145,7 +146,7 @@ O docente entra com o e-mail institucional. O Início abre com o convite do masc
 
 ### F5. Demanda que liberou
 
-Quando o docente pediu aviso e a outra turma desiste antes do SIGAA, a demanda volta ao cardápio e aparece nos Avisos como livre.
+Quando o docente pediu aviso e o projeto da outra turma encerra, ou ela desiste antes do SIGAA, a demanda volta ao cardápio e aparece nos Avisos como livre.
 
 ### F6. Chegar por indicação do L.E.I.
 

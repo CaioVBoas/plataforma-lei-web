@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ArrowRightIcon, ChatIcon, CheckIcon, FolderIcon, PlusIcon } from '@/components/ui/icons';
 import { Page, Section } from '@/components/ui/page';
+import { isOngoing } from '@/domain/projectLifecycle';
 import type { OrgDemandStage } from '@/domain/submission';
 import { Faq, Rules, Stages, StepTabs, type FaqItem, type GuideStep, type RuleGroup } from '@/features/guide/components/guideBlocks';
 import { LeiContact } from '@/features/guide/components/leiContact';
@@ -21,8 +22,8 @@ const goTo = (to: string, label: string) => (
 const useJourney = (): GuideStep[] => {
   const { data: demands = [] } = useOrgDemands();
   const reached = (...stages: OrgDemandStage[]) => demands.some((demand) => stages.includes(demand.stage));
-  // Demanda que voltou ao cardápio depois de um projeto já percorreu o caminho até o fim.
-  const finished = reached('done') || demands.some((demand) => demand.stage === 'open' && demand.projectIds.length > 0);
+  // Um projeto encerrado já percorreu o caminho até o fim, mesmo com outro em aberto na mesma demanda.
+  const finished = reached('done') || demands.some((demand) => demand.projects.some((project) => !isOngoing(project)));
   return [
     {
       title: 'Contem o problema',
@@ -71,7 +72,7 @@ const RULE_GROUPS: RuleGroup[] = [
     rules: [
       'Docentes perguntam pela própria demanda. A resposta de vocês fica visível para todos.',
       'O primeiro docente que levar a demanda para a turma fica com ela.',
-      'Cada demanda vai para uma única turma.',
+      'Cada demanda fica com uma turma por vez.',
     ],
   },
   {

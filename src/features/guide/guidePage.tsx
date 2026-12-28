@@ -58,7 +58,7 @@ const RULE_GROUPS: RuleGroup[] = [
     icon: <TrayIcon size={20} />,
     title: 'Levar para a turma',
     rules: [
-      'Cada demanda vai para uma única turma: quem leva primeiro fica com ela.',
+      'Cada demanda fica com uma turma por vez: quem leva primeiro fica com ela.',
       'Se outro docente levou, a página da demanda deixa você pedir aviso para quando ela voltar.',
       'Desistindo antes do registro no SIGAA, a demanda volta para o cardápio.',
     ],

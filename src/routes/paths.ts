@@ -22,7 +22,7 @@ export const paths = {
   guide: '/como-funciona',
   /** Tudo que pede decisão ou é novidade para o docente. */
   notifications: '/avisos',
-  /** O cardápio de demandas: o que as organizações pediram e ainda não virou projeto. */
+  /** O cardápio de demandas: o que as organizações pediram e está sem projeto em aberto. */
   menu: '/cardapio',
   demand: (id: string, tab?: DemandTab) => (tab && tab !== 'problema' ? `/cardapio/${id}?aba=${tab}` : `/cardapio/${id}`),
   projects: '/projetos',

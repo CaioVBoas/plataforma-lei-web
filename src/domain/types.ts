@@ -134,7 +134,7 @@ export interface Demand {
   offers: string[];
   publishedAt: IsoDate;
   status: DemandStatus;
-  /** O docente pediu aviso caso a turma que está com a demanda desista. */
+  /** O docente pediu aviso para quando a demanda voltar ao cardápio. */
   watching: boolean;
   references: Reference[];
   questions: DemandQuestion[];
@@ -159,7 +159,6 @@ export interface Discipline {
   teamSize: number;
   /** Quem divide a disciplina com o docente. Todos veem e editam os projetos dela. */
   coTeachers: CoTeacher[];
-  /** Quantos projetos a turma comporta ao mesmo tempo. */
   /** O que a disciplina trabalha. É a base da compatibilidade com as demandas. */
   skills: string[];
 }

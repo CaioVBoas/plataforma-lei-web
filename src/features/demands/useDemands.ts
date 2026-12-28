@@ -3,7 +3,7 @@ import { useInvalidateQueries } from '@/hooks/useInvalidateQueries';
 import { queryKeys } from '@/lib/queryKeys';
 import * as demandsApi from './demandsApi';
 
-/** O cardápio: as demandas que ainda não viraram projeto. */
+/** O cardápio: as demandas sem projeto em aberto. */
 export const useMenu = () => useQuery({ queryKey: queryKeys.demands, queryFn: demandsApi.getMenu });
 
 export const useDemand = (id: string) => useQuery({ queryKey: queryKeys.demand(id), queryFn: () => demandsApi.getDemand(id) });

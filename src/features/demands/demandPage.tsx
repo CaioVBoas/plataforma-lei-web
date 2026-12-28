@@ -51,7 +51,9 @@ const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps
   const scope = SCOPE_COPY[demand.scopeFit];
   const cover = demandCover(demand.id, organization.id, organization.cover);
   // O meu projeto pode já ter encerrado: aí a demanda está livre, ou com outra turma.
-  const isMyProject = projects.some((project) => project.id === detail.projectId && isOngoing(project));
+  // Se ele ainda não está na lista (lida antes de ele nascer), vale o estado da demanda.
+  const myProject = projects.find((project) => project.id === detail.projectId);
+  const isMyProject = Boolean(detail.projectId) && (myProject ? isOngoing(myProject) : demand.status === 'in-project');
 
   return (
     <Page

@@ -67,7 +67,7 @@ export const DecisionPanel = ({ detail, isMyProject, best, calendar, hasDiscipli
       <Panel>
         <Tag tone="neutral">Em projeto</Tag>
         <p className="mt-2.5 text-h4">Outra turma está com esta demanda</p>
-        <p className="mt-1 text-small text-ink-2">Se o docente desistir antes do registro no SIGAA, ela volta para o cardápio.</p>
+        <p className="mt-1 text-small text-ink-2">Ela volta para o cardápio quando o projeto encerrar, ou se o docente desistir antes do registro no SIGAA.</p>
         <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={watch.isPending} onClick={() => watch.mutate(demand.id)}>
           {demand.watching ? (
             <>

@@ -141,7 +141,8 @@ const DemandProjects = ({ projects }: { projects: OrgProjectSummary[] }) => {
  */
 const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   const isSubmission = detail.kind === 'submission';
-  const unanswered = isSubmission ? 0 : unansweredQuestions(detail.demand).length;
+  // Só no cardápio dá para responder: em projeto, a conversa é direto com o docente.
+  const unanswered = !isSubmission && detail.stage === 'open' ? unansweredQuestions(detail.demand).length : 0;
   const editable = isSubmission && canEditSubmission(detail.submission);
   const yourTurn = editable || unanswered > 0;
   const single = !isSubmission && detail.projects.length === 1 ? detail.projects[0] : undefined;
@@ -161,14 +162,14 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
         {unanswered === 1 ? 'Responder a pergunta' : `Responder ${unanswered} perguntas`}
       </Link>
     );
-  } else if (single) {
-    action = (
-      <Link to={paths.orgProject(single.id)} className={buttonClassName({ variant: 'secondary', fullWidth: true })}>
-        {isOngoing(single) ? 'Acompanhar o projeto' : 'Ver o resultado'}
-        <ArrowRightIcon size={16} />
-      </Link>
-    );
   }
+  // Fica junto da ação principal: responder uma pergunta não esconde o projeto.
+  const projectLink = single && (
+    <Link to={paths.orgProject(single.id)} className={buttonClassName({ variant: 'secondary', fullWidth: true })}>
+      {isOngoing(single) ? 'Acompanhar o projeto' : 'Ver o resultado'}
+      <ArrowRightIcon size={16} />
+    </Link>
+  );
 
   return (
     <SideCard title="O que acontece agora">
@@ -189,9 +190,10 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
         </Block>
         <Block title="Depois">{NEXT[detail.stage]}</Block>
       </div>
-      {(action || (isSubmission && canDeleteSubmission(detail.submission))) && (
+      {(action || projectLink || (isSubmission && canDeleteSubmission(detail.submission))) && (
         <div className="mt-5 flex flex-col gap-2">
           {action}
+          {projectLink}
           {isSubmission && canDeleteSubmission(detail.submission) && <DeleteDraft submission={detail.submission} />}
         </div>
       )}
