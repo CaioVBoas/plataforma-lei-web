@@ -1,10 +1,11 @@
-import type { Demand, OrgAccount, Organization, OrganizationContact } from '@/domain/types';
+import type { Demand, OrgAccount, Organization, OrganizationContact, ProjectPanel } from '@/domain/types';
 import { ACCOUNT } from './seed/account';
 import { CALENDAR } from './seed/calendar';
 import { DEMANDS } from './seed/demands';
 import { DISCIPLINES } from './seed/disciplines';
 import { ORG_ACCOUNT, ORG_ACCOUNT_WITHOUT_LIMIT } from './seed/orgAccount';
 import { ORGANIZATIONS } from './seed/organizations';
+import { PANELS } from './seed/panels';
 import { PROJECTS } from './seed/projects';
 import { SUBMISSIONS } from './seed/submissions';
 
@@ -17,6 +18,9 @@ export type OrganizationRecord = Organization & { contact: OrganizationContact }
  * demonstração não traz como projeto.
  */
 export type DemandRecord = Omit<Demand, 'status' | 'myProposal'> & { takenByColleague?: boolean };
+
+/** As datas do combinado são os prazos das etapas e não se guardam duas vezes. */
+export type PanelRecord = Omit<ProjectPanel, 'calendar' | 'editable'>;
 
 /** A conta guarda o limite de turmas, mas a API só conta à tela se ele já existe. Nulo: ainda não respondeu. */
 export type OrgAccountRecord = Omit<OrgAccount, 'classLimitDefined'> & { classLimit: number | null };
@@ -32,6 +36,7 @@ export const db = {
   demands: structuredClone(DEMANDS),
   disciplines: structuredClone(DISCIPLINES),
   projects: structuredClone(PROJECTS),
+  panels: structuredClone(PANELS),
   /** Quem está no portal da organização. */
   orgAccount: structuredClone(ORG_ACCOUNT),
   /** A outra conta de demonstração, fora de uso. Entrar com o e-mail dela troca as duas. */

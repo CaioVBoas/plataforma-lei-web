@@ -4,6 +4,7 @@ import type { Project } from '@/domain/types';
 import { useInvalidateQueries } from '@/hooks/useInvalidateQueries';
 import { queryKeys } from '@/lib/queryKeys';
 import * as projectsApi from '../shared/api/projectsApi';
+import { useProjectPanel } from '../shared/hooks/useProjectPanel';
 import { useInvalidateProjectLifecycle } from '../shared/hooks/useInvalidateProjectLifecycle';
 
 /* Consulta e ações da tela de um projeto: só o workspace usa. */
@@ -21,6 +22,12 @@ const useRereadOnError = () => {
     toast.show(error.message);
     void invalidateLifecycle();
   };
+};
+
+/** Pedidos de ajuste que o docente ainda não marcou como resolvidos. Depois do registro, não há o que cobrar. */
+export const useOpenRequests = ({ id, stage }: Pick<Project, 'id' | 'stage'>) => {
+  const { data } = useProjectPanel('teacher', id, stage === 'negotiating');
+  return stage === 'negotiating' ? (data?.requests.filter((request) => !request.resolvedAt).length ?? 0) : 0;
 };
 
 export const useWithdrawProject = () => {

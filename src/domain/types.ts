@@ -291,3 +291,35 @@ export interface DemandSubmission extends DemandDraft {
   /** Presente quando o L.E.I. devolveu a demanda pedindo ajuste. */
   review?: SubmissionReview;
 }
+
+/** Um pedido da organização para mudar o combinado. */
+export interface AdjustmentRequest {
+  id: string;
+  text: string;
+  createdAt: IsoDate;
+  resolvedAt?: IsoDate;
+}
+
+export type PanelField = 'scope' | 'deliverables' | 'kickoff' | 'midterm' | 'final';
+
+/** Uma linha do histórico. Guarda o lado que mudou, nunca o nome da pessoa. */
+export interface PanelChange {
+  id: string;
+  at: IsoDate;
+  side: Party;
+  field: PanelField;
+  before: string;
+  after: string;
+}
+
+/** O combinado de uma turma aceita, que docente e organização editam. */
+export interface ProjectPanel {
+  version: number;
+  editable: boolean;
+  scope: string;
+  deliverables: string;
+  /** Os prazos das três etapas feitas com a organização. */
+  calendar: { kickoff: IsoDate; midterm: IsoDate; final: IsoDate };
+  requests: AdjustmentRequest[];
+  history: PanelChange[];
+}

@@ -84,6 +84,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF24 | Plano editável com limite de caracteres do SIGAA, salvo ao sair do campo, copiável por seção ou inteiro | Pronto |
 | RF25 | Encerramento pede o resultado e se a organização usa a entrega, e lembra do relatório final no SIGAA com o resultado pronto para copiar | Pronto |
 | RF26 | Ajustar equipes, com quantos estudantes da turma isso soma, e desistir (só antes do registro), na coluna lateral do projeto | Pronto |
+| RF26b | Combinado da turma aceita (escopo, entregas e datas), editado pelos dois lados até o registro, com histórico e pedidos de ajuste (F2b) | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF27 | Contato do ponto focal na coluna lateral e aba Demanda com o combinado (problema, oferta, escopo, competências, condições) | Pronto |
 | RF28 | Lista de projetos em tabela, com abas por estado, "Com atraso", ações sempre visíveis e linha clicável | Pronto |
 

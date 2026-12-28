@@ -141,6 +141,18 @@ Não existe "pular" ou "não tenho interesse": a decisão da equipe é que a dem
 
 Depois do aceite: plano confirmado, reunião de abertura registrada e registro no SIGAA com a data. O registro transforma a proposta em projeto, e a tela avisa antes que dali em diante ninguém desiste pela plataforma. Cada etapa é um botão no card "Próximo passo" do projeto e também aparece no Início.
 
+### F2b. O combinado
+
+Existe a partir do aceite e é o mesmo para os dois lados: o docente o vê na aba **Combinado** do projeto; a organização, na própria página da turma. Traz **o que entra neste semestre** (nasce do recorte da demanda), **o que a turma vai entregar** (até 2000 caracteres cada) e as datas da reunião de abertura, da entrega parcial e da entrega final, que são os prazos das etapas.
+
+- **Quem muda e quando.** Os dois lados mudam enquanto a turma está em negociação. O registro no SIGAA trava o combinado, que vira leitura com o histórico. O texto do SIGAA (aba Plano) é só do docente.
+- **Datas.** Dentro do semestre e em ordem. Etapa já feita não muda de data, e o prazo do SIGAA não se edita.
+- **Mudança dos dois lados ao mesmo tempo.** Quem salva sobre uma versão antiga não grava nada: a tela mostra o que o outro lado mudou e mantém o que a pessoa digitou, para salvar de novo ou ficar com o texto novo.
+- **Histórico.** Uma linha por campo alterado, com o antes, o depois, o dia e o lado (nunca o nome da pessoa).
+- **Pedido de ajuste.** A organização escreve o que precisa mudar (até 1000 caracteres), quantas vezes for preciso; o docente marca como resolvido. Pedido em aberto aparece no projeto do docente e não impede o registro, mas a janela de registro avisa antes.
+
+As regras ficam em `src/domain/projectPanel.ts`.
+
 ### F3. Executar e encerrar
 
 Entrega parcial, entrega final e encerramento. O encerramento pede o resultado e se a organização usa a entrega. O projeto vai para Concluídos e o resultado entra no histórico da organização.
