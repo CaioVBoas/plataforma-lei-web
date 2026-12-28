@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { textLinkClassName } from '@/components/ui/buttonStyles';
+import { ContactEmail } from '@/components/ui/contactEmail';
 import { UndoIcon } from '@/components/ui/icons';
 import { Monogram } from '@/components/ui/monogram';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { Stepper } from '@/components/ui/stepper';
+import { hasLeft } from '@/domain/deletedAccount';
 import { maxTeams } from '@/domain/disciplineRules';
 import { canWithdraw, projectStage } from '@/domain/projectLifecycle';
 import type { Project } from '@/domain/types';
@@ -66,7 +67,10 @@ const TeamCard = ({ project }: { project: Project }) => {
             <UndoIcon size={16} />
             Desistir da proposta
           </Button>
-          <p className="mt-1 text-caption text-ink-3">Possível até o registro no SIGAA. A turma sai do portal da organização.</p>
+          <p className="mt-1 text-caption text-ink-3">
+            Possível até o registro no SIGAA.{' '}
+            {hasLeft(project.contact.focalName) ? 'A demanda não volta para o cardápio.' : 'A turma sai do portal da organização.'}
+          </p>
         </div>
       )}
 
@@ -92,14 +96,12 @@ const ContactCard = ({ project }: { project: Project }) => {
       <dl>
         <SideFact label="Ponto focal">
           {contact.focalName}
-          <span className="block text-small text-ink-2">{contact.focalRole}</span>
+          {contact.focalRole && <span className="block text-small text-ink-2">{contact.focalRole}</span>}
         </SideFact>
         <SideFact label="E-mail">
-          <a href={`mailto:${contact.email}`} className={textLinkClassName}>
-            {contact.email}
-          </a>
+          <ContactEmail email={contact.email} name={contact.focalName} />
         </SideFact>
-        <SideFact label="Canal preferido">{contact.channel}</SideFact>
+        {contact.channel && <SideFact label="Canal preferido">{contact.channel}</SideFact>}
         {data && <SideFact label="Reuniões">{data.organization.meetingCadence}</SideFact>}
         {data && <SideFact label="Visita da turma">{data.organization.onSiteVisit}</SideFact>}
       </dl>

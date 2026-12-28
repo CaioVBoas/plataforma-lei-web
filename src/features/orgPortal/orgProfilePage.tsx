@@ -306,7 +306,7 @@ export const OrgProfilePage = () => {
               role="organizacao"
               email={account.email}
               emailHint="É com ele que você entra. Para trocar, fale com o L.E.I."
-              deleteConsequence="Seu acesso ao PLEI é apagado e você sai na hora. O perfil da organização, as demandas e os projetos continuam com o L.E.I. e com os docentes."
+              deleteConsequence="O acesso, os dados de quem representa a organização, a logo e a capa são apagados, e você sai na hora. Demandas que ainda não viraram projeto saem do cardápio. As que já viraram continuam com a turma. O perfil da organização e as respostas ficam, sem o seu nome."
             />
           )}
         </QueryView>

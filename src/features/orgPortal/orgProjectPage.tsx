@@ -1,11 +1,13 @@
 import { Link, useParams } from 'react-router-dom';
 import { QueryView } from '@/components/feedback/queryStates';
-import { buttonClassName, textLinkClassName } from '@/components/ui/buttonStyles';
+import { buttonClassName } from '@/components/ui/buttonStyles';
+import { ContactEmail } from '@/components/ui/contactEmail';
 import { CoverBanner } from '@/components/ui/coverBanner';
 import { ArrowRightIcon, MailIcon } from '@/components/ui/icons';
 import { Page } from '@/components/ui/page';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { Tag } from '@/components/ui/tag';
+import { hasLeft } from '@/domain/deletedAccount';
 import { canWithdraw, isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { MilestoneTimeline } from '@/features/projects/shared/components/milestoneTimeline';
@@ -56,9 +58,11 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
           <p className="mt-1.5 text-h4">{ORG_MILESTONE_COPY[next.id].title}</p>
           <p className="mt-1 text-small text-ink-2">{ORG_MILESTONE_COPY[next.id].description}</p>
           <p className="mt-3 text-small font-medium text-ink">
-            {ORG_FACING_MILESTONES.includes(next.id)
-              ? 'Esta etapa conta com vocês: o docente vai combinar a data pelo contato ao lado.'
-              : 'Esta etapa é do docente. Vocês não precisam fazer nada agora.'}
+            {!ORG_FACING_MILESTONES.includes(next.id)
+              ? 'Esta etapa é do docente. Vocês não precisam fazer nada agora.'
+              : hasLeft(project.teacherName)
+                ? 'Esta etapa conta com vocês, mas o docente saiu da plataforma. Para combinar a data, falem com o L.E.I.'
+                : 'Esta etapa conta com vocês: o docente vai combinar a data pelo contato ao lado.'}
           </p>
         </section>
       ) : (
@@ -88,17 +92,17 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
             <dl>
               <SideFact label="Nome">{project.teacherName}</SideFact>
               <SideFact label="E-mail">
-                <a href={`mailto:${project.teacherEmail}`} className={textLinkClassName}>
-                  {project.teacherEmail}
-                </a>
+                <ContactEmail email={project.teacherEmail} name={project.teacherName} />
               </SideFact>
               {project.teacherPhone && <SideFact label="Telefone">{project.teacherPhone}</SideFact>}
               {project.coTeachers.length > 0 && <SideFact label="Divide a disciplina com">{project.coTeachers.join(', ')}</SideFact>}
             </dl>
-            <a href={`mailto:${project.teacherEmail}`} className={cn(buttonClassName({ variant: 'primary', size: 'xl', fullWidth: true }), 'mt-4')}>
-              <MailIcon size={20} />
-              Escrever ao docente
-            </a>
+            {project.teacherEmail && (
+              <a href={`mailto:${project.teacherEmail}`} className={cn(buttonClassName({ variant: 'primary', size: 'xl', fullWidth: true }), 'mt-4')}>
+                <MailIcon size={20} />
+                Escrever ao docente
+              </a>
+            )}
           </SideCard>
           {canWithdraw(project, 'organization') && <WithdrawProject project={project} />}
           {project.hasDemand && (

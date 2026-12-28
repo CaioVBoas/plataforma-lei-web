@@ -38,6 +38,8 @@ export const db = {
   spareOrgAccount: structuredClone(ORG_ACCOUNT_WITHOUT_LIMIT),
   /** Pedidos das organizações que ainda não entraram no cardápio. */
   submissions: structuredClone(SUBMISSIONS),
+  /** Organizações que excluíram a conta: as demandas delas não voltam ao cardápio. */
+  departedOrganizations: [] as string[],
   /**
    * Senha e exclusão de conta de cada portal. Na demonstração qualquer senha
    * entra, até alguém trocar a senha: daí só a nova serve. Conta excluída não
