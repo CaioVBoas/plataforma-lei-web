@@ -6,7 +6,7 @@ import type { DisciplineMatch } from '@/domain/matching';
 import type { Demand, IsoDate } from '@/domain/types';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
-import { CONSTRAINT_COPY, isNew, matchTag, reservationBadge, SCOPE_COPY } from '../utils/demandPresentation';
+import { CONSTRAINT_COPY, isNew, matchTag, SCOPE_COPY } from '../utils/demandPresentation';
 
 interface DemandCardProps {
   demand: Demand;
@@ -22,26 +22,21 @@ interface DemandCardProps {
  */
 export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
   const scope = SCOPE_COPY[demand.scopeFit];
-  const reservation = reservationBadge(demand, today);
-  const takenByOther = demand.status === 'reserved' && !demand.reservation?.mine;
   const match = matchTag(best);
   const facts = [scope.label, ...demand.constraints.map((constraint) => CONSTRAINT_COPY[constraint].label)];
 
   return (
     <Link
       to={paths.demand(demand.id)}
-      className={cn(
-        'group flex h-full min-w-0 flex-col rounded-lg border bg-surface p-5 transition-[border-color,box-shadow] duration-150 hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)]',
-        demand.reservation?.mine ? 'border-reserve-dot/40' : 'border-line hover:border-line-strong',
-      )}
+      className="group flex h-full min-w-0 flex-col rounded-lg border border-line bg-surface p-5 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
     >
       <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <Monogram name={demand.organization.name} logo={demand.organization.logo} size="sm" />
           <p className="truncate text-small font-semibold text-ink-2">{demand.organization.name}</p>
         </div>
-        {reservation ? (
-          <Tag tone={takenByOther ? 'neutral' : 'reserve'}>{reservation}</Tag>
+        {demand.status === 'in-project' ? (
+          <Tag tone="neutral">Em projeto com outra turma</Tag>
         ) : demand.invitation ? (
           <Tag tone="accent">Indicada para você</Tag>
         ) : (

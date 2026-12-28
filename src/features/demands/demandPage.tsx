@@ -50,7 +50,7 @@ const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; d
       subtitle={demand.problem}
     >
       {cover && <CoverBanner cover={cover} />}
-      {demand.invitation && !detail.projectId && <InvitationNote invitation={demand.invitation} />}
+      {demand.invitation && demand.status === 'open' && <InvitationNote invitation={demand.invitation} />}
 
       <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
@@ -114,7 +114,7 @@ const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; d
 
           {tab === 'competencias' && <SkillsCoverage skills={demand.skills} matches={matches} />}
 
-          {tab === 'perguntas' && <DemandQuestions demand={demand} canAsk={!detail.projectId} />}
+          {tab === 'perguntas' && <DemandQuestions demand={demand} canAsk={demand.status === 'open'} />}
 
           {tab === 'inspiracao' && (
             <>

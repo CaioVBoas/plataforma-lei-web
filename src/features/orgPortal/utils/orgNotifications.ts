@@ -13,8 +13,8 @@ const MILESTONE_NOTICE_DAYS = 14;
 
 /**
  * Os avisos da organização saem do que ela já tem: perguntas de docentes sem
- * resposta e ajustes pedidos pelo L.E.I. pedem decisão; reserva, projeto novo
- * e etapa chegando são novidades.
+ * resposta e ajustes pedidos pelo L.E.I. pedem decisão; etapa chegando é
+ * novidade.
  */
 export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: OrgProjectSummary[], today: IsoDate): PortalNotification[] => {
   const questions = demands
@@ -43,19 +43,6 @@ export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: Org
       to: paths.orgDemand(demand.id),
     }));
 
-  const reservations = demands
-    .filter((demand) => demand.stage === 'reserved' && demand.reservation)
-    .map<PortalNotification>((demand) => ({
-      id: `reservation-${demand.id}`,
-      kind: 'reservation',
-      actionable: false,
-      tone: 'accent',
-      label: `Até ${formatShortDate(demand.reservation?.until ?? today)}`,
-      title: `${demand.reservation?.teacherName} está avaliando sua demanda`,
-      context: demand.title,
-      to: paths.orgDemand(demand.id),
-    }));
-
   const milestones = projects.flatMap((project) => {
     const next = nextMilestone(project.milestones);
     if (!next || !ORG_FACING_MILESTONES.includes(next.id) || daysBetween(today, next.dueAt) > MILESTONE_NOTICE_DAYS) return [];
@@ -73,5 +60,5 @@ export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: Org
     ];
   });
 
-  return [...reviews, ...questions, ...reservations, ...milestones];
+  return [...reviews, ...questions, ...milestones];
 };

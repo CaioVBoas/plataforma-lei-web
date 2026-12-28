@@ -4,8 +4,8 @@ import type { UserRole } from '@/features/auth/types';
 
 export type ProjectTab = 'etapas' | 'plano' | 'demanda';
 export type DemandTab = 'problema' | 'competencias' | 'perguntas' | 'inspiracao' | 'organizacao';
-/** O que o Match Maker mostra: o que combina, o que combina em parte e as reservas do docente. */
-export type MatchMakerView = 'combinam' | 'parte' | 'reservas';
+/** O que o Match Maker mostra: o que combina e o que combina em parte. */
+export type MatchMakerView = 'combinam' | 'parte';
 export type OrgDemandTab = 'demanda' | 'perguntas' | 'cardapio';
 /** Abas da lista de demandas da organização. "vez" junta o que espera algo de vocês. */
 export type OrgDemandsTab = 'vez' | 'todas' | OrgDemandsView;

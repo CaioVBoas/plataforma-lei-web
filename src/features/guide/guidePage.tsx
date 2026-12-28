@@ -1,14 +1,12 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClassName } from '@/components/ui/buttonStyles';
-import { ArrowRightIcon, BookmarkIcon, CheckIcon, FolderIcon, TrayIcon } from '@/components/ui/icons';
+import { ArrowRightIcon, CheckIcon, FolderIcon, TrayIcon } from '@/components/ui/icons';
 import { Page, Section } from '@/components/ui/page';
 import { formatShortDate } from '@/domain/calendar';
 import { projectStage } from '@/domain/projectLifecycle';
-import { isMyReservation, MAX_ACTIVE_RESERVATIONS, RESERVATION_DAYS } from '@/domain/reservation';
 import { useAccount, useUpdateAccount } from '@/features/account/useAccount';
 import { useCalendar } from '@/features/calendar/useCalendar';
-import { useMenu } from '@/features/demands/useDemands';
 import { useCurrentDisciplines } from '@/features/disciplines/useDisciplines';
 import { useProjects } from '@/features/projects/shared/hooks/useProjects';
 import { MILESTONE_COPY } from '@/features/projects/shared/utils/projectPresentation';
@@ -26,7 +24,6 @@ const goTo = (to: string, label: string) => (
 /** O caminho do docente, marcando o que ele já fez a partir dos dados dele. */
 const useJourney = (): GuideStep[] => {
   const { data: disciplines = [] } = useCurrentDisciplines();
-  const { data: menu = [] } = useMenu();
   const { data: projects = [] } = useProjects();
   const hasProject = projects.length > 0;
   return [
@@ -37,14 +34,9 @@ const useJourney = (): GuideStep[] => {
       done: disciplines.length > 0,
     },
     {
-      title: 'Reserve no cardápio',
-      text: `Achou um problema que serve? Reserve: ele fica guardado para você por ${RESERVATION_DAYS} dias enquanto conversa com a turma.`,
+      title: 'Leve uma demanda para a turma',
+      text: 'Achou no cardápio um problema que serve? Pergunte à organização o que precisar, escolha a disciplina e quantas equipes. O projeto nasce com o plano escrito e o contato da organização liberado.',
       aside: goTo(paths.menu, 'Cardápio'),
-      done: hasProject || menu.some(isMyReservation),
-    },
-    {
-      title: 'Leve para a turma',
-      text: 'Escolha a disciplina e quantas equipes. O projeto nasce com o plano escrito e o contato da organização liberado.',
       done: hasProject,
     },
     {
@@ -63,19 +55,19 @@ const useJourney = (): GuideStep[] => {
 
 const RULE_GROUPS: RuleGroup[] = [
   {
-    icon: <BookmarkIcon size={20} />,
-    title: 'Reserva',
+    icon: <TrayIcon size={20} />,
+    title: 'Levar para a turma',
     rules: [
-      `Vale ${RESERVATION_DAYS} dias, até ${MAX_ACTIVE_RESERVATIONS} por docente. Se não virar projeto, volta sozinha para o cardápio.`,
-      'Reservada por um colega, aparece com o nome dele, e você pode pedir aviso para quando voltar.',
-      'Cada demanda vai para uma única turma.',
+      'Cada demanda vai para uma única turma: quem leva primeiro fica com ela.',
+      'Se outro docente levou, a página da demanda deixa você pedir aviso para quando ela voltar.',
+      'Desistindo antes do registro no SIGAA, a demanda volta para o cardápio.',
     ],
   },
   {
     icon: <CheckIcon size={20} />,
     title: 'Quando combina',
     rules: [
-      'Só turmas do semestre atual e com vaga recebem demandas.',
+      'Só turmas do semestre atual e com vaga recebem demandas, até o prazo do semestre.',
       'A turma precisa cobrir metade das competências e estar na altura do curso que a demanda pede.',
       'Dúvidas vão pela própria demanda, e a resposta fica para todos.',
     ],
@@ -93,9 +85,9 @@ const RULE_GROUPS: RuleGroup[] = [
 
 const FAQ: FaqItem[] = [
   {
-    question: 'Para que serve reservar?',
+    question: 'Posso pensar antes de levar uma demanda?',
     answer:
-      'Para pensar sem pressa e sem perder a demanda. Enquanto a reserva vale, ninguém mais consegue levá-la. Se desistir, libere a reserva: outra turma pode aproveitar.',
+      'Pode. Leia com calma e pergunte à organização pela própria demanda. Ela só fica com você quando vai para uma turma sua; até lá, outro docente pode levar.',
   },
   {
     question: 'Isso é um projeto de extensão?',

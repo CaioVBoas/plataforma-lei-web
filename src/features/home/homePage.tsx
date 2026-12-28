@@ -13,33 +13,30 @@ import { Page } from '@/components/ui/page';
 import { formatShortDate, isLinkWindowOpen, semesterWeek } from '@/domain/calendar';
 import { freeSlots } from '@/domain/disciplineRules';
 import { rankDemandsFor } from '@/domain/matching';
-import { isMyReservation } from '@/domain/reservation';
 import type { Account, Demand, SemesterCalendar } from '@/domain/types';
 import { useAccount, useUpdateAccount } from '@/features/account/useAccount';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useMenu } from '@/features/demands/useDemands';
-import { daysLeftLabel } from '@/features/demands/utils/demandPresentation';
 import { useCurrentDisciplines } from '@/features/disciplines/useDisciplines';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { useAgenda } from '@/features/projects/shared/hooks/useAgenda';
 import type { AgendaItem } from '@/features/projects/shared/utils/agenda';
 import { MILESTONE_COPY, milestoneDateLine } from '@/features/projects/shared/utils/projectPresentation';
 import { paths } from '@/routes/paths';
-import { capitalize, pluralize } from '@/utils/format';
+import { pluralize } from '@/utils/format';
 
 interface NextStepsProps {
   agenda: AgendaItem[];
-  reservations: Demand[];
   invitations: Demand[];
   today: string;
 }
 
-const NextSteps = ({ agenda, reservations, invitations, today }: NextStepsProps) => {
-  if (agenda.length === 0 && reservations.length === 0 && invitations.length === 0) {
+const NextSteps = ({ agenda, invitations, today }: NextStepsProps) => {
+  if (agenda.length === 0 && invitations.length === 0) {
     return (
       <EmptyState
         title="Nada pendente"
-        description="Nenhum projeto em curso nem reserva aberta. Que tal escolher uma demanda no cardápio?"
+        description="Nenhum projeto em curso. Que tal escolher uma demanda no cardápio?"
         action={
           <Link to={paths.menu} className={buttonClassName({ variant: 'primary' })}>
             <TrayIcon size={16} />
@@ -63,17 +60,6 @@ const NextSteps = ({ agenda, reservations, invitations, today }: NextStepsProps)
           />
         </li>
       ))}
-      {reservations.map((demand) => (
-        <li key={demand.id}>
-          <StepCard
-            to={paths.demand(demand.id)}
-            kind={capitalize(daysLeftLabel(demand.reservation?.until ?? today, today))}
-            tone="reserve"
-            title="Decidir a reserva"
-            context={`${demand.title} · ${demand.organization.name}`}
-          />
-        </li>
-      ))}
       {agenda.map(({ project, milestone, overdue }) => (
         <li key={project.id}>
           <StepCard
@@ -91,7 +77,7 @@ const NextSteps = ({ agenda, reservations, invitations, today }: NextStepsProps)
   );
 };
 
-/** Quantas demandas livres ou reservadas por você combinam com alguma turma: é o que o Match Maker vai mostrar. */
+/** Quantas demandas livres combinam com alguma turma: é o que o Match Maker vai mostrar. */
 const fittingCount = (demands: Demand[], disciplines: DisciplineWithUsage[]) =>
   new Set(disciplines.flatMap((discipline) => rankDemandsFor(demands, discipline).filter(({ match }) => match.fits).map(({ demand }) => demand.id))).size;
 
@@ -124,7 +110,6 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
     );
   }
 
-  const reservations = demands.filter(isMyReservation);
   const running = agenda.length;
   const freeSlotsTotal = disciplines.reduce((total, discipline) => total + freeSlots(discipline), 0);
 
@@ -138,7 +123,6 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
           line={semesterLine(calendar, disciplines)}
           stats={[
             { value: running, label: running === 1 ? 'projeto em curso' : 'projetos em curso' },
-            { value: reservations.length, label: reservations.length === 1 ? 'reserva' : 'reservas' },
             { value: freeSlotsTotal, label: freeSlotsTotal === 1 ? 'vaga livre' : 'vagas livres' },
           ]}
         />
@@ -179,7 +163,6 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
       ) : (
         <NextSteps
           agenda={agenda}
-          reservations={reservations}
           invitations={demands.filter((demand) => demand.invitation && demand.status === 'open')}
           today={calendar.today}
         />

@@ -190,7 +190,7 @@ const FEATURES: SpotlightItem[] = [
   { icon: <UsersIcon size={32} variant="duotone" />, title: 'Projetos na disciplina', body: 'O docente leva a demanda para a turma que já trabalha o que ela pede.' },
   { icon: <CopyIcon size={32} variant="duotone" />, title: 'Plano pronto para o SIGAA', body: 'O projeto nasce com o plano escrito, no formato do sistema.' },
   { icon: <FolderIcon size={32} variant="duotone" />, title: 'Acompanhamento em etapas', body: 'Da reunião de abertura ao encerramento, com os prazos do semestre.' },
-  { icon: <BellIcon size={32} variant="duotone" />, title: 'Avisos no tempo certo', body: 'Prazos chegando, reservas e respostas das organizações.' },
+  { icon: <BellIcon size={32} variant="duotone" />, title: 'Avisos no tempo certo', body: 'Prazos chegando, demandas que liberaram e respostas das organizações.' },
 ];
 
 const Features = () => (
