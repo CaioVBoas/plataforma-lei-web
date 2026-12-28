@@ -9,6 +9,7 @@ import { LayersIcon } from '@/components/ui/icons';
 import { FactGrid } from '@/components/ui/page';
 import { rankDemandsFor } from '@/domain/matching';
 import type { Demand, SemesterCalendar } from '@/domain/types';
+import { AdoptDemandModal } from '@/features/demands/components/adoptDemandModal';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { LEVEL_COPY, slotsLabel } from '@/features/disciplines/utils/disciplinePresentation';
 import { useTabParam } from '@/hooks/useTabParam';
@@ -45,6 +46,8 @@ export const SuggestionsStep = ({ discipline, disciplines, menu, calendar, onSta
   const [skill, setSkill] = useState(ALL_SKILLS);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string>();
+  // A demanda da janela é a do clique: o cardápio pode ser relido com ela aberta, e a sugestão escolhida mudar.
+  const [adopting, setAdopting] = useState<Demand>();
 
   const suggestions = rankDemandsFor(menu, discipline);
   const counts: Record<MatchMakerView, number> = {
@@ -165,13 +168,26 @@ export const SuggestionsStep = ({ discipline, disciplines, menu, calendar, onSta
             <MatchPanel
               item={selected}
               discipline={discipline}
-              disciplines={disciplines}
               calendar={calendar}
-              onAdopted={onAdopted}
+              onAdopt={() => setAdopting(selected.demand)}
             />
           )}
         </aside>
       </div>
+
+      {adopting && (
+        <AdoptDemandModal
+          demand={adopting}
+          disciplines={disciplines}
+          calendar={calendar}
+          initialDisciplineId={discipline.id}
+          onAdopted={(project) => {
+            setAdopting(undefined);
+            onAdopted(project, adopting.title);
+          }}
+          onClose={() => setAdopting(undefined)}
+        />
+      )}
     </>
   );
 };

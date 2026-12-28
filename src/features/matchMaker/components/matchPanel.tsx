@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { textLinkClassName } from '@/components/ui/buttonStyles';
@@ -10,8 +10,7 @@ import { WarningNote } from '@/components/ui/warningNote';
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
 import { freeSlots } from '@/domain/disciplineRules';
 import type { DemandMatch } from '@/domain/matching';
-import type { Project, SemesterCalendar } from '@/domain/types';
-import { AdoptDemandModal } from '@/features/demands/components/adoptDemandModal';
+import type { SemesterCalendar } from '@/domain/types';
 import { SkillChecklist } from '@/features/demands/components/skillsCoverage';
 import { CONSTRAINT_COPY, SCOPE_COPY } from '@/features/demands/utils/demandPresentation';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
@@ -25,20 +24,16 @@ const Fine = ({ children }: { children: ReactNode }) => <p className="mt-3 text-
 interface MatchPanelProps {
   item: DemandMatch;
   discipline: DisciplineWithUsage;
-  /** Todas as turmas do semestre, para a janela de levar poder trocar de turma. */
-  disciplines: DisciplineWithUsage[];
   calendar: SemesterCalendar;
-  onAdopted: (project: Project, demandTitle: string) => void;
+  onAdopt: () => void;
 }
 
 /**
  * A coluna da decisão do Match Maker: por que a demanda combina com a turma e
- * a única ação do momento, levar para a turma, pela mesma janela do cardápio.
+ * a única ação do momento, levar para a turma.
  */
-export const MatchPanel = ({ item, discipline, disciplines, calendar, onAdopted }: MatchPanelProps) => {
+export const MatchPanel = ({ item, discipline, calendar, onAdopt }: MatchPanelProps) => {
   const { demand, match } = item;
-  const [adopting, setAdopting] = useState(false);
-
   const scope = SCOPE_COPY[demand.scopeFit];
   const windowOpen = isLinkWindowOpen(calendar);
   const hasSlot = freeSlots(discipline) > 0;
@@ -83,7 +78,7 @@ export const MatchPanel = ({ item, discipline, disciplines, calendar, onAdopted 
         </WarningNote>
       )}
 
-      <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={!canTake} onClick={() => setAdopting(true)}>
+      <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={!canTake} onClick={onAdopt}>
         Levar para {discipline.name}
         <ArrowRightIcon size={16} />
       </Button>
@@ -92,8 +87,6 @@ export const MatchPanel = ({ item, discipline, disciplines, calendar, onAdopted 
       <Link to={paths.demand(demand.id)} className={cn(textLinkClassName, 'mt-4 inline-block text-small')}>
         Ver a demanda completa
       </Link>
-
-      {adopting && <AdoptDemandModal demand={demand} disciplines={disciplines} calendar={calendar} initialDisciplineId={discipline.id} onAdopted={(project) => onAdopted(project, demand.title)} onClose={() => setAdopting(false)} />}
     </div>
   );
 };

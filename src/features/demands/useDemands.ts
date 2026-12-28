@@ -10,7 +10,7 @@ export const useDemand = (id: string) => useQuery({ queryKey: queryKeys.demand(i
 
 export const useToggleWatch = () => {
   const invalidate = useInvalidateQueries();
-  return useMutation({ mutationFn: demandsApi.toggleWatch, onSuccess: () => invalidate([queryKeys.demands]) });
+  return useMutation({ mutationFn: demandsApi.toggleWatch, onSettled: () => invalidate([queryKeys.demands]) });
 };
 
 /** A pergunta aparece na demanda na hora; cardápio e notificações também atualizam. */
