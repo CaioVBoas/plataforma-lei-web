@@ -157,17 +157,16 @@ Na página da disciplina, a seção Docentes mostra quem divide a turma. O docen
 
 ### F8. A organização submete uma demanda
 
-1. **Formulário em quatro etapas**, com a prévia do cartão do cardápio montada ao lado enquanto a organização escreve:
-   - *O problema*: nome, o problema em uma frase, contexto e quem sente.
-   - *O que a turma faz*: o que já ajudaria ao fim do semestre (com o aviso de que um semestre entrega pesquisa, protótipo ou prova de conceito), competências (opcionais: o L.E.I. completa) e o que pesa na rotina (presencial, dados sensíveis, sigilo).
-   - *Como vocês trabalham*: ritmo das reuniões (com sugestões de um clique), o que oferecem à turma (pelo menos uma coisa) e referências para se inspirar (opcionais, até três).
-   - *Revisar e enviar*: o texto como o docente vai ler, o que falta preencher e o que acontece depois do envio.
-2. **Rascunho** pode ser salvo a qualquer momento, só com o nome. Só a organização vê. Rascunho pode ser excluído; o que já foi enviado, não.
-3. **Enviar para a triagem** exige os campos obrigatórios (`missingForReview` em `src/domain/submission.ts`). Na triagem o texto fica com o L.E.I. e não se edita.
-4. **Ajuste pedido.** O L.E.I. pode devolver a demanda com um pedido. O pedido aparece no topo do detalhe e do formulário; a organização ajusta e reenvia.
-5. **Aprovada**, a demanda entra no cardápio. Altura do curso e o recorte do semestre são escritos na triagem; o "O que ajudaria ao fim do semestre" da organização é a base do recorte.
+1. **Quatro perguntas numa página**, cada uma com um exemplo: *O que acontece hoje?*, *Quem sofre com isso?*, *O que ajudaria?* e *O que vocês podem oferecer à turma?* (lista, pelo menos um item). Título, problema em uma frase, competências e restrições vêm da análise; o ritmo das reuniões vem do perfil.
+2. **Rascunho** pode ser salvo com a primeira pergunta respondida. Sem título, é chamado pelas primeiras palavras dela (`submissionTitle`). Só a organização vê. Rascunho pode ser excluído; o que já foi enviado, não.
+3. **Enviar para análise** exige as quatro respostas (`missingForReview` em `src/domain/submission.ts`). Em análise o texto não se edita, e a tela se atualiza sozinha.
+4. **Pergunta da análise.** Se faltar uma informação, a pergunta aparece no topo do detalhe, com o campo de resposta. Responder já manda a demanda de volta para a análise.
+5. **Não pôde ser publicada.** O motivo aparece no topo do detalhe e do formulário; a organização pode reescrever e enviar de novo.
+6. **Aprovada**, a demanda entra no cardápio.
 
-Os estados que a organização vê, do envio ao fim: Rascunho, Na triagem do L.E.I., Ajuste pedido, No cardápio, Em projeto e Concluída. O detalhe mostra esse caminho numa linha de cinco passos.
+Demandas antigas, escritas no formulário longo, continuam legíveis e podem ser editadas: os campos que o formulário não mostra são preservados.
+
+Os estados que a organização vê, do envio ao fim: Rascunho, Em análise, Falta uma resposta, Não pôde ser publicada, No cardápio, Em projeto e Concluída. O detalhe mostra esse caminho numa linha de cinco passos. Na demonstração, a análise publica a demanda alguns segundos depois do envio.
 
 ### F9. A organização responde os docentes
 

@@ -17,6 +17,8 @@ export interface OrgDemandSummary {
   id: string;
   title: string;
   problem: string;
+  /** "O que acontece hoje?", para chamar a demanda que ainda não tem título. */
+  description?: string;
   stage: OrgDemandStage;
   /** Último movimento: edição do rascunho, envio, publicação. */
   date: IsoDate;

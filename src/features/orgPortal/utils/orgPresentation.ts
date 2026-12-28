@@ -1,17 +1,20 @@
 import type { StatusTone } from '@/components/ui/statusLabel';
-import type { OrgDemandStage } from '@/domain/submission';
-import type { MilestoneId } from '@/domain/types';
+import { isTriageQuestion, type OrgDemandStage } from '@/domain/submission';
+import type { MilestoneId, SubmissionReview } from '@/domain/types';
 import type { OrgDemandsView } from '@/routes/paths';
 
-/** Cada estado do pedido com o nome que a organização entende e a cor de estado dos tokens. */
-export const STAGE_COPY: Record<OrgDemandStage, { label: string; tone: StatusTone }> = {
+const STAGE_COPY: Record<OrgDemandStage, { label: string; tone: StatusTone }> = {
   draft: { label: 'Rascunho', tone: 'neutral' },
-  'in-review': { label: 'Na triagem do L.E.I.', tone: 'accent' },
-  'needs-changes': { label: 'Ajuste pedido', tone: 'caution' },
+  'in-review': { label: 'Em análise', tone: 'accent' },
+  'needs-changes': { label: 'Não pôde ser publicada', tone: 'caution' },
   open: { label: 'No cardápio', tone: 'positive' },
   'in-project': { label: 'Em projeto', tone: 'positive' },
   done: { label: 'Concluída', tone: 'neutral' },
 };
+
+/** Cada estado do pedido com o nome que a organização entende e a cor de estado dos tokens. */
+export const stageCopy = (stage: OrgDemandStage, review?: SubmissionReview): { label: string; tone: StatusTone } =>
+  stage === 'needs-changes' && isTriageQuestion(review) ? { label: 'Falta uma resposta', tone: 'caution' } : STAGE_COPY[stage];
 
 /** As abas da lista de demandas, na ordem do caminho de um pedido. */
 export const VIEW_STAGES: Record<OrgDemandsView, OrgDemandStage[]> = {
@@ -31,7 +34,7 @@ export const VIEW_LABELS: Record<OrgDemandsView, string> = {
 /** Os cinco passos que a organização acompanha, do envio ao fim do projeto. */
 export const JOURNEY = [
   { label: 'Envio', stages: ['draft'] },
-  { label: 'Triagem do L.E.I.', stages: ['in-review', 'needs-changes'] },
+  { label: 'Análise', stages: ['in-review', 'needs-changes'] },
   { label: 'No cardápio', stages: ['open'] },
   { label: 'Projeto com a turma', stages: ['in-project'] },
   { label: 'Concluída', stages: ['done'] },

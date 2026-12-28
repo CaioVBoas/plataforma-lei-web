@@ -1,4 +1,5 @@
 import { formatShortDate } from '@/domain/calendar';
+import { isTriageQuestion } from '@/domain/submission';
 import { paths } from '@/routes/paths';
 import type { OrgDemandSummary } from '../types';
 
@@ -22,19 +23,25 @@ export const demandGuidance = (demand: OrgDemandSummary): DemandGuidance => {
   switch (demand.stage) {
     case 'draft':
       return {
-        now: 'Só vocês veem este rascunho. Terminem de escrever e enviem para o L.E.I.',
+        now: 'Só vocês veem este rascunho. Terminem de escrever e enviem.',
         yourTurn: true,
         action: { label: 'Continuar escrevendo', to: paths.orgEditDemand(demand.id), icon: 'write' },
       };
     case 'needs-changes':
-      return {
-        now: 'O L.E.I. leu e pediu um ajuste. Vejam o que mudar e enviem de novo.',
-        yourTurn: true,
-        action: { label: 'Ver o que mudar', to: paths.orgEditDemand(demand.id), icon: 'write' },
-      };
+      return isTriageQuestion(demand.review)
+        ? {
+            now: `Falta uma informação para publicar. ${demand.review?.note}`,
+            yourTurn: true,
+            action: { label: 'Responder a pergunta', to: detail, icon: 'answer' },
+          }
+        : {
+            now: 'A demanda não pôde ser publicada. Vejam o motivo e, se quiserem, reescrevam.',
+            yourTurn: true,
+            action: { label: 'Ver o motivo', to: detail, icon: 'see' },
+          };
     case 'in-review':
       return {
-        now: `O L.E.I. está lendo desde ${formatShortDate(demand.date)}. Vocês não precisam fazer nada agora.`,
+        now: `Em análise desde ${formatShortDate(demand.date)}. Vocês não precisam fazer nada agora.`,
         yourTurn: false,
         action: { label: 'Ver a demanda', to: detail, icon: 'see' },
       };

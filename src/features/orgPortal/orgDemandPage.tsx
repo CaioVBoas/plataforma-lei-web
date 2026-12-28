@@ -11,7 +11,7 @@ import { Page } from '@/components/ui/page';
 import { SideCard } from '@/components/ui/sideCard';
 import { UnderlineTabs } from '@/components/ui/underlineTabs';
 import { formatShortDate } from '@/domain/calendar';
-import { canDeleteSubmission, canEditSubmission, unansweredQuestions } from '@/domain/submission';
+import { canDeleteSubmission, canEditSubmission, isTriageQuestion, submissionTitle, unansweredQuestions } from '@/domain/submission';
 import type { DemandSubmission } from '@/domain/types';
 import { useTabParam } from '@/hooks/useTabParam';
 import { demandCover } from '@/lib/covers';
@@ -22,6 +22,7 @@ import { JourneyTrack } from './components/journeyTrack';
 import { StageTag } from './components/orgDemandCard';
 import { QuestionsInbox } from './components/questionsInbox';
 import { ReviewNote } from './components/reviewNote';
+import { TriageQuestion } from './components/triageQuestion';
 import type { OrgDemandDetail } from './types';
 import { useDeleteDraft, useOrgDemand, useOrgProfile } from './useOrgPortal';
 
@@ -43,7 +44,7 @@ const DeleteDraft = ({ submission }: { submission: DemandSubmission }) => {
         <ConfirmDialog
           icon={<TrashIcon size={26} />}
           title="Excluir o rascunho?"
-          description={`"${submission.title}" ainda não foi enviado ao L.E.I. Excluído, o texto não volta.`}
+          description={`"${submissionTitle(submission)}" ainda não foi enviado. Excluído, o texto não volta.`}
           confirmLabel="Sim, excluir"
           confirmIcon={<TrashIcon size={20} />}
           cancelLabel="Não, manter"
@@ -68,9 +69,9 @@ const DeleteDraft = ({ submission }: { submission: DemandSubmission }) => {
 /** A coluna da situação: o que está acontecendo com o pedido e a única ação que cabe agora. */
 /** O que vem depois de cada estado, para ninguém ficar sem saber o próximo passo. */
 const NEXT: Record<OrgDemandDetail['stage'], string> = {
-  draft: 'Depois de enviar, o L.E.I. lê e responde por aqui.',
+  draft: 'Depois de enviar, o texto é analisado e a resposta aparece aqui.',
   'in-review': 'Se estiver tudo certo, a demanda entra no cardápio e os docentes passam a ver.',
-  'needs-changes': 'Depois de reenviar, o L.E.I. lê de novo.',
+  'needs-changes': 'Depois de enviar, o texto é analisado de novo.',
   open: 'Quando um docente escolher, vocês recebem o contato dele.',
   'in-project': 'Vocês participam da reunião de abertura, da entrega parcial e da entrega final.',
   done: 'O resultado fica no perfil de vocês, para a próxima turma não começar do zero.',
@@ -87,9 +88,13 @@ const Block = ({ title, children }: { title: string; children: ReactNode }) => (
 const situationText = (detail: OrgDemandDetail): ReactNode => {
   if (detail.kind === 'submission') {
     const { submission } = detail;
-    if (submission.stage === 'draft') return <>Rascunho salvo em {formatShortDate(submission.updatedAt)}. Só vocês veem até enviar para o L.E.I.</>;
-    if (submission.stage === 'needs-changes') return 'O L.E.I. leu e pediu um ajuste antes de publicar. O pedido está no topo da página.';
-    return <>Enviada em {formatShortDate(submission.submittedAt ?? submission.updatedAt)}. O L.E.I. está lendo.</>;
+    if (submission.stage === 'draft') return <>Rascunho salvo em {formatShortDate(submission.updatedAt)}. Só vocês veem até enviar.</>;
+    if (submission.stage === 'needs-changes') {
+      return isTriageQuestion(submission.review)
+        ? 'Falta uma informação para publicar. A pergunta está no topo da página.'
+        : 'A demanda não pôde ser publicada. O motivo está no topo da página.';
+    }
+    return <>Enviada em {formatShortDate(submission.submittedAt ?? submission.updatedAt)}. O texto está em análise. Esta página se atualiza sozinha.</>;
   }
   const { demand, project, stage } = detail;
   if (project) {
@@ -112,13 +117,24 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   const unanswered = isSubmission ? 0 : unansweredQuestions(detail.demand).length;
   const editable = isSubmission && canEditSubmission(detail.submission);
   const yourTurn = editable || unanswered > 0;
+  const review = isSubmission ? detail.submission.review : undefined;
+  // A pergunta se responde no topo da página: aqui o botão só serve para quem prefere mexer no texto todo.
+  const asked = isSubmission && detail.submission.stage === 'needs-changes' && isTriageQuestion(review);
+  const editLabel = asked ? 'Mudar o texto' : detail.kind === 'submission' && detail.submission.stage === 'needs-changes' ? 'Reescrever' : 'Continuar escrevendo';
+  const yourTask = !editable
+    ? 'Um docente espera a resposta.'
+    : asked
+      ? 'Respondam a pergunta no topo.'
+      : isSubmission && detail.submission.stage === 'needs-changes'
+        ? 'Reescrevam e enviem de novo.'
+        : 'Terminem de escrever e enviem.';
 
   let action: ReactNode = null;
   if (editable && isSubmission) {
     action = (
-      <Link to={paths.orgEditDemand(detail.submission.id)} className={buttonClassName({ variant: 'primary', size: 'xl', fullWidth: true })}>
+      <Link to={paths.orgEditDemand(detail.submission.id)} className={buttonClassName({ variant: asked ? 'secondary' : 'primary', size: 'xl', fullWidth: true })}>
         <PencilIcon size={20} />
-        {detail.submission.stage === 'needs-changes' ? 'Fazer o ajuste' : 'Continuar escrevendo'}
+        {editLabel}
       </Link>
     );
   } else if (unanswered > 0 && !isSubmission) {
@@ -140,15 +156,14 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   return (
     <SideCard title="O que acontece agora">
       <div className="mb-4">
-        <StageTag stage={detail.stage} />
+        <StageTag stage={detail.stage} review={review} />
       </div>
       <div className="flex flex-col gap-3.5">
         <Block title="Agora">{situationText(detail)}</Block>
         <Block title="Vocês">
           {yourTurn ? (
             <span className="font-semibold text-accent">
-              É a vez de vocês.{' '}
-              {editable ? (isSubmission && detail.submission.stage === 'needs-changes' ? 'Façam o ajuste e enviem de novo.' : 'Terminem de escrever e enviem.') : 'Um docente espera a resposta.'}
+              É a vez de vocês. {yourTask}
             </span>
           ) : (
             'Não precisam fazer nada agora.'
@@ -175,22 +190,25 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
 const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
   const [tab, setTab] = useTabParam(TABS);
   const isSubmission = detail.kind === 'submission';
-  const title = isSubmission ? detail.submission.title || 'Demanda sem nome' : detail.demand.title;
+  const title = isSubmission ? submissionTitle(detail.submission) : detail.demand.title;
   const problem = isSubmission ? detail.submission.problem : detail.demand.problem;
   const draft = isSubmission ? detail.submission : detail.demand;
   const { data: profile } = useOrgProfile();
   const cover = demandCover(isSubmission ? detail.submission.id : detail.demand.id, draft.organization.id, profile?.organization.cover);
   const previewDraft = isSubmission ? detail.submission : { ...detail.demand, expectedOutcome: detail.demand.scopeNote };
-  // Perguntas só existem depois de publicada; antes disso a aba não aparece.
-  const activeTab = isSubmission && tab === 'perguntas' ? 'demanda' : tab;
+  // Perguntas só existem depois de publicada, e o cartão só depois de a análise dar título à demanda.
+  const hasCard = !isSubmission || Boolean(detail.submission.title);
+  const activeTab = (isSubmission && tab === 'perguntas') || (!hasCard && tab === 'cardapio') ? 'demanda' : tab;
+  const returned = detail.kind === 'submission' && detail.submission.stage === 'needs-changes' ? detail.submission : undefined;
 
   return (
-    <Page title={title} eyebrow={`${draft.organization.name} · ${draft.organization.type}`} subtitle={problem} back={{ to: paths.orgDemands(), label: 'Demandas' }}>
+    <Page title={title} eyebrow={`${draft.organization.name} · ${draft.organization.type}`} subtitle={problem || undefined} back={{ to: paths.orgDemands(), label: 'Demandas' }}>
       {cover && <CoverBanner cover={cover} />}
       <div className="mb-10">
         <JourneyTrack stage={detail.stage} />
       </div>
-      {isSubmission && detail.submission.stage === 'needs-changes' && detail.submission.review && <ReviewNote review={detail.submission.review} />}
+      {returned?.review &&
+        (isTriageQuestion(returned.review) ? <TriageQuestion demandId={returned.id} review={returned.review} /> : <ReviewNote review={returned.review} />)}
 
       <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
@@ -203,7 +221,7 @@ const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
             options={[
               { value: 'demanda', label: 'Demanda' },
               ...(isSubmission ? [] : [{ value: 'perguntas' as const, label: 'Perguntas', count: detail.demand.questions.length }]),
-              { value: 'cardapio', label: 'No cardápio' },
+              ...(hasCard ? [{ value: 'cardapio' as const, label: 'No cardápio' }] : []),
             ]}
           />
 
@@ -213,7 +231,7 @@ const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
               facts={false}
               outcome={
                 isSubmission
-                  ? { title: 'O que ajudaria ao fim do semestre', text: detail.submission.expectedOutcome }
+                  ? { title: 'O que ajudaria', text: detail.submission.expectedOutcome }
                   : { title: 'O que cabe no semestre', text: detail.demand.scopeNote }
               }
             />

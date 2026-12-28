@@ -6,13 +6,12 @@ import { cn } from '@/utils/cn';
 import { pluralize } from '@/utils/format';
 
 /**
- * O cartão como o docente vai ver no cardápio, montado enquanto a organização
- * escreve. A linha de baixo mostra o que ela informou; qual turma combina é
- * calculado para cada docente e não aparece aqui.
+ * O cartão como o docente vê no cardápio. Qual turma combina é calculado para
+ * cada docente e não aparece aqui.
  */
 export const DemandPreviewCard = ({ draft, organization }: { draft: DemandDraft; organization: { name: string; logo?: string } }) => {
   const facts = [
-    draft.skills.length > 0 ? pluralize(draft.skills.length, 'competência', 'competências') : 'Competências na triagem',
+    draft.skills.length > 0 ? pluralize(draft.skills.length, 'competência', 'competências') : 'Sem competências indicadas',
     ...draft.constraints.map((constraint) => CONSTRAINT_COPY[constraint].label),
   ];
 

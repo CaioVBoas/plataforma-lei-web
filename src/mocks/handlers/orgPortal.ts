@@ -1,5 +1,14 @@
 import { classLimitProblem } from '@/domain/classLimit';
-import { canDeleteSubmission, canEditSubmission, missingForReview, publishedStage, SUBMISSION_LIMITS, unansweredQuestions } from '@/domain/submission';
+import {
+  canDeleteSubmission,
+  canEditSubmission,
+  isTriageQuestion,
+  missingForReview,
+  publishedStage,
+  SUBMISSION_LIMITS,
+  submissionTitle,
+  unansweredQuestions,
+} from '@/domain/submission';
 import type { Demand, DemandDraft, DemandSubmission, OrgAccount, Project } from '@/domain/types';
 import type { LoginPayload } from '@/features/auth/types';
 import type {
@@ -185,7 +194,8 @@ const toProjectSummary = (project: Project): OrgProjectSummary => ({
 
 const summarizeSubmission = (submission: DemandSubmission): OrgDemandSummary => ({
   id: submission.id,
-  title: submission.title || 'Demanda sem nome',
+  title: submission.title,
+  description: submission.description,
   problem: submission.problem,
   stage: submission.stage,
   date: submission.review?.at ?? submission.updatedAt,
@@ -278,7 +288,7 @@ const cleanDraft = (draft: DemandDraft): DemandDraft => {
       .map((reference) => ({ name: reference.name.trim(), url: reference.url.trim(), description: reference.description.trim() }))
       .filter((reference) => reference.name || reference.url),
   };
-  if (!clean.title) throw new RuleError('Dê um nome à demanda antes de salvar.');
+  if (!clean.description) throw new RuleError('Escreva o que acontece hoje antes de guardar.');
   const tooLong = (['title', 'problem', 'description', 'affectedPublic', 'expectedOutcome', 'meetingCadence'] as const).find(
     (field) => clean[field].length > SUBMISSION_LIMITS[field],
   );
@@ -296,7 +306,7 @@ export const saveDraft = ({ id, draft }: SaveDraftPayload): DemandSubmission => 
   const clean = cleanDraft(draft);
   if (!id) {
     const submission: DemandSubmission = {
-      id: `${slugify(clean.title).slice(0, 40) || 'demanda'}-${db.submissions.length + db.demands.length + 1}`,
+      id: `${slugify(submissionTitle(clean)).slice(0, 40) || 'demanda'}-${db.submissions.length + db.demands.length + 1}`,
       organization: myOrganizationRef(),
       stage: 'draft',
       updatedAt: db.calendar.today,
@@ -306,20 +316,72 @@ export const saveDraft = ({ id, draft }: SaveDraftPayload): DemandSubmission => 
     return submission;
   }
   const submission = findMySubmission(id);
-  if (!canEditSubmission(submission)) throw new RuleError('Esta demanda está na triagem do L.E.I. e não pode ser editada agora.');
+  if (!canEditSubmission(submission)) throw new RuleError('Esta demanda está em análise e não pode ser editada agora.');
   Object.assign(submission, clean, { updatedAt: db.calendar.today });
   return submission;
 };
 
-/** Enviar é salvar e passar para a triagem, desde que a demanda esteja completa. */
+const TRIAGE_DELAY_MS = 8000;
+
+/**
+ * Análise simulada: publica a demanda com o que a organização escreveu. Na
+ * plataforma, título, competências e recorte são escritos pela IA.
+ */
+const publish = (id: string) => {
+  const submission = db.submissions.find((candidate) => candidate.id === id && candidate.stage === 'in-review');
+  if (!submission) return;
+  const { meetingCadence } = findOrThrow(db.organizations, submission.organization.id, 'Organização não encontrada.');
+  db.submissions = db.submissions.filter((candidate) => candidate !== submission);
+  db.demands.unshift({
+    id,
+    organization: submission.organization,
+    title: submissionTitle(submission),
+    problem: submission.problem || submission.description.split(/(?<=[.!?])\s/)[0],
+    description: submission.description,
+    affectedPublic: submission.affectedPublic,
+    skills: submission.skills.length > 0 ? submission.skills : ['Levantamento de requisitos', 'Engenharia de software'],
+    level: 'intermediate',
+    constraints: submission.constraints,
+    scopeFit: 'fits',
+    scopeNote: submission.expectedOutcome,
+    meetingCadence: submission.meetingCadence || meetingCadence,
+    offers: submission.offers,
+    publishedAt: db.calendar.today,
+    status: 'open',
+    watching: false,
+    references: submission.references,
+    questions: [],
+  });
+};
+
+const sendToTriage = (submission: DemandSubmission) => {
+  submission.stage = 'in-review';
+  submission.submittedAt = db.calendar.today;
+  submission.review = undefined;
+  setTimeout(() => publish(submission.id), TRIAGE_DELAY_MS);
+};
+
+/** Enviar é salvar e passar para a análise, desde que a demanda esteja completa. */
 export const submitForReview = (payload: SaveDraftPayload): DemandSubmission => {
   const submission = saveDraft(payload);
   const missing = missingForReview(submission);
   if (missing.length > 0) throw new RuleError(`Falta preencher: ${missing.join(', ')}.`);
-  submission.stage = 'in-review';
-  submission.submittedAt = db.calendar.today;
-  submission.review = undefined;
+  sendToTriage(submission);
   return submission;
+};
+
+/** A resposta entra no texto da demanda, junto da pergunta, e a análise recomeça. */
+export const answerTriage = (id: string, answer: string) => {
+  const submission = findMySubmission(id);
+  const { review } = submission;
+  if (submission.stage !== 'needs-changes' || !review || !isTriageQuestion(review)) throw new RuleError('Não há pergunta esperando resposta.');
+  const text = answer.trim();
+  if (!text) throw new RuleError('Escreva a resposta.');
+  const description = `${submission.description}\n\n${review.note}\n${text}`;
+  if (description.length > SUBMISSION_LIMITS.description) throw new RuleError('O texto ficou grande demais. Encurte a resposta.');
+  submission.description = description;
+  submission.updatedAt = db.calendar.today;
+  sendToTriage(submission);
 };
 
 export const deleteDraft = (id: string) => {

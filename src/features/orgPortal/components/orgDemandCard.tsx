@@ -3,10 +3,11 @@ import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ChatIcon, CheckIcon, ClockIcon, EyeIcon, FolderIcon, PencilIcon, TrayIcon } from '@/components/ui/icons';
 import { Tag } from '@/components/ui/tag';
 import type { OrgDemandStage } from '@/domain/submission';
+import type { SubmissionReview } from '@/domain/types';
 import { cn } from '@/utils/cn';
 import type { OrgDemandSummary } from '../types';
 import { demandGuidance, type DemandGuidance } from '../utils/demandGuidance';
-import { STAGE_COPY } from '../utils/orgPresentation';
+import { stageCopy } from '../utils/orgPresentation';
 
 const STAGE_ICON: Record<OrgDemandStage, typeof ClockIcon> = {
   draft: PencilIcon,
@@ -26,8 +27,8 @@ const ACTION_ICON: Record<DemandGuidance['action']['icon'], typeof ClockIcon> = 
 };
 
 /** O estado da demanda numa etiqueta com ícone, igual em toda a parte do portal. */
-export const StageTag = ({ stage }: { stage: OrgDemandStage }) => {
-  const copy = STAGE_COPY[stage];
+export const StageTag = ({ stage, review }: { stage: OrgDemandStage; review?: SubmissionReview }) => {
+  const copy = stageCopy(stage, review);
   const Icon = STAGE_ICON[stage];
   return (
     <Tag pill tone={copy.tone} icon={<Icon size={13} />}>
@@ -53,7 +54,7 @@ export const OrgDemandCard = ({ demand }: { demand: OrgDemandSummary }) => {
       )}
     >
       <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
-        <StageTag stage={demand.stage} />
+        <StageTag stage={demand.stage} review={demand.review} />
         {guidance.yourTurn && <span className="text-small font-semibold text-accent">Sua vez</span>}
       </div>
 

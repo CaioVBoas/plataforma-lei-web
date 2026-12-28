@@ -73,9 +73,22 @@ export const useUpdateOrgImages = () => {
   });
 };
 
-export const useOrgDemands = () => useQuery({ queryKey: queryKeys.orgDemands, queryFn: orgPortalApi.getOrgDemands });
+/** A análise roda sozinha no servidor: enquanto há demanda nela, a tela pergunta de novo. */
+const TRIAGE_POLL_MS = 5000;
 
-export const useOrgDemand = (id: string) => useQuery({ queryKey: queryKeys.orgDemand(id), queryFn: () => orgPortalApi.getOrgDemand(id) });
+export const useOrgDemands = () =>
+  useQuery({
+    queryKey: queryKeys.orgDemands,
+    queryFn: orgPortalApi.getOrgDemands,
+    refetchInterval: (query) => (query.state.data?.some((demand) => demand.stage === 'in-review') ? TRIAGE_POLL_MS : false),
+  });
+
+export const useOrgDemand = (id: string) =>
+  useQuery({
+    queryKey: queryKeys.orgDemand(id),
+    queryFn: () => orgPortalApi.getOrgDemand(id),
+    refetchInterval: (query) => (query.state.data?.stage === 'in-review' ? TRIAGE_POLL_MS : false),
+  });
 
 /** Salvar, enviar, excluir e responder mexem na lista e no detalhe: tudo que é da organização é recarregado. */
 const useOrgMutation = <Payload, Result>(mutationFn: (payload: Payload) => Promise<Result>) => {
@@ -86,6 +99,8 @@ const useOrgMutation = <Payload, Result>(mutationFn: (payload: Payload) => Promi
 export const useSaveDraft = () => useOrgMutation(orgPortalApi.saveDraft);
 
 export const useSubmitForReview = () => useOrgMutation(orgPortalApi.submitForReview);
+
+export const useAnswerTriage = () => useOrgMutation(orgPortalApi.answerTriage);
 
 export const useDeleteDraft = () => useOrgMutation(orgPortalApi.deleteDraft);
 

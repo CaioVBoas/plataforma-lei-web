@@ -49,7 +49,7 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
     );
   }
 
-  const inReview = count(demands, 'in-review', 'needs-changes');
+  const inReview = count(demands, 'in-review');
   const onMenu = count(demands, 'open');
   const running = count(demands, 'in-project');
   const draft = demands.find((demand) => demand.stage === 'draft');
@@ -68,7 +68,7 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
           title={`Olá, ${firstName}`}
           line={heroLine(organizationName, demands)}
           stats={[
-            { value: inReview, label: 'na triagem' },
+            { value: inReview, label: 'em análise' },
             { value: onMenu, label: 'no cardápio' },
             { value: running, label: 'em projeto' },
           ]}
@@ -100,7 +100,7 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
               icon={<BellIcon size={32} variant="duotone" />}
               tone={waiting.length > 0 ? 'caution' : 'brand'}
               title="Ver o que espera por vocês"
-              text={waiting.length > 0 ? 'Ajustes e perguntas que precisam de resposta.' : 'Nada esperando agora.'}
+              text={waiting.length > 0 ? 'Perguntas e demandas devolvidas.' : 'Nada esperando agora.'}
               badge={waiting.length > 0 ? String(waiting.length) : undefined}
             />
           </li>

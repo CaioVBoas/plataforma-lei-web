@@ -106,9 +106,9 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF36a | Limite de turmas da organização (1 a 50): obrigatório no cadastro; conta antiga responde uma única vez antes de usar o portal, podendo sair; depois não aparece mais | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API; quem aplica o limite é o PLEI-74. Para ver a pergunta, entre como organização com `marcos.lima@exemplo.org.br` (na demonstração e no seed da API) |
 | RF37 | Sessão guarda o perfil; rota de um portal com sessão do outro volta ao Início do próprio perfil; sair volta à entrada do mesmo perfil | Pronto |
 | RF38 | Início com boas-vindas e números (na triagem, no cardápio, em projeto), o que pede atenção em cards e como uma demanda chega a uma turma | Pronto |
-| RF39 | Submeter demanda em quatro etapas (problema, o que a turma faz, como trabalham, revisar e enviar), com validação por etapa, etapa na URL e prévia do cartão do cardápio ao lado | Pronto |
-| RF40 | Salvar rascunho a qualquer momento só com o nome; excluir rascunho com confirmação | Pronto |
-| RF41 | Enviar para a triagem só com os campos obrigatórios; na triagem o texto não se edita | Pronto |
+| RF39 | Submeter demanda respondendo quatro perguntas numa página, cada uma com exemplo; demanda antiga continua legível e editável sem perder dado | Parcial: falta conferir no navegador |
+| RF40 | Salvar rascunho com a primeira pergunta respondida; sem título, ele é chamado pelas primeiras palavras; excluir rascunho com confirmação | Parcial: falta conferir no navegador |
+| RF41 | Enviar para análise só com as quatro respostas; estados em análise, falta uma resposta (com campo de resposta) e não pôde ser publicada (com o motivo) | Parcial: análise simulada no mock; API em PLEI-88 |
 | RF42 | Ajuste pedido pelo L.E.I. no topo do detalhe e do formulário; ajustar e reenviar | Parcial: o pedido vem do seed, sem painel da coordenação |
 | RF43 | Lista de demandas com abas Em preparo, No cardápio, Em projeto e Concluídas, estado em tag e a data que importa em cada estado | Pronto |
 | RF44 | Detalhe com o caminho em cinco passos, a situação e a única ação que cabe agora, a demanda como o docente lê e o cartão do cardápio | Pronto |

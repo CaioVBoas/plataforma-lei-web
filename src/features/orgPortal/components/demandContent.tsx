@@ -32,8 +32,9 @@ export const DemandFacts = ({ affectedPublic, meetingCadence }: Pick<DemandConte
   <FactGrid
     columns={2}
     items={[
-      { label: 'Quem sente', value: affectedPublic || <Empty /> },
-      { label: 'Reuniões', value: meetingCadence || <Empty /> },
+      { label: 'Quem sofre com isso', value: affectedPublic || <Empty /> },
+      // A organização já não escreve o ritmo em cada demanda: ele fica no perfil.
+      ...(meetingCadence ? [{ label: 'Reuniões', value: meetingCadence }] : []),
     ]}
   />
 );
@@ -43,7 +44,7 @@ export const DemandContent = ({ description, affectedPublic, meetingCadence, off
   <div className="[&>section:first-child]:mt-0">
     {facts && <DemandFacts affectedPublic={affectedPublic} meetingCadence={meetingCadence} />}
 
-    <SubBlock title="Contexto">
+    <SubBlock title="O que acontece hoje">
       <p className="text-body whitespace-pre-line text-ink-2">{description || <Empty />}</p>
     </SubBlock>
 
@@ -51,7 +52,7 @@ export const DemandContent = ({ description, affectedPublic, meetingCadence, off
       <p className="text-body text-ink-2">{outcome.text || <Empty />}</p>
     </SubBlock>
 
-    <SubBlock title="O que vocês oferecem à turma">
+    <SubBlock title="O que vocês podem oferecer à turma">
       {offers.length > 0 ? (
         <ul className="space-y-2 text-body text-ink-2">
           {offers.map((offer) => (
@@ -80,8 +81,8 @@ export const DemandContent = ({ description, affectedPublic, meetingCadence, off
       </SubBlock>
     )}
 
-    <SubBlock title="Competências">
-      {skills.length > 0 ? (
+    {skills.length > 0 && (
+      <SubBlock title="Competências">
         <ul className="flex flex-wrap gap-1.5">
           {skills.map((skill) => (
             <li key={skill}>
@@ -89,10 +90,8 @@ export const DemandContent = ({ description, affectedPublic, meetingCadence, off
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-body text-ink-3">O L.E.I. indica as competências na triagem.</p>
-      )}
-    </SubBlock>
+      </SubBlock>
+    )}
 
     {references.length > 0 && (
       <SubBlock title="Para se inspirar">

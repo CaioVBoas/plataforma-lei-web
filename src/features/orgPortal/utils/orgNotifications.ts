@@ -1,5 +1,6 @@
 import { daysBetween, formatShortDate } from '@/domain/calendar';
 import { nextMilestone } from '@/domain/projectLifecycle';
+import { isTriageQuestion } from '@/domain/submission';
 import type { IsoDate } from '@/domain/types';
 import type { PortalNotification } from '@/features/notifications/buildNotifications';
 import { milestoneDateLine } from '@/features/projects/shared/utils/projectPresentation';
@@ -13,7 +14,7 @@ const MILESTONE_NOTICE_DAYS = 14;
 
 /**
  * Os avisos da organização saem do que ela já tem: perguntas de docentes sem
- * resposta e ajustes pedidos pelo L.E.I. pedem decisão; etapa chegando é
+ * resposta e demandas devolvidas pela análise pedem decisão; etapa chegando é
  * novidade.
  */
 export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: OrgProjectSummary[], today: IsoDate): PortalNotification[] => {
@@ -37,8 +38,8 @@ export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: Org
       kind: 'review',
       actionable: true,
       tone: 'caution',
-      label: `Pedido em ${formatShortDate(demand.review?.at ?? demand.date)}`,
-      title: 'O L.E.I. pediu um ajuste',
+      label: `Em ${formatShortDate(demand.review?.at ?? demand.date)}`,
+      title: isTriageQuestion(demand.review) ? 'Falta uma informação na sua demanda' : 'Sua demanda não pôde ser publicada',
       context: demand.title,
       to: paths.orgDemand(demand.id),
     }));

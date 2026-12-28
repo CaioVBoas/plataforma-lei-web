@@ -24,13 +24,13 @@ const useJourney = (): GuideStep[] => {
   return [
     {
       title: 'Contem o problema',
-      text: 'Quem sente, como é hoje e o que já ajudaria. São quatro etapas curtas, e dá para salvar rascunho. Não precisa saber de tecnologia.',
+      text: 'São quatro perguntas: o que acontece hoje, quem sofre com isso, o que ajudaria e o que vocês podem oferecer. Dá para salvar rascunho. Não precisa saber de tecnologia.',
       aside: goTo(paths.orgNewDemand, 'Submeter demanda'),
       done: reached('in-review', 'needs-changes', 'open', 'in-project', 'done'),
     },
     {
-      title: 'O L.E.I. faz a triagem',
-      text: 'O L.E.I. lê, indica as competências e, se precisar, pede um ajuste. Aprovada, a demanda entra no cardápio.',
+      title: 'O texto é analisado',
+      text: 'A análise dá um nome à demanda, indica o que a turma precisa saber e, se faltar algo, faz uma pergunta. Aprovada, a demanda entra no cardápio.',
       done: reached('open', 'in-project', 'done'),
     },
     {
@@ -56,10 +56,10 @@ const useJourney = (): GuideStep[] => {
 const RULE_GROUPS: RuleGroup[] = [
   {
     icon: <CheckIcon size={20} />,
-    title: 'Triagem',
+    title: 'Análise',
     rules: [
-      'O L.E.I. lê toda demanda antes de ela entrar no cardápio.',
-      'Se pedir ajuste, o pedido aparece no topo da demanda. É só ajustar e reenviar.',
+      'Toda demanda é analisada antes de entrar no cardápio.',
+      'Se faltar algo, a pergunta aparece no topo da demanda. É só responder.',
       'Rascunho só vocês veem e pode ser apagado. O que foi enviado fica registrado.',
     ],
   },
@@ -95,15 +95,15 @@ const FAQ: FaqItem[] = [
   },
   {
     question: 'Quanto tempo a equipe de vocês vai gastar?',
-    answer: 'A reunião de abertura, as reuniões no ritmo que vocês indicaram e as duas entregas. O ritmo fica no perfil e em cada demanda.',
+    answer: 'A reunião de abertura, as reuniões no ritmo que vocês indicaram e as duas entregas. O ritmo fica no perfil de vocês.',
   },
   {
     question: 'Precisamos saber de tecnologia?',
-    answer: 'Não. Contem o problema como vocês vivem. A triagem do L.E.I. traduz isso nas competências que a turma precisa.',
+    answer: 'Não. Contem o problema como vocês vivem. A análise traduz isso no que a turma precisa saber.',
   },
   {
     question: 'E se o problema envolver dados pessoais?',
-    answer: 'Marquem na demanda. A turma trabalha com dados anonimizados e segue a LGPD. As regras de sigilo são combinadas na reunião de abertura.',
+    answer: 'Contem o problema sem falar de pessoas específicas. A turma trabalha com dados sem nomes e segue a LGPD. As regras de sigilo são combinadas na reunião de abertura.',
   },
   {
     question: 'E se nenhum docente escolher a demanda?',
@@ -111,7 +111,7 @@ const FAQ: FaqItem[] = [
   },
   {
     question: 'Podemos enviar mais de uma demanda?',
-    answer: 'Pode. Cada problema vira uma demanda. Se um pedido junta vários problemas, o L.E.I. costuma sugerir separar.',
+    answer: 'Pode. Cada problema vira uma demanda. Contem um de cada vez.',
   },
 ];
 
@@ -126,7 +126,7 @@ export const OrgGuidePage = () => {
   }, [account, markSeen]);
 
   return (
-    <Page title="Como funciona" subtitle="Vocês contam um problema real, o L.E.I. faz a triagem e uma turma do CIn trabalha nele durante o semestre.">
+    <Page title="Como funciona" subtitle="Vocês contam um problema real, o texto é analisado e uma turma do CIn trabalha nele durante o semestre.">
       <Section title="O caminho de uma demanda" description="Clique num número para ver o passo.">
         <StepTabs label="O caminho de uma demanda" steps={journey} />
       </Section>

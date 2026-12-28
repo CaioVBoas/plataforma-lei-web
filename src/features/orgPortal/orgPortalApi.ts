@@ -1,3 +1,4 @@
+import { submissionTitle } from '@/domain/submission';
 import type { Demand, DemandSubmission, OrgAccount } from '@/domain/types';
 import { mapOrgTypeToTipoParceiro, mapTipoParceiroToOrgType, type TipoParceiro } from '@/features/auth/types';
 import { api, apiClient, mocksEnabled } from '@/lib/apiClient';
@@ -63,9 +64,10 @@ export const updateOrgImages = (input: OrgImagesInput) =>
     : api.patch<ApiOrgProfile>('/org-portal/profile/images', input).then((response) => toOrgProfile(response.data));
 
 export const getOrgDemands = async (): Promise<OrgDemandSummary[]> => {
-  if (mocksEnabled) return mockRequest(() => server.listDemands());
-  const response = await apiClient.get<OrgDemandSummary[]>('/org-portal/demands');
-  return response.data;
+  const demands = mocksEnabled
+    ? await mockRequest(() => server.listDemands())
+    : (await apiClient.get<OrgDemandSummary[]>('/org-portal/demands')).data;
+  return demands.map((demand) => ({ ...demand, title: submissionTitle(demand) }));
 };
 
 export const getOrgDemand = async (id: string): Promise<OrgDemandDetail> => {
@@ -84,6 +86,12 @@ export const submitForReview = async (payload: SaveDraftPayload): Promise<Demand
   if (mocksEnabled) return mockRequest(() => server.submitForReview(payload));
   const response = await apiClient.post<DemandSubmission>('/org-portal/demands/submit', payload);
   return response.data;
+};
+
+/** Responde a pergunta da análise. A demanda volta para a análise. */
+export const answerTriage = async ({ demandId, answer }: { demandId: string; answer: string }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.answerTriage(demandId, answer));
+  await apiClient.post(`/org-portal/demands/${demandId}/triage-answer`, { answer });
 };
 
 export const deleteDraft = async (id: string): Promise<{ id: string }> => {

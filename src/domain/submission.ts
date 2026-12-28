@@ -1,9 +1,9 @@
 import { projectStage } from './projectLifecycle';
-import type { Demand, DemandDraft, DemandSubmission, Milestone, SubmissionStage } from './types';
+import type { Demand, DemandDraft, DemandSubmission, Milestone, SubmissionReview, SubmissionStage } from './types';
 
 /**
  * Regras da demanda do lado da organização: o que é preciso para enviar à
- * triagem, quando ainda dá para editar e como cada pedido aparece para ela.
+ * análise, quando ainda dá para editar e como cada pedido aparece para ela.
  */
 
 export const SUBMISSION_LIMITS = {
@@ -32,24 +32,36 @@ export const EMPTY_DRAFT: DemandDraft = {
   references: [],
 };
 
-/** Campos que a triagem precisa para ler a demanda, com o nome que a organização vê no formulário. */
-const REQUIRED_TEXT: { field: keyof DemandDraft; label: string }[] = [
-  { field: 'title', label: 'Nome da demanda' },
-  { field: 'problem', label: 'O problema em uma frase' },
-  { field: 'description', label: 'Contexto' },
-  { field: 'affectedPublic', label: 'Quem sente o problema' },
-  { field: 'expectedOutcome', label: 'O que ajudaria ao fim do semestre' },
-  { field: 'meetingCadence', label: 'Reuniões com a turma' },
-];
+/** As perguntas que a organização responde. Os nomes são os mesmos do formulário. */
+export const DEMAND_QUESTIONS = {
+  description: 'O que acontece hoje?',
+  affectedPublic: 'Quem sofre com isso?',
+  expectedOutcome: 'O que ajudaria?',
+  offers: 'O que vocês podem oferecer à turma?',
+} as const;
 
-/** O que falta para enviar à triagem. Lista vazia quando dá para enviar. */
+/** O que falta para enviar à análise. Lista vazia quando dá para enviar. */
 export const missingForReview = (draft: DemandDraft): string[] => {
-  const missing = REQUIRED_TEXT.filter(({ field }) => !String(draft[field]).trim()).map(({ label }) => label);
-  if (!draft.offers.some((offer) => offer.trim())) missing.push('O que vocês oferecem à turma');
+  const missing: string[] = (['description', 'affectedPublic', 'expectedOutcome'] as const)
+    .filter((field) => !draft[field].trim())
+    .map((field) => DEMAND_QUESTIONS[field]);
+  if (!draft.offers.some((offer) => offer.trim())) missing.push(DEMAND_QUESTIONS.offers);
   return missing;
 };
 
-/** Na triagem o texto está com o L.E.I.; rascunho e demanda devolvida voltam para a organização. */
+const TITLE_WORDS = 8;
+
+/** O título vem da análise. Até lá, a demanda é chamada pelas primeiras palavras do que a organização contou. */
+export const submissionTitle = ({ title, description = '' }: { title: string; description?: string }) => {
+  if (title.trim()) return title.trim();
+  const words = description.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 'Demanda sem nome';
+  return `${words.slice(0, TITLE_WORDS).join(' ')}${words.length > TITLE_WORDS ? '...' : ''}`;
+};
+
+export const isTriageQuestion = (review?: SubmissionReview) => review?.kind === 'question';
+
+/** Em análise o texto não muda; rascunho e demanda devolvida voltam para a organização. */
 export const canEditSubmission = (submission: Pick<DemandSubmission, 'stage'>) => submission.stage !== 'in-review';
 
 /** Só rascunho pode ser apagado: o que já foi enviado fica registrado. */
