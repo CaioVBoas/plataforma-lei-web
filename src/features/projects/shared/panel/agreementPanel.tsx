@@ -24,14 +24,14 @@ const INTRO: Record<Party, { edit: string; read: string }> = {
 
 interface AgreementPanelProps {
   side: Party;
-  project: Pick<Project, 'id' | 'stage' | 'milestones'>;
+  project: Pick<Project, 'id' | 'stage' | 'milestones' | 'semester'>;
   className?: string;
 }
 
 /** O combinado de uma turma aceita: ler, mudar, pedir ajuste e ver o que já mudou. */
 export const AgreementPanel = ({ side, project, className }: AgreementPanelProps) => {
   const query = useProjectPanel(side, project.id);
-  const { data: semester } = useCalendar();
+  const { data: calendar } = useCalendar();
   const [editing, setEditing] = useState(false);
   const done = new Set<string>(project.milestones.filter((milestone) => milestone.doneAt).map((milestone) => milestone.id));
 
@@ -48,12 +48,13 @@ export const AgreementPanel = ({ side, project, className }: AgreementPanelProps
           return (
             <>
               <p className="mb-4 text-small text-ink-2">{INTRO[side][editable ? 'edit' : 'read']}</p>
-              {editing && semester ? (
+              {editing && calendar ? (
                 <PanelForm
                   side={side}
                   projectId={project.id}
                   panel={panel}
-                  semester={semester}
+                  // O site só tem o calendário vigente: turma de outro semestre, quem confere as datas é a API.
+                  semester={calendar.id === project.semester ? calendar : undefined}
                   done={done}
                   // Releitura que falha devolve os dados antigos: compará-los daria um conflito sem nada.
                   reload={async () => {

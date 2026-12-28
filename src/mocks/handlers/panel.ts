@@ -1,4 +1,4 @@
-import { PANEL_LIMITS, panelAccess, PanelOutdatedError, panelProblems, panelValues, isDateField, PANEL_FIELDS, type PanelValues } from '@/domain/projectPanel';
+import { PANEL_LIMITS, panelAccess, panelChanges, PanelOutdatedError, panelProblems, panelValues, isDateField, PANEL_FIELDS, type PanelValues } from '@/domain/projectPanel';
 import type { Party, Project, ProjectPanel } from '@/domain/types';
 import { db, findOrThrow, NotFoundError, RuleError, type PanelRecord } from '../db';
 
@@ -46,13 +46,15 @@ export const updatePanel = (id: string, side: Party, version: number, changes: P
 
   const current = panelValues(getPanel(id, side));
   const done = new Set<string>(project.milestones.filter((milestone) => milestone.doneAt).map((milestone) => milestone.id));
-  const changed = PANEL_FIELDS.filter((field) => changes[field] !== undefined && changes[field] !== current[field]);
-  const problem = Object.values(panelProblems(current, Object.fromEntries(changed.map((field) => [field, changes[field]])), db.calendar, done))[0];
+  const changing = panelChanges(current, changes);
+  const changed = PANEL_FIELDS.filter((field) => changing[field] !== undefined);
+  const semester = project.semester === db.calendar.id ? db.calendar : undefined;
+  const problem = Object.values(panelProblems(current, changing, semester, done))[0];
   if (problem) throw new RuleError(problem);
   if (changed.length === 0) return;
 
   for (const field of changed) {
-    const after = changes[field] ?? '';
+    const after = (changing[field] ?? '').trim();
     record.history.unshift({ id: `${project.id}-h${record.history.length + 1}`, at: db.calendar.today, side, field, before: current[field], after });
     if (isDateField(field)) {
       const milestone = project.milestones.find((candidate) => candidate.id === field);

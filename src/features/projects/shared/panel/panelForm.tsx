@@ -23,7 +23,8 @@ interface PanelFormProps {
   side: Party;
   projectId: string;
   panel: ProjectPanel;
-  semester: SemesterCalendar;
+  /** O calendário do semestre da turma, quando o site o tem. */
+  semester?: SemesterCalendar;
   /** Etapas já feitas: a data delas não muda. */
   done: ReadonlySet<string>;
   /** Relê o combinado depois que o servidor recusa uma versão antiga. */
@@ -138,8 +139,8 @@ export const PanelForm = ({ side, projectId, panel, semester, done, reload, onCl
               <Input
                 id={`${id}-${field}`}
                 type="date"
-                min={semester.startsAt}
-                max={semester.endsAt}
+                min={semester?.startsAt}
+                max={semester?.endsAt}
                 disabled={done.has(field)}
                 value={values[field].slice(0, 10)}
                 onChange={(event) => edit(field, event.target.value)}
