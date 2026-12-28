@@ -34,6 +34,12 @@ export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt 
   const watch = useToggleWatch();
   const { demand } = detail;
 
+  const watchError = watch.isError && (
+    <p role="alert" className="mt-3 text-small text-critical">
+      {watch.error.message}
+    </p>
+  );
+
   if (detail.projectId) {
     return (
       <Panel>
@@ -67,11 +73,7 @@ export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt 
           )}
         </Button>
         <Fine>{demand.watching ? 'Você recebe um aviso quando ela voltar para o cardápio. Clique de novo para desligar.' : 'O aviso aparece aqui no portal.'}</Fine>
-        {watch.isError && (
-          <p role="alert" className="mt-3 text-small text-critical">
-            {watch.error.message}
-          </p>
-        )}
+        {watchError}
       </Panel>
     );
   }
@@ -102,11 +104,18 @@ export const DecisionPanel = ({ detail, best, calendar, hasDisciplines, onAdopt 
         Levar para uma disciplina
         <ArrowRightIcon size={16} />
       </Button>
+      {demand.watching && (
+        <Button variant="secondary" fullWidth className="mt-2" disabled={watch.isPending} onClick={() => watch.mutate(demand.id)}>
+          <CheckIcon size={16} />
+          Desligar aviso de liberação
+        </Button>
+      )}
       <Fine>
         {windowOpen
           ? 'Você escolhe a turma e as equipes antes de criar o projeto.'
           : `O prazo de ${calendar.id} para levar demandas terminou em ${formatShortDate(calendar.linkDeadline)}.`}
       </Fine>
+      {watchError}
     </Panel>
   );
 };

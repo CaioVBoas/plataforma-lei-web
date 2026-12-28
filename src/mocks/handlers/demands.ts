@@ -21,7 +21,8 @@ export const getDemand = (id: string): DemandDetail => {
 export const toggleWatch = (id: string): Demand => {
   const demand = findDemand(id);
   const mine = db.projects.some((project) => project.demandId === id);
-  if (demand.status !== 'in-project' || mine) throw new RuleError('O aviso vale só para demandas que estão em projeto de outra disciplina.');
+  // Desligar vale sempre, para o aviso de uma demanda que liberou não ficar preso.
+  if (!demand.watching && (demand.status !== 'in-project' || mine)) throw new RuleError('O aviso vale só para demandas que estão em projeto de outra disciplina.');
   demand.watching = !demand.watching;
   return forTeacher(demand);
 };
