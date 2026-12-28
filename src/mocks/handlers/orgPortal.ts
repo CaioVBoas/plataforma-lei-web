@@ -1,3 +1,4 @@
+import { DELETED_PROFESSOR_NAME } from '@/domain/deletedAccount';
 import { canDeleteSubmission, canEditSubmission, missingForReview, publishedStage, SUBMISSION_LIMITS, unansweredQuestions } from '@/domain/submission';
 import type { Demand, DemandDraft, DemandSubmission, OrgAccount, Project } from '@/domain/types';
 import type { LoginPayload } from '@/features/auth/types';
@@ -138,6 +139,13 @@ export const updateImages = (input: OrgImagesInput): OrgProfile => {
   return getProfile();
 };
 
+/** O docente da demonstração pode ter excluído a conta nesta mesma aba. */
+const teacherContact = () => {
+  const { name, email, phone } = db.account;
+  if (db.access.docente.deletedEmail === email.toLowerCase()) return { name: DELETED_PROFESSOR_NAME, email: '', phone: undefined };
+  return { name, email, phone: phone || undefined };
+};
+
 const projectOfDemand = (demandId: string) => db.projects.find((project) => project.demandId === demandId);
 
 /**
@@ -151,7 +159,7 @@ const toProjectSummary = (project: Project): OrgProjectSummary => ({
   disciplineName: project.disciplineName,
   semester: project.semester,
   teams: project.teams,
-  teacherName: db.account.name,
+  teacherName: teacherContact().name,
   milestones: project.milestones.map(({ note: _note, ...milestone }) => milestone),
   outcome: project.outcome,
 });
@@ -350,8 +358,8 @@ export const getProject = (id: string): OrgProjectDetail => {
   const discipline = db.disciplines.find((candidate) => candidate.id === project.disciplineId);
   return {
     ...toProjectSummary(project),
-    teacherEmail: db.account.email,
-    teacherPhone: db.account.phone || undefined,
+    teacherEmail: teacherContact().email,
+    teacherPhone: teacherContact().phone,
     coTeachers: (discipline?.coTeachers ?? []).map((coTeacher) => coTeacher.name ?? coTeacher.email),
     hasDemand: db.demands.some((demand) => demand.id === project.demandId),
   };

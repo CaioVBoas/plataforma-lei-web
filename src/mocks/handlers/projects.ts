@@ -6,6 +6,7 @@ import type { Project } from '@/domain/types';
 import type { AdoptDemandInput, CompleteMilestoneInput, UpdatePlanSectionInput } from '@/features/projects/shared/types';
 import { db, findOrThrow, RuleError } from '../db';
 import { generatePlan, generateWorkload } from '../seed/plans';
+import { releaseDemand } from './departure';
 import { withUsage } from './disciplines';
 
 const NOT_FOUND = 'Projeto não encontrado.';
@@ -57,12 +58,11 @@ export const adoptDemand = ({ demandId, disciplineId, teams }: AdoptDemandInput)
   return project;
 };
 
-/** Regra 7: desistir só antes do registro no SIGAA, e a demanda volta para o cardápio. */
+/** Regra 7: desistir só antes do registro no SIGAA. A demanda volta para o cardápio se a organização ainda está na plataforma. */
 export const withdrawProject = (id: string) => {
   const project = getProject(id);
   if (!canWithdraw(project)) throw new RuleError('Depois do registro no SIGAA não é possível desistir pela plataforma.');
-  const demand = db.demands.find((candidate) => candidate.id === project.demandId);
-  if (demand) demand.status = 'open';
+  releaseDemand(project.demandId);
   db.projects = db.projects.filter((candidate) => candidate.id !== id);
 };
 
