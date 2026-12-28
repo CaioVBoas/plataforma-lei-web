@@ -2,7 +2,7 @@
 
 Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda falta para ela cumprir o objetivo. A especificação do produto continua em [`fluxos.md`](fluxos.md); este documento é o inventário.
 
-**Objetivo:** organizações de fora da UFPE publicam problemas reais, o L.E.I. faz a triagem, e o docente do CIn leva um problema para uma disciplina que está lecionando, para a turma resolver com a organização dentro do semestre. O resultado fica registrado para a próxima turma.
+**Objetivo:** organizações de fora da UFPE publicam problemas reais, o pedido passa por uma análise, e o docente do CIn leva um problema para uma disciplina que está lecionando, para a turma resolver com a organização dentro do semestre. O resultado fica registrado para a próxima turma.
 
 **Legenda de status**
 
@@ -20,7 +20,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | --- | --- | --- |
 | Docente do CIn | Escolher demanda, levar para a turma, acompanhar as seis etapas | Portal do docente pronto (este repositório) |
 | Organização parceira | Publicar demanda, acompanhar o projeto, receber o resultado | Portal da organização pronto (este repositório), contra o backend simulado |
-| Equipe do L.E.I. | Triar demandas, manter o calendário, acompanhar os projetos | A fazer: painel da coordenação |
+| Equipe do L.E.I. | Manter o calendário, acompanhar os projetos | A fazer: painel da coordenação |
 
 ---
 
@@ -105,12 +105,12 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF36 | Entrar com e-mail e senha e cadastrar a organização (nome, tipo, local, limite de turmas, quem cuida das demandas, e-mail e senha), entrando direto no Início | Parcial: integrado à API (PLEI-40); o código de confirmação ainda é simulado |
 | RF36a | Limite de turmas da organização (1 a 50): obrigatório no cadastro; conta antiga responde uma única vez antes de usar o portal, podendo sair; depois não aparece mais | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API; quem aplica o limite é o PLEI-74. Para ver a pergunta, entre como organização com `marcos.lima@exemplo.org.br` (na demonstração e no seed da API) |
 | RF37 | Sessão guarda o perfil; rota de um portal com sessão do outro volta ao Início do próprio perfil; sair volta à entrada do mesmo perfil | Pronto |
-| RF38 | Início com boas-vindas e números (na triagem, no cardápio, em projeto), o que pede atenção em cards e como uma demanda chega a uma turma | Pronto |
+| RF38 | Início com boas-vindas e números (em análise, no cardápio, em projeto), o que pede atenção em cards e como uma demanda chega a uma turma | Pronto |
 | RF39 | Submeter demanda respondendo quatro perguntas numa página, cada uma com exemplo; demanda antiga continua legível e editável sem perder dado | Parcial: falta conferir no navegador |
 | RF40 | Salvar rascunho com a primeira pergunta respondida; sem título, ele é chamado pelas primeiras palavras; excluir rascunho com confirmação | Parcial: falta conferir no navegador |
 | RF41 | Enviar para análise só com as quatro respostas; estados em análise, falta uma resposta (com campo de resposta) e não pôde ser publicada (com o motivo) | Parcial: análise simulada no mock; API em PLEI-88 |
 | RF41a | Aviso de que uma inteligência artificial lê a demanda, pedido para não escrever dados pessoais e consentimento obrigatório em cada envio | Parcial: textos provisórios até o PLEI-93 |
-| RF42 | Ajuste pedido pelo L.E.I. no topo do detalhe e do formulário; ajustar e reenviar | Parcial: o pedido vem do seed, sem painel da coordenação |
+| RF42 | Motivo de não publicar no topo do detalhe e do formulário; reescrever e reenviar | Parcial: análise simulada no mock; API em PLEI-88 |
 | RF43 | Lista de demandas com abas Em preparo, No cardápio, Em projeto e Concluídas, estado em tag e a data que importa em cada estado | Pronto |
 | RF44 | Detalhe com o caminho em cinco passos, a situação e a única ação que cabe agora, a demanda como o docente lê e o cartão do cardápio | Pronto |
 | RF45 | Responder as perguntas dos docentes; a resposta aparece na hora para todos os docentes | Pronto |
@@ -175,7 +175,7 @@ Em ordem de prioridade para um piloto com docentes e organizações reais.
 | 1 | **Backend real** (`plataforma-lei-api`) com os ajustes da seção 5 do plano de reestruturação | Sem persistência nada do que o docente faz fica guardado |
 | 1 | **Login institucional da UFPE** | Identificar o docente de verdade |
 | 1 | **Calendário acadêmico oficial** | Prazo de vinculação, meio e fim do semestre vêm dele |
-| 2 | **Triagem do L.E.I.**: aprovar, pedir ajuste ou recusar demanda antes do cardápio, definindo altura do curso e recorte | O portal da organização já envia; sem a triagem, nada novo chega ao cardápio |
+| 2 | **Triagem automática** (PLEI-88): aprovar, perguntar ou barrar a demanda antes do cardápio, definindo altura do curso e recorte | O portal da organização já envia; no backend real ainda falta a análise |
 | 2 | **Portal das organizações, o que falta**: confirmar o recebimento das entregas, retirar demanda do cardápio | O envio, as respostas e o acompanhamento já existem |
 | 2 | **Avisos por e-mail**: demanda liberada ("Avise-me"), resposta da organização, convite de colega, etapa atrasada | Hoje esses avisos só aparecem quando o docente abre o portal |
 | 3 | **Plano gerado por modelo de linguagem** a partir da demanda e da disciplina | Hoje o texto vem pronto do seed |

@@ -325,8 +325,8 @@ export const saveDraft = ({ id, draft }: SaveDraftPayload): DemandSubmission => 
 const TRIAGE_DELAY_MS = 8000;
 
 /**
- * Análise simulada: publica a demanda com o que a organização escreveu. Na
- * plataforma, título, competências e recorte são escritos pela IA.
+ * Análise simulada, sem IA. Título, frase, competências e restrições são
+ * refeitos a partir do texto: o que sobrou de uma versão antiga não é republicado.
  */
 const publish = (id: string) => {
   const submission = db.submissions.find((candidate) => candidate.id === id && candidate.stage === 'in-review');
@@ -336,16 +336,17 @@ const publish = (id: string) => {
   db.demands.unshift({
     id,
     organization: submission.organization,
-    title: submissionTitle(submission),
-    problem: submission.problem || submission.description.split(/(?<=[.!?])\s/)[0],
+    title: submissionTitle({ title: '', description: submission.description }),
+    problem: submission.description.split(/(?<=[.!?])\s/)[0].slice(0, SUBMISSION_LIMITS.problem),
     description: submission.description,
+    clarifications: submission.clarifications,
     affectedPublic: submission.affectedPublic,
-    skills: submission.skills.length > 0 ? submission.skills : ['Levantamento de requisitos', 'Engenharia de software'],
+    skills: ['Levantamento de requisitos', 'Engenharia de software'],
     level: 'intermediate',
-    constraints: submission.constraints,
+    constraints: [],
     scopeFit: 'fits',
     scopeNote: submission.expectedOutcome,
-    meetingCadence: submission.meetingCadence || meetingCadence,
+    meetingCadence,
     offers: submission.offers,
     publishedAt: db.calendar.today,
     status: 'open',
@@ -372,16 +373,15 @@ export const submitForReview = ({ consent, ...payload }: SubmitDemandPayload): D
   return submission;
 };
 
-/** A resposta entra no texto da demanda, junto da pergunta, e a análise recomeça. */
+/** A resposta fica guardada junto da pergunta, fora do texto da demanda, e a análise recomeça. */
 export const answerTriage = (id: string, answer: string) => {
   const submission = findMySubmission(id);
   const { review } = submission;
   if (submission.stage !== 'needs-changes' || !review || !isTriageQuestion(review)) throw new RuleError('Não há pergunta esperando resposta.');
   const text = answer.trim();
   if (!text) throw new RuleError('Escreva a resposta.');
-  const description = `${submission.description}\n\n${review.note}\n${text}`;
-  if (description.length > SUBMISSION_LIMITS.description) throw new RuleError('O texto ficou grande demais. Encurte a resposta.');
-  submission.description = description;
+  if (text.length > SUBMISSION_LIMITS.answer) throw new RuleError(`A resposta passa de ${SUBMISSION_LIMITS.answer} caracteres.`);
+  submission.clarifications = [...(submission.clarifications ?? []), { question: review.note, answer: text }];
   submission.updatedAt = db.calendar.today;
   sendToTriage(submission);
 };

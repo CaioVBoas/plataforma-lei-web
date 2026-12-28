@@ -195,10 +195,8 @@ const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
   const draft = isSubmission ? detail.submission : detail.demand;
   const { data: profile } = useOrgProfile();
   const cover = demandCover(isSubmission ? detail.submission.id : detail.demand.id, draft.organization.id, profile?.organization.cover);
-  const previewDraft = isSubmission ? detail.submission : { ...detail.demand, expectedOutcome: detail.demand.scopeNote };
-  // Perguntas só existem depois de publicada, e o cartão só depois de a análise dar título à demanda.
-  const hasCard = !isSubmission || Boolean(detail.submission.title);
-  const activeTab = (isSubmission && tab === 'perguntas') || (!hasCard && tab === 'cardapio') ? 'demanda' : tab;
+  // Perguntas e cartão só existem depois de publicada: título e competências são refeitos a cada análise.
+  const activeTab = isSubmission ? 'demanda' : tab;
   const returned = detail.kind === 'submission' && detail.submission.stage === 'needs-changes' ? detail.submission : undefined;
 
   return (
@@ -213,22 +211,25 @@ const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
       <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           <DemandFacts affectedPublic={draft.affectedPublic} meetingCadence={draft.meetingCadence} />
-          <UnderlineTabs
-            label="Sobre a demanda"
-            value={activeTab}
-            onChange={setTab}
-            className="mt-8 mb-7"
-            options={[
-              { value: 'demanda', label: 'Demanda' },
-              ...(isSubmission ? [] : [{ value: 'perguntas' as const, label: 'Perguntas', count: detail.demand.questions.length }]),
-              ...(hasCard ? [{ value: 'cardapio' as const, label: 'No cardápio' }] : []),
-            ]}
-          />
+          {isSubmission ? (
+            <div className="mt-8" />
+          ) : (
+            <UnderlineTabs
+              label="Sobre a demanda"
+              value={activeTab}
+              onChange={setTab}
+              className="mt-8 mb-7"
+              options={[
+                { value: 'demanda', label: 'Demanda' },
+                { value: 'perguntas', label: 'Perguntas', count: detail.demand.questions.length },
+                { value: 'cardapio', label: 'No cardápio' },
+              ]}
+            />
+          )}
 
           {activeTab === 'demanda' && (
             <DemandContent
               {...draft}
-              facts={false}
               outcome={
                 isSubmission
                   ? { title: 'O que ajudaria', text: detail.submission.expectedOutcome }
@@ -239,14 +240,10 @@ const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
 
           {activeTab === 'perguntas' && !isSubmission && <QuestionsInbox demand={detail.demand} />}
 
-          {activeTab === 'cardapio' && (
+          {activeTab === 'cardapio' && !isSubmission && (
             <div className="max-w-[460px]">
-              <p className="mb-4 text-small text-ink-2">
-                {isSubmission
-                  ? 'Assim o cartão vai aparecer para os docentes quando a demanda entrar no cardápio.'
-                  : 'É assim que os docentes veem o cartão.'}
-              </p>
-              <DemandPreviewCard draft={previewDraft} organization={draft.organization} />
+              <p className="mb-4 text-small text-ink-2">É assim que os docentes veem o cartão.</p>
+              <DemandPreviewCard demand={detail.demand} organization={draft.organization} />
             </div>
           )}
         </div>

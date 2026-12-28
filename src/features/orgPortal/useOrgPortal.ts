@@ -73,34 +73,54 @@ export const useUpdateOrgImages = () => {
   });
 };
 
-/** A análise roda sozinha no servidor: enquanto há demanda nela, a tela pergunta de novo. */
-const TRIAGE_POLL_MS = 5000;
+/** A análise roda sozinha no servidor: enquanto há demanda nela, a tela pergunta de novo, cada vez mais espaçado. */
+const TRIAGE_POLL_MS = [5_000, 30_000, 60_000];
+const pollsStartedAt = new WeakMap<object, number>();
+
+const triageInterval = (query: { state: { dataUpdateCount: number } }, inReview: boolean) => {
+  if (!inReview) {
+    pollsStartedAt.delete(query);
+    return false;
+  }
+  const start = pollsStartedAt.get(query) ?? query.state.dataUpdateCount;
+  pollsStartedAt.set(query, start);
+  return TRIAGE_POLL_MS[Math.min(query.state.dataUpdateCount - start, TRIAGE_POLL_MS.length - 1)];
+};
 
 export const useOrgDemands = () =>
   useQuery({
     queryKey: queryKeys.orgDemands,
     queryFn: orgPortalApi.getOrgDemands,
-    refetchInterval: (query) => (query.state.data?.some((demand) => demand.stage === 'in-review') ? TRIAGE_POLL_MS : false),
+    refetchInterval: (query) => triageInterval(query, Boolean(query.state.data?.some((demand) => demand.stage === 'in-review'))),
   });
 
 export const useOrgDemand = (id: string) =>
   useQuery({
     queryKey: queryKeys.orgDemand(id),
     queryFn: () => orgPortalApi.getOrgDemand(id),
-    refetchInterval: (query) => (query.state.data?.stage === 'in-review' ? TRIAGE_POLL_MS : false),
+    refetchInterval: (query) => triageInterval(query, query.state.data?.stage === 'in-review'),
   });
 
 /** Salvar, enviar, excluir e responder mexem na lista e no detalhe: tudo que é da organização é recarregado. */
-const useOrgMutation = <Payload, Result>(mutationFn: (payload: Payload) => Promise<Result>) => {
+/** `onDone` roda mesmo que a tela que pediu já tenha saído, o que o retorno do `mutate` não faz. */
+const useOrgMutation = <Payload, Result>(mutationFn: (payload: Payload) => Promise<Result>, onDone?: (result: Result) => void) => {
   const invalidate = useInvalidateQueries();
-  return useMutation({ mutationFn, onSuccess: () => invalidate([queryKeys.org]) });
+  return useMutation({
+    mutationFn,
+    onSuccess: async (result) => {
+      await invalidate([queryKeys.org]);
+      onDone?.(result);
+    },
+  });
 };
 
-export const useSaveDraft = () => useOrgMutation(orgPortalApi.saveDraft);
+type Saved = Awaited<ReturnType<typeof orgPortalApi.saveDraft>>;
 
-export const useSubmitForReview = () => useOrgMutation(orgPortalApi.submitForReview);
+export const useSaveDraft = (onDone: (saved: Saved) => void) => useOrgMutation(orgPortalApi.saveDraft, onDone);
 
-export const useAnswerTriage = () => useOrgMutation(orgPortalApi.answerTriage);
+export const useSubmitForReview = (onDone: (sent: Saved) => void) => useOrgMutation(orgPortalApi.submitForReview, onDone);
+
+export const useAnswerTriage = (onDone: () => void) => useOrgMutation(orgPortalApi.answerTriage, onDone);
 
 export const useDeleteDraft = () => useOrgMutation(orgPortalApi.deleteDraft);
 

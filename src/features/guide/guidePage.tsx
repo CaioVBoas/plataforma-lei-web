@@ -140,7 +140,7 @@ export const GuidePage = () => {
   }, [account, markSeen]);
 
   return (
-    <Page title="Como funciona" subtitle="Uma organização traz um problema real, o L.E.I. faz a triagem e a sua turma resolve durante o semestre.">
+    <Page title="Como funciona" subtitle="Uma organização traz um problema real, o pedido é analisado e a sua turma resolve durante o semestre.">
       <Section title="Seu caminho" description="Clique num número para ver o passo.">
         <Journey />
       </Section>

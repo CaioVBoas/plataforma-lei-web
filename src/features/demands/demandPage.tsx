@@ -14,6 +14,7 @@ import { CoverBanner } from '@/components/ui/coverBanner';
 import { demandCover } from '@/lib/covers';
 import { paths } from '@/routes/paths';
 import { AdoptDemandModal } from './components/adoptDemandModal';
+import { Clarifications } from './components/clarifications';
 import { DecisionPanel } from './components/decisionPanel';
 import { useDemand } from './useDemands';
 import type { DemandDetail } from './types';
@@ -81,6 +82,12 @@ const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; d
           {tab === 'problema' && (
             <>
               <p className="text-body text-ink-2">{demand.description}</p>
+
+              {demand.clarifications && demand.clarifications.length > 0 && (
+                <SubBlock title="Perguntas da análise">
+                  <Clarifications items={demand.clarifications} />
+                </SubBlock>
+              )}
 
               <SubBlock title="O que a organização oferece">
                 <ul className="space-y-2 text-body text-ink-2">

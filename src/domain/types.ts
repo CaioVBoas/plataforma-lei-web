@@ -115,6 +115,12 @@ export interface Reference {
   url: string;
 }
 
+/** Pergunta da análise à organização e a resposta. Fica fora do texto da demanda. */
+export interface Clarification {
+  question: string;
+  answer: string;
+}
+
 export interface Demand {
   id: string;
   organization: OrganizationRef;
@@ -138,6 +144,7 @@ export interface Demand {
   watching: boolean;
   references: Reference[];
   questions: DemandQuestion[];
+  clarifications?: Clarification[];
   /** Só vem para o docente indicado. */
   invitation?: DemandInvitation;
 }
@@ -263,7 +270,7 @@ export interface SubmissionReview {
   note: string;
   by: string;
   at: IsoDate;
-  /** `question`: falta uma informação. `blocked`, ou ausente: não pôde ser publicada. */
+  /** `question`, ou ausente: falta uma informação. `blocked`: não pôde ser publicada. */
   kind?: 'question' | 'blocked';
 }
 
@@ -273,6 +280,7 @@ export interface DemandSubmission extends DemandDraft {
   stage: SubmissionStage;
   updatedAt: IsoDate;
   submittedAt?: IsoDate;
+  clarifications?: Clarification[];
   /** Presente quando a demanda voltou: com uma pergunta ou com o motivo de não ter sido publicada. */
   review?: SubmissionReview;
 }

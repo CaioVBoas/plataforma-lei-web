@@ -186,7 +186,7 @@ const Welcome = () => (
 );
 
 const FEATURES: SpotlightItem[] = [
-  { icon: <TrayIcon size={32} variant="duotone" />, title: 'Cardápio de demandas', body: 'Problemas reais de organizações parceiras, já triados pelo L.E.I.' },
+  { icon: <TrayIcon size={32} variant="duotone" />, title: 'Cardápio de demandas', body: 'Problemas reais de organizações parceiras, conferidos antes de entrar.' },
   { icon: <UsersIcon size={32} variant="duotone" />, title: 'Projetos na disciplina', body: 'O docente leva a demanda para a turma que já trabalha o que ela pede.' },
   { icon: <CopyIcon size={32} variant="duotone" />, title: 'Plano pronto para o SIGAA', body: 'O projeto nasce com o plano escrito, no formato do sistema.' },
   { icon: <FolderIcon size={32} variant="duotone" />, title: 'Acompanhamento em etapas', body: 'Da reunião de abertura ao encerramento, com os prazos do semestre.' },
@@ -206,7 +206,7 @@ const Features = () => (
 
 const STEPS = [
   { icon: <BuildingIcon size={20} />, title: 'A organização publica', text: 'Conta o problema, quem sente e o que oferece à turma.' },
-  { icon: <CheckIcon size={20} />, title: 'O L.E.I. faz a triagem', text: 'Só vai para o cardápio o que cabe num semestre.' },
+  { icon: <CheckIcon size={20} />, title: 'O pedido é analisado', text: 'Só vai para o cardápio o que cabe num semestre.' },
   { icon: <BookIcon size={20} />, title: 'O docente leva para a turma', text: 'Escolhe a demanda que combina com o que a turma trabalha.' },
   { icon: <FolderIcon size={20} />, title: 'A turma entrega', text: 'Com entrega parcial e final, e o projeto registrado no SIGAA.' },
 ];

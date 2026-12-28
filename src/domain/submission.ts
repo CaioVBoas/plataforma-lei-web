@@ -59,7 +59,7 @@ export const submissionTitle = ({ title, description = '' }: { title: string; de
   return `${words.slice(0, TITLE_WORDS).join(' ')}${words.length > TITLE_WORDS ? '...' : ''}`;
 };
 
-export const isTriageQuestion = (review?: SubmissionReview) => review?.kind === 'question';
+export const isTriageQuestion = (review?: SubmissionReview) => review !== undefined && review.kind !== 'blocked';
 
 /** Em análise o texto não muda; rascunho e demanda devolvida voltam para a organização. */
 export const canEditSubmission = (submission: Pick<DemandSubmission, 'stage'>) => submission.stage !== 'in-review';
