@@ -90,7 +90,7 @@ Avisos não fica na barra lateral: o sino da barra superior abre os mais recente
 
 1. **Cardápio.** O filtro começa em "Para minhas turmas", e há também "Todas". Cada cartão mostra a organização, o problema, a disciplina que mais combina com um medidor de quantas competências ela cobre, uma linha com semestre e condições (presencial, dados sensíveis, sigilo) e, no topo, indicação ou novidade em vermelho. As competências uma a uma ficam no detalhe.
 2. **Detalhe da demanda.** No topo, mini cards com quem sente, reuniões, semestre e altura do curso. Abaixo, abas (Problema, Competências, Perguntas, Para se inspirar, Organização) com o problema, o que a organização oferece, as competências com a cobertura de cada disciplina, se cabe na turma (semestre e altura do curso) e o que um semestre entrega, as condições que pesam na rotina, **Para se inspirar**, com soluções parecidas que já existem, e as **perguntas à organização**, com as respostas já dadas. A coluna da decisão tem uma única ação primária, que muda com o estado:
-   - Livre: **Levar para uma disciplina**.
+   - Livre: **Levar para uma disciplina**, com "Desligar aviso de liberação" como secundária se o docente tinha pedido aviso.
    - Em projeto de outra turma: **Avise-me se liberar**.
    - Já é projeto seu: **Abrir projeto**.
 3. **Janela de confirmação.** O docente escolhe a disciplina (a que mais combina já vem marcada) e o número de equipes. A janela diz o que acontece em seguida. Se não houver disciplina cadastrada, o cadastro acontece ali mesmo.
@@ -246,7 +246,7 @@ O perfil que a organização edita é o mesmo que os docentes veem na página da
 Plataformas parecidas conectam empresa e curso. O PLEI tem quatro coisas que elas não têm, e que a interface precisa deixar à vista:
 
 1. **O cardápio.** Demandas reais de organizações sociais e órgãos públicos de Pernambuco, já triadas pelo L.E.I., e não vagas genéricas de empresa.
-2. **A escolha direta.** O docente lê, pergunta à organização e leva para a turma sem etapa intermediária; a organização fica sabendo na hora.
+2. **A escolha direta.** O docente lê, pergunta à organização e leva para a turma sem etapa intermediária; a organização vê o projeto no portal dela.
 3. **O plano pronto para o SIGAA.** A plataforma escreve o texto institucional; o docente revisa.
 4. **A memória da parceria.** O resultado de cada projeto fica no histórico da organização, e as referências "Para se inspirar" evitam que a turma comece do zero.
 

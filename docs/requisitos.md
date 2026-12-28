@@ -61,7 +61,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF11 | Filtros "Para minhas turmas" e "Todas", com busca; filtro e busca ficam na URL | Pronto |
 | RF12 | Cartão com organização, problema, competências cobertas, disciplina que combina e se cabe no semestre, em tags | Pronto |
 | RF13 | Detalhe da demanda com problema, o que a organização oferece, cobertura por disciplina (competência a competência), escopo, "Para se inspirar" e o perfil resumido da organização | Pronto |
-| RF14 | Uma ação primária por estado: Levar para uma disciplina, Avise-me se liberar, Abrir projeto | Parcial: a API ainda não entrega o detalhe de demanda em projeto de outra turma |
+| RF14 | Uma ação primária por estado: Levar para uma disciplina, Avise-me se liberar, Abrir projeto | Parcial: falta conferir no navegador |
 | RF17 | "Avise-me se liberar" liga e desliga o aviso | Parcial: a demanda liberada aparece nos Avisos do portal; falta o e-mail |
 | RF17a | Perguntar à organização na demanda, numa conversa de altura fixa que rola por dentro (abre na mensagem mais recente, Enter envia), com o histórico visível para todos os docentes | Pronto: a organização responde no portal dela (RF45); falta o aviso por e-mail |
 | RF17b | Nível da demanda contra a altura do curso da turma: acima do nível não combina e não pode ser levada | Pronto |
@@ -127,7 +127,7 @@ Cada regra do `fluxos.md` foi testada direto no backend simulado, incluindo os c
 | Regra | Verificação | Status |
 | --- | --- | --- |
 | 1. Levar é direto; o primeiro fica com a demanda | Levar demanda que já está em projeto é recusado | Parcial: falta conferir no navegador |
-| 2. Aviso para demanda de outra turma | O aviso só vale para demanda em projeto de outro docente | Parcial: falta conferir no navegador |
+| 2. Aviso para demanda de outra turma | Ligar o aviso só vale para demanda em projeto de outro docente; desligar vale sempre | Parcial: falta conferir no navegador |
 | 3. Uma demanda, um projeto | A demanda levada sai do cardápio de todos | Pronto |
 | 4. Só semestre atual e com vaga | Disciplina antiga e disciplina sem vaga recusadas; equipes precisam caber na turma | Pronto |
 | 5. Prazo de vinculação | Depois do prazo, levar é recusado | Pronto |
@@ -142,7 +142,9 @@ Cada regra do `fluxos.md` foi testada direto no backend simulado, incluindo os c
 | 12. Dúvida pela demanda | Pergunta vazia recusada; registrada como do docente, sem resposta; demanda em projeto não recebe pergunta | Pronto |
 | 13. Mais de um docente | Só e-mail institucional, sem repetir nem convidar a si mesmo; editar a disciplina mantém os colegas | Pronto |
 
-**Fluxos verificados no navegador (54 passos, sem erro no console, e as 43 telas dos dois portais sem rolagem lateral a 390, 768, 1024 e 1440 px, sem botão sem nome, campo sem rótulo, imagem sem alt ou id repetido), além das verificações de regra no backend simulado:** indicação do L.E.I. no Início e na demanda (F6), pergunta à organização, condições e nível na demanda, turma abaixo do nível bloqueada, convite de colega na disciplina e coordenação compartilhada no projeto (F7), entrada e redirecionamento, Início (F4, F5, contador), cardápio (filtros e busca), F1 completo (levar, projeto criado na aba Plano, demanda fora do cardápio), F2 e F3 completos (plano, abertura, SIGAA com código, entregas, encerramento e histórico), desistência, disciplinas (cadastrar, editar pelo kebab, remover, abas, link de compatíveis), organizações (linha e link da contagem), projetos (abas, linha, copiar plano), menu no celular, sino e página de avisos, barra lateral recolhida, menu da conta, conta e saída, portal público com perfis, entrada por perfil e cadastro do docente; no portal da organização, o Início com o que pede atenção primeiro, o Como funciona, Concluídas abrindo o projeto antigo, a resposta a um docente, o envio de uma demanda nas quatro etapas até a triagem, a busca nas demandas, a exclusão de rascunho, a tabela de projetos, logo e capa vistas pelo docente e o bloqueio do portal de um perfil para a sessão do outro.
+A verificação no navegador descrita abaixo é anterior à retirada da reserva (PLEI-70): levar direto e o aviso ainda não foram repetidos no navegador.
+
+**Fluxos verificados no navegador (54 passos, sem erro no console, e as 43 telas dos dois portais sem rolagem lateral a 390, 768, 1024 e 1440 px, sem botão sem nome, campo sem rótulo, imagem sem alt ou id repetido), além das verificações de regra no backend simulado:** indicação do L.E.I. no Início e na demanda (F6), pergunta à organização, condições e nível na demanda, turma abaixo do nível bloqueada, convite de colega na disciplina e coordenação compartilhada no projeto (F7), entrada e redirecionamento, Início (F4, contador), cardápio (filtros e busca), F1 (projeto criado na aba Plano, demanda fora do cardápio), F2 e F3 completos (plano, abertura, SIGAA com código, entregas, encerramento e histórico), desistência, disciplinas (cadastrar, editar pelo kebab, remover, abas, link de compatíveis), organizações (linha e link da contagem), projetos (abas, linha, copiar plano), menu no celular, sino e página de avisos, barra lateral recolhida, menu da conta, conta e saída, portal público com perfis, entrada por perfil e cadastro do docente; no portal da organização, o Início com o que pede atenção primeiro, o Como funciona, Concluídas abrindo o projeto antigo, a resposta a um docente, o envio de uma demanda nas quatro etapas até a triagem, a busca nas demandas, a exclusão de rascunho, a tabela de projetos, logo e capa vistas pelo docente e o bloqueio do portal de um perfil para a sessão do outro.
 
 ---
 
