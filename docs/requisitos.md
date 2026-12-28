@@ -103,7 +103,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | # | Requisito | Status |
 | --- | --- | --- |
 | RF36 | Entrar com e-mail e senha e cadastrar a organização (nome, tipo, local, limite de turmas, quem cuida das demandas, e-mail e senha), entrando direto no Início | Parcial: integrado à API (PLEI-40); o código de confirmação ainda é simulado |
-| RF36a | Limite de turmas da organização (1 a 50): obrigatório no cadastro; conta antiga responde uma única vez antes de usar o portal, podendo sair; depois não aparece mais | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API; quem aplica o limite é o PLEI-74 |
+| RF36a | Limite de turmas da organização (1 a 50): obrigatório no cadastro; conta antiga responde uma única vez antes de usar o portal, podendo sair; depois não aparece mais | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API; quem aplica o limite é o PLEI-74. Para ver a pergunta, entre como organização com `marcos.lima@exemplo.org.br` (na demonstração e no seed da API) |
 | RF37 | Sessão guarda o perfil; rota de um portal com sessão do outro volta ao Início do próprio perfil; sair volta à entrada do mesmo perfil | Pronto |
 | RF38 | Início com boas-vindas e números (na triagem, no cardápio, em projeto), o que pede atenção em cards e como uma demanda chega a uma turma | Pronto |
 | RF39 | Submeter demanda em quatro etapas (problema, o que a turma faz, como trabalham, revisar e enviar), com validação por etapa, etapa na URL e prévia do cartão do cardápio ao lado | Pronto |

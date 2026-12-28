@@ -18,6 +18,7 @@ import { normalizeText } from '@/utils/format';
 import { db, findOrThrow, NotFoundError, RuleError } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
 import { conversationOf, nextTime } from '@/domain/questions';
+import { ORG_ACCOUNT_WITHOUT_LIMIT, ORG_WITHOUT_LIMIT } from '../seed/orgAccount';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,11 +33,24 @@ const myOrganizationRef = () => {
 
 const isMine = (item: { organization: { id: string } }) => item.organization.id === db.orgAccount.organizationId;
 
+/** O e-mail da conta sem limite abre a conta dela; saindo dela, qualquer outro volta à anterior. */
+const switchDemoAccount = (email: string) => {
+  const typed = email.trim().toLowerCase();
+  const spareEmail = ORG_ACCOUNT_WITHOUT_LIMIT.email;
+  const leaving = db.orgAccount.email === spareEmail && typed !== spareEmail;
+  if (db.spareOrgAccount.email !== typed && !leaving) return;
+  [db.orgAccount, db.spareOrgAccount] = [db.spareOrgAccount, db.orgAccount];
+  if (!db.organizations.some((organization) => organization.id === db.orgAccount.organizationId)) {
+    db.organizations.push(structuredClone(ORG_WITHOUT_LIMIT));
+  }
+};
+
 /** Qualquer e-mail entra na conta de demonstração da organização. */
 export const login = ({ email, password }: LoginPayload) => {
   if (!EMAIL.test(email.trim())) throw new RuleError('Informe um e-mail válido.');
   if (!password) throw new RuleError('Informe sua senha.');
   checkLogin('organizacao', email, password);
+  switchDemoAccount(email);
   return ORG_DEMO_TOKEN;
 };
 

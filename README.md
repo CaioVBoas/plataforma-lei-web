@@ -26,7 +26,7 @@ Em produção na VM do CIn (`/srv/plataforma-lei/web`), o container é orquestra
 | `npm run build` | Typecheck (`tsc -b`) + build de produção |
 | `npm run lint` | Oxlint |
 
-A página inicial (`/`) é o portal público do L.E.I. Para entrar como docente, use qualquer e-mail `@ufpe.br` ou `@cin.ufpe.br` com qualquer senha, ou crie uma conta em **Criar conta**. Para entrar como organização, escolha **Organização** na entrada e use qualquer e-mail e senha: a demonstração abre a conta do Hospital das Clínicas. Em **Criar conta** dá para cadastrar uma organização nova. O estudante aparece como "em breve".
+A página inicial (`/`) é o portal público do L.E.I. Para entrar como docente, use qualquer e-mail `@ufpe.br` ou `@cin.ufpe.br` com qualquer senha, ou crie uma conta em **Criar conta**. Para entrar como organização, escolha **Organização** na entrada e use qualquer e-mail e senha: a demonstração abre a conta do Hospital das Clínicas. Com `marcos.lima@exemplo.org.br` ela abre uma organização que ainda não informou o limite de turmas, para ver a pergunta do primeiro acesso (recarregar a página volta ao Hospital das Clínicas). Em **Criar conta** dá para cadastrar uma organização nova. O estudante aparece como "em breve".
 
 ## E-mails
 

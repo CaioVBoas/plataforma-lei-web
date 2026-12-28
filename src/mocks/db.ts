@@ -3,7 +3,7 @@ import { ACCOUNT } from './seed/account';
 import { CALENDAR } from './seed/calendar';
 import { DEMANDS } from './seed/demands';
 import { DISCIPLINES } from './seed/disciplines';
-import { ORG_ACCOUNT } from './seed/orgAccount';
+import { ORG_ACCOUNT, ORG_ACCOUNT_WITHOUT_LIMIT } from './seed/orgAccount';
 import { ORGANIZATIONS } from './seed/organizations';
 import { PROJECTS } from './seed/projects';
 import { SUBMISSIONS } from './seed/submissions';
@@ -27,6 +27,8 @@ export const db = {
   projects: structuredClone(PROJECTS),
   /** Quem está no portal da organização. */
   orgAccount: structuredClone(ORG_ACCOUNT),
+  /** A outra conta de demonstração, fora de uso. Entrar com o e-mail dela troca as duas. */
+  spareOrgAccount: structuredClone(ORG_ACCOUNT_WITHOUT_LIMIT),
   /** Pedidos das organizações que ainda não entraram no cardápio. */
   submissions: structuredClone(SUBMISSIONS),
   /**
