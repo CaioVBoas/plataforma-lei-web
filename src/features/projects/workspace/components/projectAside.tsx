@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useToast } from '@/components/feedback/toastContext';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { textLinkClassName } from '@/components/ui/buttonStyles';
-import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { UndoIcon } from '@/components/ui/icons';
 import { Monogram } from '@/components/ui/monogram';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
@@ -15,37 +13,8 @@ import { useDiscipline } from '@/features/disciplines/useDisciplines';
 import { useOrganization } from '@/features/organizations/useOrganizations';
 import { paths } from '@/routes/paths';
 import { pluralize } from '@/utils/format';
-import { useUpdateTeams, useWithdrawProject } from '../useProjectWorkspace';
-
-const WithdrawModal = ({ project, onClose }: { project: Project; onClose: () => void }) => {
-  const navigate = useNavigate();
-  const toast = useToast();
-  const withdraw = useWithdrawProject();
-
-  const confirm = () =>
-    withdraw.mutate(project.id, {
-      onSuccess: () => {
-        toast.show('Você desistiu do projeto. A demanda voltou para o cardápio.');
-        navigate(paths.projects, { replace: true });
-      },
-    });
-
-  return (
-    <ConfirmDialog
-      icon={<UndoIcon size={26} />}
-      title="Desistir deste projeto?"
-      description={`A demanda volta para o cardápio e ${project.organization.name} deixa de ver o projeto no portal dela. O plano e as anotações deste projeto são apagados.`}
-      confirmLabel="Sim, desistir"
-      confirmIcon={<UndoIcon size={20} />}
-      cancelLabel="Não, continuar"
-      pending={withdraw.isPending}
-      pendingLabel="Desistindo"
-      error={withdraw.error?.message}
-      onConfirm={confirm}
-      onClose={onClose}
-    />
-  );
-};
+import { useUpdateTeams } from '../useProjectWorkspace';
+import { WithdrawModal } from './withdrawModal';
 
 /**
  * Quantas equipes da turma trabalham neste projeto, e quantos estudantes isso
@@ -55,7 +24,7 @@ const TeamCard = ({ project }: { project: Project }) => {
   const { data: discipline } = useDiscipline(project.disciplineId);
   const updateTeams = useUpdateTeams();
   const [withdrawing, setWithdrawing] = useState(false);
-  const done = projectStage(project.milestones) === 'done';
+  const done = projectStage(project) === 'done';
   const students = discipline ? Math.min(discipline.students, project.teams * discipline.teamSize) : 0;
 
   return (
@@ -91,13 +60,13 @@ const TeamCard = ({ project }: { project: Project }) => {
         </>
       )}
 
-      {canWithdraw(project) && (
+      {canWithdraw(project, 'teacher') && (
         <div className="mt-4 border-t border-line pt-3">
           <Button variant="destructive" size="sm" className="-ml-3" onClick={() => setWithdrawing(true)}>
             <UndoIcon size={16} />
-            Desistir do projeto
+            Desistir da proposta
           </Button>
-          <p className="mt-1 text-caption text-ink-3">Possível até o registro no SIGAA. A demanda volta para o cardápio.</p>
+          <p className="mt-1 text-caption text-ink-3">Possível até o registro no SIGAA. A organização é avisada no portal dela.</p>
         </div>
       )}
 
@@ -106,7 +75,7 @@ const TeamCard = ({ project }: { project: Project }) => {
   );
 };
 
-/** O contato só existe aqui porque a demanda virou projeto (regra 6). */
+/** O contato só existe aqui porque a organização aceitou a proposta (regra 6). */
 const ContactCard = ({ project }: { project: Project }) => {
   const { data } = useOrganization(project.organization.id);
   const { contact, organization } = project;

@@ -70,7 +70,7 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
           stats={[
             { value: inReview, label: 'na triagem' },
             { value: onMenu, label: 'no cardápio' },
-            { value: running, label: 'em projeto' },
+            { value: running, label: 'com turma' },
           ]}
         />
       }
@@ -100,7 +100,7 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
               icon={<BellIcon size={32} variant="duotone" />}
               tone={waiting.length > 0 ? 'caution' : 'brand'}
               title="Ver o que espera por vocês"
-              text={waiting.length > 0 ? 'Ajustes e perguntas que precisam de resposta.' : 'Nada esperando agora.'}
+              text={waiting.length > 0 ? 'Turmas, ajustes e perguntas que precisam de resposta.' : 'Nada esperando agora.'}
               badge={waiting.length > 0 ? String(waiting.length) : undefined}
             />
           </li>

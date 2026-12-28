@@ -11,7 +11,13 @@ export const useProject = (id: string) => useQuery({ queryKey: queryKeys.project
 
 export const useWithdrawProject = () => {
   const invalidateLifecycle = useInvalidateProjectLifecycle();
-  return useMutation({ mutationFn: projectsApi.withdrawProject, onSuccess: invalidateLifecycle });
+  // Sem esperar a releitura: a tela muda com ela, e levaria junto o aviso de que deu certo.
+  return useMutation({
+    mutationFn: projectsApi.withdrawProject,
+    onSuccess: () => {
+      void invalidateLifecycle();
+    },
+  });
 };
 
 /** Mutations que só mudam o próprio projeto atualizam o cache dele sem ida ao servidor. */

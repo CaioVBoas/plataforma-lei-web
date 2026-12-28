@@ -140,6 +140,8 @@ export interface Demand {
   questions: DemandQuestion[];
   /** Só vem para o docente indicado. */
   invitation?: DemandInvitation;
+  /** A proposta em aberto do docente que está lendo. Proposta de colega não aparece. */
+  myProposal?: { id: string; stage: ProposalStage };
 }
 
 /** Docente que divide a disciplina e os projetos dela. */
@@ -192,6 +194,15 @@ export interface ProjectOutcome {
   adoption: OutcomeAdoption;
 }
 
+/**
+ * Onde a proposta está. Proposta e projeto são o mesmo registro: é "projeto"
+ * depois do registro no SIGAA. Recusada e desistida ficam guardadas.
+ */
+export type ProposalStage = 'sent' | 'negotiating' | 'registered' | 'refused' | 'withdrawn';
+
+/** Os dois lados de uma proposta. */
+export type Party = 'teacher' | 'organization';
+
 export interface Project {
   id: string;
   demandId: string;
@@ -202,7 +213,15 @@ export interface Project {
   disciplineName: string;
   semester: string;
   teams: number;
+  /** O dia em que a proposta foi enviada. */
   createdAt: IsoDate;
+  stage: ProposalStage;
+  /** O recado do docente junto da proposta. */
+  message?: string;
+  /** Quem recusou ou desistiu, e o motivo, se disse. */
+  endedBy?: Party;
+  endReason?: string;
+  /** Vazio enquanto a organização não aceita: as etapas e o plano nascem no aceite. */
   milestones: Milestone[];
   plan: PlanSection[];
   workload: WorkloadRow[];

@@ -13,10 +13,8 @@ export const listMenu = (): Demand[] => db.demands.filter((demand) => demand.sta
 /** Quem chega por link a uma demanda de outra turma ainda a lê e pode pedir aviso. */
 export const getDemand = (id: string): DemandDetail => {
   const demand = findDemand(id);
-  const [project] = projectsOfDemand(id);
-
   const { contact: _contact, ...organization } = findOrThrow(db.organizations, demand.organization.id, 'Organização não encontrada.');
-  return { demand: forTeacher(demand), organization, projectId: project?.id };
+  return { demand: forTeacher(demand), organization };
 };
 
 export const toggleWatch = (id: string): Demand => {
@@ -39,7 +37,7 @@ export const askQuestion = (id: string, text: string): Demand => {
   const question = text.trim();
   if (!question) throw new RuleError('Escreva a pergunta.');
   if (question.length > QUESTION_LIMIT) throw new RuleError(`A pergunta passa de ${QUESTION_LIMIT} caracteres. Tente ser mais direto.`);
-  if (demand.status === 'in-project') throw new RuleError('Esta demanda já virou projeto. Fale com a organização pelo contato do projeto.');
+  if (demand.status === 'in-project') throw new RuleError('Esta demanda não está no cardápio agora. Se a sua proposta foi aceita, fale com a organização pelo contato dela.');
   const today = db.calendar.today;
   demand.questions.push({
     id: `${id}-q${demand.questions.length + 1}`,

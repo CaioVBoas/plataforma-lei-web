@@ -6,7 +6,7 @@ import { ArrowRightIcon, MailIcon } from '@/components/ui/icons';
 import { Page } from '@/components/ui/page';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { Tag } from '@/components/ui/tag';
-import { isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
+import { canWithdraw, isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { MilestoneTimeline } from '@/features/projects/shared/components/milestoneTimeline';
 import { MilestoneTrack } from '@/features/projects/shared/components/milestoneTrack';
@@ -15,6 +15,7 @@ import { demandCover } from '@/lib/covers';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 import { pluralize } from '@/utils/format';
+import { WithdrawProject } from './components/withdrawProject';
 import type { OrgProjectDetail } from './types';
 import { useOrgProfile, useOrgProject } from './useOrgPortal';
 import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from './utils/orgPresentation';
@@ -24,7 +25,7 @@ import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from './utils/orgPresentati
  * seguir e com quem falar. O plano e as anotações ficam com o docente.
  */
 const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: string }) => {
-  const stage = STAGE_COPY[projectStage(project.milestones)];
+  const stage = STAGE_COPY[projectStage(project)];
   const next = nextMilestone(project.milestones);
   const { data: profile } = useOrgProfile();
   const cover = profile && demandCover(project.demandId, profile.organization.id, profile.organization.cover);
@@ -34,7 +35,7 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
   return (
     <Page
       title={project.title}
-      eyebrow={`Projeto de extensão · ${project.semester}`}
+      eyebrow={`${project.stage === 'registered' ? 'Projeto de extensão' : 'Turma aceita'} · ${project.semester}`}
       back={{ to: paths.orgProjects, label: 'Projetos' }}
       subtitle={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -99,6 +100,7 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
               Escrever ao docente
             </a>
           </SideCard>
+          {canWithdraw(project, 'organization') && <WithdrawProject project={project} />}
           {project.hasDemand && (
             <Link to={paths.orgDemand(project.demandId)} className={buttonClassName({ variant: 'secondary', fullWidth: true })}>
               Ver a demanda

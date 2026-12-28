@@ -9,7 +9,7 @@ export const STAGE_COPY: Record<OrgDemandStage, { label: string; tone: StatusTon
   'in-review': { label: 'Na triagem do L.E.I.', tone: 'accent' },
   'needs-changes': { label: 'Ajuste pedido', tone: 'caution' },
   open: { label: 'No cardápio', tone: 'positive' },
-  'in-project': { label: 'Em projeto', tone: 'positive' },
+  'in-project': { label: 'Com turma', tone: 'positive' },
   done: { label: 'Concluída', tone: 'neutral' },
 };
 
@@ -24,7 +24,7 @@ export const VIEW_STAGES: Record<OrgDemandsView, OrgDemandStage[]> = {
 export const VIEW_LABELS: Record<OrgDemandsView, string> = {
   preparo: 'Em preparo',
   cardapio: 'No cardápio',
-  projeto: 'Em projeto',
+  projeto: 'Com turma',
   concluidas: 'Concluídas',
 };
 
@@ -33,7 +33,7 @@ export const JOURNEY = [
   { label: 'Envio', stages: ['draft'] },
   { label: 'Triagem do L.E.I.', stages: ['in-review', 'needs-changes'] },
   { label: 'No cardápio', stages: ['open'] },
-  { label: 'Projeto com a turma', stages: ['in-project'] },
+  { label: 'Turma com vocês', stages: ['in-project'] },
   { label: 'Concluída', stages: ['done'] },
 ] as const satisfies readonly { label: string; stages: readonly OrgDemandStage[] }[];
 
@@ -51,7 +51,7 @@ export const ORG_MILESTONE_COPY: Record<MilestoneId, { title: string; descriptio
   },
   sigaa: {
     title: 'Registro na UFPE',
-    description: 'O docente registra o projeto na UFPE. Daqui em diante, é compromisso oficial.',
+    description: 'O docente registra o projeto na UFPE. Daqui em diante, é compromisso oficial e ninguém desiste por aqui.',
   },
   midterm: {
     title: 'Entrega parcial',

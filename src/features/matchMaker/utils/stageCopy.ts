@@ -35,7 +35,7 @@ export const chooseStage = (discipline: DisciplineWithUsage | undefined, fits: n
         title: discipline.name,
         text: `${pluralize(fits, 'demanda combina', 'demandas combinam')} com o que a turma trabalha. ${projectsLabel(discipline)} nela. Escolha Ver sugestões para continuar.`,
       }
-    : { tone: 'identity', pose: 'idle', variant: 'calling', title: 'Qual turma vai receber um projeto?', text: 'Escolha uma turma e o PLEI mostra as demandas que combinam com ela.' };
+    : { tone: 'identity', pose: 'idle', variant: 'calling', title: 'Qual turma vai propor?', text: 'Escolha uma turma e o PLEI mostra as demandas que combinam com ela.' };
 
 export interface SearchFacts {
   skills: number;

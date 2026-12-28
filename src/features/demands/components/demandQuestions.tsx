@@ -156,8 +156,8 @@ export const DemandQuestions = ({ demand, isMyProject }: { demand: Demand; isMyP
       ) : (
         <p className="border-t border-line bg-surface px-4 py-3 text-small text-ink-3">
           {isMyProject
-            ? 'Esta demanda virou projeto. Fale com a organização pelo contato do projeto.'
-            : 'Esta demanda está com outra turma. As perguntas voltam a abrir se ela for liberada.'}
+            ? 'A organização aceitou sua proposta. Fale com ela pelo contato que aparece na proposta.'
+            : 'Esta demanda está com outra turma. As perguntas voltam a abrir se ela voltar para o cardápio.'}
         </p>
       )}
     </section>

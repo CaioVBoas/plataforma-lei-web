@@ -14,7 +14,7 @@ import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from '../utils/orgPresentat
 
 /** Um projeto em cartão: estado, quem faz, o andamento em seis traços e o próximo passo em palavras simples. */
 export const OrgProjectCard = ({ project, today }: { project: OrgProjectSummary; today: IsoDate }) => {
-  const stage = STAGE_COPY[projectStage(project.milestones)];
+  const stage = STAGE_COPY[projectStage(project)];
   const next = nextMilestone(project.milestones);
   const overdue = next ? isOverdue(next, today) : false;
   const withYou = next ? ORG_FACING_MILESTONES.includes(next.id) : false;

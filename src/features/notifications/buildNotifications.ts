@@ -6,8 +6,8 @@ import { MILESTONE_COPY, milestoneDateLine } from '@/features/projects/shared/ut
 import { paths } from '@/routes/paths';
 import { capitalize } from '@/utils/format';
 
-/** Os quatro primeiros são do docente; pergunta, ajuste e projeto são da organização. */
-export type NotificationKind = 'invitation' | 'milestone' | 'released' | 'answer' | 'question' | 'review' | 'project';
+/** Os quatro primeiros são do docente; os outros, da organização. */
+export type NotificationKind = 'invitation' | 'milestone' | 'released' | 'answer' | 'proposal' | 'question' | 'review' | 'project';
 
 export interface PortalNotification {
   id: string;

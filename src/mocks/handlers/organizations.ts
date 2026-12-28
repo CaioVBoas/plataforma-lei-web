@@ -1,5 +1,6 @@
 import type { OrganizationDetail, OrganizationSummary } from '@/features/organizations/types';
 import { db, findOrThrow } from '../db';
+import { isAccepted } from '@/domain/projectLifecycle';
 
 /** Demandas no cardápio. */
 const openDemandsOf = (organizationId: string) =>
@@ -11,7 +12,7 @@ export const listOrganizations = (): OrganizationSummary[] =>
 /** Demandas e projetos saem enxutos, na mesma forma que a API devolve. */
 export const getOrganization = (id: string): OrganizationDetail => {
   const { contact, ...organization } = findOrThrow(db.organizations, id, 'Organização não encontrada.');
-  const myProjects = db.projects.filter((project) => project.organization.id === id);
+  const myProjects = db.projects.filter((project) => project.organization.id === id && isAccepted(project));
   return {
     organization,
     // Regra 6: o contato só aparece para quem já tem projeto com a organização.

@@ -48,7 +48,7 @@ export const OrganizationBrief = ({ organization, hasProject }: { organization: 
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        {!hasProject && <p className="text-small text-ink-3">O contato do ponto focal aparece quando a demanda virar projeto seu.</p>}
+        {!hasProject && <p className="text-small text-ink-3">O contato do ponto focal aparece quando a organização aceitar uma proposta sua.</p>}
         <Link to={paths.organization(organization.id)} className={buttonClassName({ variant: 'secondary' })}>
           Ver perfil da organização
           <ArrowRightIcon size={16} />

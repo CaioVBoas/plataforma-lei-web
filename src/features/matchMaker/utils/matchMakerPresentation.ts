@@ -6,7 +6,7 @@ export const MATCH_MAKER_VIEWS = ['combinam', 'parte'] as const satisfies readon
 
 export const VIEW_HELP: Record<MatchMakerView, string> = {
   combinam: 'A turma cobre pelo menos metade das competências e a demanda cabe na altura do curso.',
-  parte: 'A turma cobre menos da metade. Dá para levar, mas a janela pede que você confirme.',
+  parte: 'A turma cobre menos da metade. Dá para propor, mas a janela pede que você confirme.',
 };
 
 export const itemsForView = (view: MatchMakerView, suggestions: DemandMatch[]) => suggestions.filter(({ match }) => match.fits === (view === 'combinam'));

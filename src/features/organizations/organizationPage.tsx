@@ -119,7 +119,7 @@ const OrganizationView = ({ detail }: { detail: OrganizationDetail }) => {
                 <SideFact label="Canal preferido">{contact.channel}</SideFact>
               </dl>
             ) : (
-              <p className="text-small text-ink-2">Aparece quando uma demanda desta organização virar projeto seu.</p>
+              <p className="text-small text-ink-2">Aparece quando esta organização aceitar uma proposta sua.</p>
             )}
           </SideCard>
         </aside>

@@ -6,7 +6,7 @@ import { Page } from '@/components/ui/page';
 import { demandCover } from '@/lib/covers';
 import { UnderlineTabs } from '@/components/ui/underlineTabs';
 import { Tag } from '@/components/ui/tag';
-import { projectStage } from '@/domain/projectLifecycle';
+import { isAccepted, projectStage } from '@/domain/projectLifecycle';
 import type { Milestone, Project, SemesterCalendar } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useDiscipline } from '@/features/disciplines/useDisciplines';
@@ -20,6 +20,7 @@ import { NextStepCard } from './components/nextStepCard';
 import { DemandTab } from './components/demandTab';
 import { PlanTab } from './components/planTab';
 import { ProjectAside } from './components/projectAside';
+import { ProposalView } from './components/proposalView';
 import { useProject } from './useProjectWorkspace';
 import { STAGE_COPY } from '../shared/utils/projectPresentation';
 
@@ -36,7 +37,7 @@ const ProjectView = ({ project, calendar }: { project: Project; calendar: Semest
   const requestedTab = searchParams.get('aba');
   const tab: ProjectTab = isProjectTab(requestedTab) ? requestedTab : 'etapas';
   const [completing, setCompleting] = useState<Milestone | null>(null);
-  const stage = STAGE_COPY[projectStage(project.milestones)];
+  const stage = STAGE_COPY[projectStage(project)];
   const { data: discipline } = useDiscipline(project.disciplineId);
   const coTeachers = (discipline?.coTeachers ?? []).map((teacher) => teacher.name ?? teacher.email);
 
@@ -60,7 +61,7 @@ const ProjectView = ({ project, calendar }: { project: Project; calendar: Semest
   return (
     <Page
       title={project.title}
-      eyebrow={`Projeto de extensão · ${project.semester}`}
+      eyebrow={`${project.stage === 'registered' ? 'Projeto de extensão' : 'Proposta aceita'} · ${project.semester}`}
       back={{ to: paths.projects, label: 'Projetos' }}
       subtitle={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -107,7 +108,13 @@ export const ProjectPage = () => {
 
   return (
     <QueryView query={projectQuery}>
-      {(project) => <QueryView query={calendarQuery}>{(calendar) => <ProjectView project={project} calendar={calendar} />}</QueryView>}
+      {(project) =>
+        isAccepted(project) ? (
+          <QueryView query={calendarQuery}>{(calendar) => <ProjectView project={project} calendar={calendar} />}</QueryView>
+        ) : (
+          <ProposalView project={project} />
+        )
+      }
     </QueryView>
   );
 };

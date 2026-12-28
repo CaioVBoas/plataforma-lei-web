@@ -9,6 +9,7 @@ const KIND_ICON: Record<NotificationKind, typeof BellIcon> = {
   milestone: FolderIcon,
   released: BellIcon,
   answer: ChatIcon,
+  proposal: UsersIcon,
   question: ChatIcon,
   review: MailIcon,
   project: UsersIcon,

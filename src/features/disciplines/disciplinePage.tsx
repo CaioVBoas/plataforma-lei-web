@@ -22,6 +22,7 @@ import { CoTeachers } from './components/coTeachers';
 import { DisciplineForm } from './components/disciplineForm';
 import { useDiscipline, useRemoveDiscipline, useUpdateDiscipline } from './useDisciplines';
 import type { DisciplineWithUsage } from './types';
+import { isAccepted } from '@/domain/projectLifecycle';
 import { LEVEL_COPY, projectsLabel } from './utils/disciplinePresentation';
 import { matchingDemands } from './utils/matchingDemands';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
@@ -31,7 +32,8 @@ const Empty = ({ children }: { children: string }) => <p className="text-small t
 const DisciplineProjects = ({ discipline }: { discipline: DisciplineWithUsage }) => {
   const { data: projects = [] } = useProjects();
   const { data: calendar } = useCalendar();
-  const own = projects.filter((project) => project.disciplineId === discipline.id);
+  // Recusadas e desistências ficam só em Projetos.
+  const own = projects.filter((project) => project.disciplineId === discipline.id && (isAccepted(project) || project.stage === 'sent'));
   if (!calendar) return null;
   if (own.length === 0) return <Empty>Nenhum projeto nesta turma ainda. Veja as demandas que combinam logo abaixo.</Empty>;
 
@@ -133,7 +135,7 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
  */
 const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => {
   const { data: projects = [] } = useProjects();
-  const projectCount = projects.filter((project) => project.disciplineId === discipline.id).length;
+  const projectCount = projects.filter((project) => project.disciplineId === discipline.id && isAccepted(project)).length;
   useScrollToHash();
 
   return (

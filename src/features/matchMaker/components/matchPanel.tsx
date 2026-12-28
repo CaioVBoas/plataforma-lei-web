@@ -9,10 +9,12 @@ import { Tag } from '@/components/ui/tag';
 import { WarningNote } from '@/components/ui/warningNote';
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
 import type { DemandMatch } from '@/domain/matching';
+import { proposalBlock } from '@/domain/projectLifecycle';
 import type { SemesterCalendar } from '@/domain/types';
 import { SkillChecklist } from '@/features/demands/components/skillsCoverage';
 import { CONSTRAINT_COPY, SCOPE_COPY } from '@/features/demands/utils/demandPresentation';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
+import { useProjects } from '@/features/projects/shared/hooks/useProjects';
 import { LEVEL_COPY } from '@/features/disciplines/utils/disciplinePresentation';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
@@ -24,22 +26,28 @@ interface MatchPanelProps {
   item: DemandMatch;
   discipline: DisciplineWithUsage;
   calendar: SemesterCalendar;
-  onAdopt: () => void;
+  onPropose: () => void;
 }
 
 /**
  * A coluna da decisão do Match Maker: por que a demanda combina com a turma e
- * a única ação do momento, levar para a turma.
+ * a única ação do momento, propor para a turma.
  */
-export const MatchPanel = ({ item, discipline, calendar, onAdopt }: MatchPanelProps) => {
+export const MatchPanel = ({ item, discipline, calendar, onPropose }: MatchPanelProps) => {
   const { demand, match } = item;
   const scope = SCOPE_COPY[demand.scopeFit];
   const windowOpen = isLinkWindowOpen(calendar);
-  const canTake = windowOpen && !match.aboveLevel;
+  const { data: projects = [] } = useProjects();
+  const block = proposalBlock(projects, demand.id, discipline.id);
+  const canTake = windowOpen && !match.aboveLevel && !block;
 
-  // Explica por que "Levar" está desligado, na ordem em que o docente consegue resolver.
-  const blockedReason = !windowOpen
-    ? `O prazo de ${calendar.id} para levar demandas terminou em ${formatShortDate(calendar.linkDeadline)}.`
+  // Explica por que "Propor" está desligado, na ordem em que o docente consegue resolver.
+  const blockedReason = block === 'open'
+    ? `${discipline.name} já propôs esta demanda. A resposta aparece em Projetos.`
+    : block === 'refused'
+      ? `A organização já recusou ${discipline.name} nesta demanda.`
+      : !windowOpen
+    ? `O prazo de ${calendar.id} para propor demandas terminou em ${formatShortDate(calendar.linkDeadline)}.`
     : match.aboveLevel
       ? `Esta demanda pede mais do que a altura do curso de ${discipline.name}, que está no ${LEVEL_COPY[discipline.level].label.toLowerCase()}.`
       : undefined;
@@ -70,15 +78,15 @@ export const MatchPanel = ({ item, discipline, calendar, onAdopt }: MatchPanelPr
 
       {!match.fits && !match.aboveLevel && (
         <WarningNote role="status" title="Esta demanda não serve bem para a turma" className="mt-4">
-          A turma cobre {match.covered.length} de {demand.skills.length} competências e não trabalha {joinWithAnd(match.missing)}. Dá para levar, mas o resultado com a organização fica por sua conta.
+          A turma cobre {match.covered.length} de {demand.skills.length} competências e não trabalha {joinWithAnd(match.missing)}. Dá para propor, mas o resultado com a organização fica por sua conta.
         </WarningNote>
       )}
 
-      <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={!canTake} onClick={onAdopt}>
-        Levar para {discipline.name}
+      <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={!canTake} onClick={onPropose}>
+        Propor para {discipline.name}
         <ArrowRightIcon size={16} />
       </Button>
-      <Fine>{blockedReason ?? 'Você escolhe as equipes antes de criar o projeto.'}</Fine>
+      <Fine>{blockedReason ?? 'Você escolhe as equipes e escreve uma mensagem antes de enviar.'}</Fine>
 
       <Link to={paths.demand(demand.id)} className={cn(textLinkClassName, 'mt-4 inline-block text-small')}>
         Ver a demanda completa

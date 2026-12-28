@@ -11,6 +11,7 @@ import type {
   OrgProfileInput,
   OrgProjectDetail,
   OrgProjectSummary,
+  OrgProposalSummary,
   OrgSignupPayload,
   SaveDraftPayload,
 } from '@/features/orgPortal/types';
@@ -18,8 +19,10 @@ import { normalizeText } from '@/utils/format';
 import { db, findOrThrow, NotFoundError, RuleError } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
 import { conversationOf, nextTime } from '@/domain/questions';
-import { isOngoing } from '@/domain/projectLifecycle';
+import { isAccepted, isOngoing } from '@/domain/projectLifecycle';
+import { isLinkWindowOpen } from '@/domain/calendar';
 import { projectsOfDemand } from './demandView';
+import { endProposal, startProject } from './projects';
 import { ORG_ACCOUNT_WITHOUT_LIMIT, ORG_WITHOUT_LIMIT } from '../seed/orgAccount';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -179,9 +182,31 @@ const toProjectSummary = (project: Project): OrgProjectSummary => ({
   semester: project.semester,
   teams: project.teams,
   teacherName: db.account.name,
+  createdAt: project.createdAt,
+  stage: project.stage,
+  endedBy: project.endedBy,
+  endReason: project.endReason,
   milestones: project.milestones.map(({ note: _note, ...milestone }) => milestone),
   outcome: project.outcome,
 });
+
+const toProposalSummary = ({ id, demandId, disciplineName, semester, teams, createdAt, message }: Project): OrgProposalSummary => ({
+  id,
+  demandId,
+  disciplineName,
+  semester,
+  teams,
+  createdAt,
+  message,
+  teacherName: db.account.name,
+});
+
+const acceptedOfDemand = (demandId: string) => projectsOfDemand(demandId).filter(isAccepted);
+
+const proposalsOfDemand = (demandId: string) =>
+  projectsOfDemand(demandId)
+    .filter((project) => project.stage === 'sent')
+    .map(toProposalSummary);
 
 const summarizeSubmission = (submission: DemandSubmission): OrgDemandSummary => ({
   id: submission.id,
@@ -192,11 +217,12 @@ const summarizeSubmission = (submission: DemandSubmission): OrgDemandSummary => 
   unanswered: 0,
   projectIds: [],
   projects: [],
+  proposals: [],
   review: submission.review,
 });
 
 const summarizeDemand = (demand: Demand): OrgDemandSummary => {
-  const projects = projectsOfDemand(demand.id);
+  const projects = acceptedOfDemand(demand.id);
   const taken = demand.status === 'in-project';
   return {
     id: demand.id,
@@ -207,12 +233,13 @@ const summarizeDemand = (demand: Demand): OrgDemandSummary => {
     unanswered: taken ? 0 : unansweredQuestions(demand).length,
     projectIds: projects.map((project) => project.id),
     projects: projects.map(toProjectSummary),
+    proposals: proposalsOfDemand(demand.id),
   };
 };
 
 /** Projetos antigos cuja demanda já saiu da plataforma: uma linha concluída, levando a eles. */
 const summarizeArchived = (demandId: string): OrgDemandSummary => {
-  const projects = projectsOfDemand(demandId);
+  const projects = acceptedOfDemand(demandId);
   const [latest] = projects;
   return {
     id: demandId,
@@ -223,12 +250,13 @@ const summarizeArchived = (demandId: string): OrgDemandSummary => {
     unanswered: 0,
     projectIds: projects.map((project) => project.id),
     projects: projects.map(toProjectSummary),
+    proposals: [],
     archived: true,
   };
 };
 
 export const listDemands = (): OrgDemandSummary[] => {
-  const archived = db.projects.filter((project) => isMine(project) && !db.demands.some((demand) => demand.id === project.demandId));
+  const archived = db.projects.filter((project) => isMine(project) && isAccepted(project) && !db.demands.some((demand) => demand.id === project.demandId));
   return [
     ...db.submissions.filter(isMine).map(summarizeSubmission),
     ...db.demands.filter(isMine).map(summarizeDemand),
@@ -266,7 +294,8 @@ export const getDemand = (id: string): OrgDemandDetail => {
     kind: 'published',
     stage: demand.status,
     demand: forOrganization(demand),
-    projects: projectsOfDemand(id).map(toProjectSummary),
+    projects: acceptedOfDemand(id).map(toProjectSummary),
+    proposals: proposalsOfDemand(id),
   };
 };
 
@@ -375,12 +404,12 @@ export const listQuestionDemands = (): Demand[] =>
 
 export const listProjects = (): OrgProjectSummary[] =>
   db.projects
-    .filter(isMine)
+    .filter((project) => isMine(project) && isAccepted(project))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map(toProjectSummary);
 
 export const getProject = (id: string): OrgProjectDetail => {
-  const project = db.projects.find((candidate) => candidate.id === id && isMine(candidate));
+  const project = db.projects.find((candidate) => candidate.id === id && isMine(candidate) && isAccepted(candidate));
   if (!project) throw new NotFoundError('Projeto não encontrado.');
   const discipline = db.disciplines.find((candidate) => candidate.id === project.disciplineId);
   return {
@@ -391,3 +420,19 @@ export const getProject = (id: string): OrgProjectDetail => {
     hasDemand: db.demands.some((demand) => demand.id === project.demandId),
   };
 };
+
+const findMyProposal = (id: string) => {
+  const project = db.projects.find((candidate) => candidate.id === id && isMine(candidate));
+  if (!project) throw new NotFoundError('Proposta não encontrada.');
+  return project;
+};
+
+export const acceptProposal = (id: string) => {
+  const project = findMyProposal(id);
+  if (!isLinkWindowOpen(db.calendar)) throw new RuleError('O prazo deste semestre para aceitar turmas terminou.');
+  startProject(project);
+};
+
+export const refuseProposal = (id: string, reason?: string) => endProposal(findMyProposal(id), 'refuse', 'organization', reason);
+
+export const withdrawFromProject = (id: string, reason?: string) => endProposal(findMyProposal(id), 'withdraw', 'organization', reason);

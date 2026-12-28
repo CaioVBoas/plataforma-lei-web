@@ -9,7 +9,7 @@ import { LayersIcon } from '@/components/ui/icons';
 import { FactGrid } from '@/components/ui/page';
 import { rankDemandsFor } from '@/domain/matching';
 import type { Demand, SemesterCalendar } from '@/domain/types';
-import { AdoptDemandModal } from '@/features/demands/components/adoptDemandModal';
+import { ProposeDemandModal } from '@/features/demands/components/proposeDemandModal';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { LEVEL_COPY, projectsLabel } from '@/features/disciplines/utils/disciplinePresentation';
 import { useTabParam } from '@/hooks/useTabParam';
@@ -29,8 +29,8 @@ interface SuggestionsStepProps {
   menu: Demand[];
   calendar: SemesterCalendar;
   onStage: (stage: StageState) => void;
-  /** A demanda virou projeto: a página conduz a transição até ele. */
-  onAdopted: (project: Project, demandTitle: string) => void;
+  /** A proposta foi enviada: a página conduz a transição até ela. */
+  onProposed: (project: Project, demandTitle: string) => void;
 }
 
 const EMPTY_COPY: Record<MatchMakerView, { title: string; description: string }> = {
@@ -39,7 +39,7 @@ const EMPTY_COPY: Record<MatchMakerView, { title: string; description: string }>
 };
 
 /** Segunda pergunta: qual destas demandas é a da turma. Lista à esquerda, o porquê e a ação à direita. */
-export const SuggestionsStep = ({ discipline, disciplines, menu, calendar, onStage, onAdopted }: SuggestionsStepProps) => {
+export const SuggestionsStep = ({ discipline, disciplines, menu, calendar, onStage, onProposed }: SuggestionsStepProps) => {
   const groupName = useId();
   const panelRef = useRef<HTMLElement>(null);
   const [view, setViewParam] = useTabParam(MATCH_MAKER_VIEWS);
@@ -47,7 +47,7 @@ export const SuggestionsStep = ({ discipline, disciplines, menu, calendar, onSta
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string>();
   // A demanda da janela é a do clique: o cardápio pode ser relido com ela aberta, e a sugestão escolhida mudar.
-  const [adopting, setAdopting] = useState<Demand>();
+  const [proposing, setProposing] = useState<Demand>();
 
   const suggestions = rankDemandsFor(menu, discipline);
   const counts: Record<MatchMakerView, number> = {
@@ -169,23 +169,23 @@ export const SuggestionsStep = ({ discipline, disciplines, menu, calendar, onSta
               item={selected}
               discipline={discipline}
               calendar={calendar}
-              onAdopt={() => setAdopting(selected.demand)}
+              onPropose={() => setProposing(selected.demand)}
             />
           )}
         </aside>
       </div>
 
-      {adopting && (
-        <AdoptDemandModal
-          demand={adopting}
+      {proposing && (
+        <ProposeDemandModal
+          demand={proposing}
           disciplines={disciplines}
           calendar={calendar}
           initialDisciplineId={discipline.id}
-          onAdopted={(project) => {
-            setAdopting(undefined);
-            onAdopted(project, adopting.title);
+          onProposed={(project) => {
+            setProposing(undefined);
+            onProposed(project, proposing.title);
           }}
-          onClose={() => setAdopting(undefined)}
+          onClose={() => setProposing(undefined)}
         />
       )}
     </>

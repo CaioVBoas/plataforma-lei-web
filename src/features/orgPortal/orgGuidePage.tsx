@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ArrowRightIcon, ChatIcon, CheckIcon, FolderIcon, PlusIcon } from '@/components/ui/icons';
 import { Page, Section } from '@/components/ui/page';
-import { isOngoing } from '@/domain/projectLifecycle';
+import { projectStage } from '@/domain/projectLifecycle';
 import type { OrgDemandStage } from '@/domain/submission';
 import { Faq, Rules, Stages, StepTabs, type FaqItem, type GuideStep, type RuleGroup } from '@/features/guide/components/guideBlocks';
 import { LeiContact } from '@/features/guide/components/leiContact';
@@ -23,7 +23,7 @@ const useJourney = (): GuideStep[] => {
   const { data: demands = [] } = useOrgDemands();
   const reached = (...stages: OrgDemandStage[]) => demands.some((demand) => stages.includes(demand.stage));
   // Um projeto encerrado já percorreu o caminho até o fim, mesmo com outro em aberto na mesma demanda.
-  const finished = reached('done') || demands.some((demand) => demand.projects.some((project) => !isOngoing(project)));
+  const finished = reached('done') || demands.some((demand) => demand.projects.some((project) => projectStage(project) === 'done'));
   return [
     {
       title: 'Contem o problema',
@@ -37,8 +37,8 @@ const useJourney = (): GuideStep[] => {
       done: reached('open', 'in-project', 'done'),
     },
     {
-      title: 'Um docente escolhe',
-      text: 'Docentes do CIn veem a demanda, podem perguntar antes de decidir e quem se interessa leva direto para a turma.',
+      title: 'Vocês aceitam a turma',
+      text: 'Docentes do CIn veem a demanda, podem perguntar e pedir para trabalhar nela com uma turma. Vocês aceitam ou recusam cada pedido.',
       aside: goTo(paths.orgDemands('cardapio'), 'No cardápio'),
       done: finished || reached('in-project'),
     },
@@ -71,16 +71,17 @@ const RULE_GROUPS: RuleGroup[] = [
     title: 'No cardápio',
     rules: [
       'Docentes perguntam pela própria demanda. A resposta de vocês fica visível para todos.',
-      'O primeiro docente que levar a demanda para a turma fica com ela.',
-      'Cada demanda fica com uma turma por vez.',
+      'Vários docentes podem pedir a mesma demanda. Vocês respondem um por um.',
+      'Recusando, aquela turma não pede a mesma demanda de novo. Outras podem.',
     ],
   },
   {
     icon: <FolderIcon size={20} />,
     title: 'Durante o projeto',
     rules: [
-      'O contato de vocês só aparece para o docente que levou a demanda.',
+      'O contato de vocês só aparece para o docente cuja turma vocês aceitaram.',
       'Vocês participam da reunião de abertura, da entrega parcial e da entrega final.',
+      'Vocês e o docente podem desistir até o registro do projeto na UFPE.',
       'O plano e as anotações da turma são do docente. Vocês acompanham as etapas.',
     ],
   },

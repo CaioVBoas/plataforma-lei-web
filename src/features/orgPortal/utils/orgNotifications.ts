@@ -12,9 +12,9 @@ import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from './orgPresentation';
 const MILESTONE_NOTICE_DAYS = 14;
 
 /**
- * Os avisos da organização saem do que ela já tem: perguntas de docentes sem
- * resposta e ajustes pedidos pelo L.E.I. pedem decisão; etapa chegando é
- * novidade.
+ * Os avisos da organização saem do que ela já tem: turmas esperando resposta,
+ * perguntas de docentes e ajustes pedidos pelo L.E.I. pedem decisão; etapa
+ * chegando é novidade.
  */
 export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: OrgProjectSummary[], today: IsoDate): PortalNotification[] => {
   const questions = demands
@@ -29,6 +29,19 @@ export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: Org
       context: demand.title,
       to: paths.orgDemand(demand.id, 'perguntas'),
     }));
+
+  const proposals = demands.flatMap((demand) =>
+    demand.proposals.map<PortalNotification>((proposal) => ({
+      id: `proposal-${proposal.id}`,
+      kind: 'proposal',
+      actionable: true,
+      tone: 'accent',
+      label: `Pedido em ${formatShortDate(proposal.createdAt)}`,
+      title: 'Uma turma espera a resposta de vocês',
+      context: `${demand.title} · ${proposal.disciplineName}`,
+      to: paths.orgDemand(demand.id),
+    })),
+  );
 
   const reviews = demands
     .filter((demand) => demand.stage === 'needs-changes')
@@ -60,5 +73,5 @@ export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: Org
     ];
   });
 
-  return [...reviews, ...questions, ...milestones];
+  return [...proposals, ...reviews, ...questions, ...milestones];
 };

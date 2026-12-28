@@ -22,6 +22,7 @@ import { joinWithAnd, pluralize } from '@/utils/format';
 import { NewDisciplineModal } from './components/newDisciplineModal';
 import { useDisciplines, useRemoveDiscipline } from './useDisciplines';
 import type { DisciplineWithUsage } from './types';
+import { isAccepted } from '@/domain/projectLifecycle';
 import { disciplineFacts, projectsLabel } from './utils/disciplinePresentation';
 import { matchingDemands } from './utils/matchingDemands';
 
@@ -143,7 +144,7 @@ const DisciplineList = ({ disciplines, menu, projects, tab, onCreate }: GroupsPr
           key={discipline.id}
           discipline={discipline}
           matches={discipline.isCurrent ? matchingDemands(menu, discipline).length : 0}
-          projects={projects.filter((project) => project.disciplineId === discipline.id).length}
+          projects={projects.filter((project) => project.disciplineId === discipline.id && isAccepted(project)).length}
         />
       ))}
     </ItemList>

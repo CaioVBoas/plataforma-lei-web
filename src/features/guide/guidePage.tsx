@@ -25,7 +25,7 @@ const goTo = (to: string, label: string) => (
 const useJourney = (): GuideStep[] => {
   const { data: disciplines = [] } = useCurrentDisciplines();
   const { data: projects = [] } = useProjects();
-  const hasProject = projects.length > 0;
+  const hasProposal = projects.length > 0;
   return [
     {
       title: 'Cadastre as disciplinas',
@@ -34,21 +34,21 @@ const useJourney = (): GuideStep[] => {
       done: disciplines.length > 0,
     },
     {
-      title: 'Leve uma demanda para a turma',
-      text: 'Achou no cardápio um problema que serve? Pergunte à organização o que precisar, escolha a disciplina e quantas equipes. O projeto nasce com o plano escrito e o contato da organização liberado.',
+      title: 'Proponha uma demanda para a turma',
+      text: 'Achou no cardápio um problema que serve? Pergunte à organização o que precisar, escolha a disciplina e quantas equipes e envie a proposta. Se ela aceitar, o plano vem escrito e o contato é liberado.',
       aside: goTo(paths.menu, 'Cardápio'),
-      done: hasProject,
+      done: hasProposal,
     },
     {
       title: 'Planeje e registre',
       text: 'Revise o plano, faça a reunião de abertura e registre no SIGAA. Até o registro, dá para desistir sem custo.',
-      done: projects.some((project) => projectStage(project.milestones) !== 'planning'),
+      done: projects.some((project) => project.stage === 'registered'),
     },
     {
       title: 'Entregue e encerre',
       text: 'A turma faz uma entrega parcial e uma final. No fim, você conta em duas linhas o que ficou com a organização.',
       aside: goTo(paths.projects, 'Projetos'),
-      done: projects.some((project) => projectStage(project.milestones) === 'done'),
+      done: projects.some((project) => projectStage(project) === 'done'),
     },
   ];
 };
@@ -56,11 +56,11 @@ const useJourney = (): GuideStep[] => {
 const RULE_GROUPS: RuleGroup[] = [
   {
     icon: <TrayIcon size={20} />,
-    title: 'Levar para a turma',
+    title: 'Propor para a turma',
     rules: [
-      'Cada demanda fica com uma turma por vez: quem leva primeiro fica com ela.',
-      'Se outro docente levou, a página da demanda deixa você pedir aviso para quando ela voltar.',
-      'Desistindo antes do registro no SIGAA, a demanda volta para o cardápio.',
+      'Propor não reserva: outra turma também pode propor, e a organização aceita ou recusa cada uma.',
+      'Se a organização recusar, essa turma não propõe a mesma demanda de novo. Outra turma sua pode.',
+      'Você e a organização podem desistir antes do registro no SIGAA.',
     ],
   },
   {
@@ -76,7 +76,7 @@ const RULE_GROUPS: RuleGroup[] = [
     icon: <FolderIcon size={20} />,
     title: 'Durante o projeto',
     rules: [
-      'O contato da organização aparece quando a demanda vira projeto seu.',
+      'O contato da organização aparece quando ela aceita sua proposta.',
       'Depois do registro no SIGAA, o plano fica travado e não dá mais para desistir.',
       'O resultado do encerramento vai para o histórico da organização e para o relatório que libera as horas.',
     ],
@@ -85,9 +85,9 @@ const RULE_GROUPS: RuleGroup[] = [
 
 const FAQ: FaqItem[] = [
   {
-    question: 'Posso pensar antes de levar uma demanda?',
+    question: 'Posso pensar antes de propor?',
     answer:
-      'Pode. Leia com calma e pergunte à organização pela própria demanda. Ela só fica com você quando vai para uma turma sua; até lá, outro docente pode levar.',
+      'Pode. Leia com calma e pergunte à organização pela própria demanda. Enquanto você pensa, outro docente pode propor e ser aceito.',
   },
   {
     question: 'Isso é um projeto de extensão?',
@@ -122,7 +122,7 @@ const FAQ: FaqItem[] = [
     answer: 'Você e as equipes, pelo canal que a organização prefere. O ponto focal e o e-mail ficam no card Organização, ao lado das etapas do projeto.',
   },
   {
-    question: 'Posso levar duas demandas para a mesma turma?',
+    question: 'Posso propor duas demandas para a mesma turma?',
     answer: 'Pode. Uma turma pode ter vários projetos; o número de equipes de cada um precisa caber na turma.',
   },
 ];
@@ -147,7 +147,7 @@ export const GuidePage = () => {
 
       <Section
         title="As seis etapas do projeto"
-        description={`Clique numa etapa para ver o que acontece nela.${calendar ? ` Em ${calendar.id}, o prazo para levar e registrar é ${formatShortDate(calendar.linkDeadline)}.` : ''}`}
+        description={`Clique numa etapa para ver o que acontece nela.${calendar ? ` Em ${calendar.id}, o prazo para propor e registrar é ${formatShortDate(calendar.linkDeadline)}.` : ''}`}
       >
         <Stages copy={MILESTONE_COPY} />
       </Section>

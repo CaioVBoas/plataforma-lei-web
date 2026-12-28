@@ -2,19 +2,22 @@ import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/feedback/toastContext';
 import { Button } from '@/components/ui/button';
-import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, FolderIcon, PlusIcon } from '@/components/ui/icons';
+import { Field, Textarea } from '@/components/ui/formControls';
+import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, PlusIcon, SendIcon } from '@/components/ui/icons';
 import { Tag } from '@/components/ui/tag';
 import { Modal } from '@/components/ui/modal';
 import { Stepper } from '@/components/ui/stepper';
 import { formatShortDate } from '@/domain/calendar';
 import { maxTeams } from '@/domain/disciplineRules';
+import { PROPOSAL_LIMITS, proposalBlock } from '@/domain/projectLifecycle';
 import { rankDisciplines, type DisciplineMatch } from '@/domain/matching';
 import type { Demand, Project, SemesterCalendar } from '@/domain/types';
 import { DisciplineForm } from '@/features/disciplines/components/disciplineForm';
 import { useCreateDiscipline } from '@/features/disciplines/useDisciplines';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { LEVEL_COPY, projectsLabel } from '@/features/disciplines/utils/disciplinePresentation';
-import { useAdoptDemand } from '@/features/projects/shared/hooks/useAdoptDemand';
+import { useProposeDemand } from '@/features/projects/shared/hooks/useProposeDemand';
+import { useProjects } from '@/features/projects/shared/hooks/useProjects';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 import { joinWithAnd, pluralize } from '@/utils/format';
@@ -23,20 +26,23 @@ import { WarningNote } from '@/components/ui/warningNote';
 
 const DEFAULT_TEAMS = 2;
 
-const canReceive = (match: DisciplineMatch<DisciplineWithUsage>) => !match.aboveLevel;
+const BLOCK_COPY = { open: 'Já propôs esta demanda', refused: 'A organização já recusou esta turma' } as const;
+type Block = keyof typeof BLOCK_COPY | undefined;
 
 interface DisciplineOptionProps {
   match: DisciplineMatch<DisciplineWithUsage>;
   demand: Demand;
+  /** Por que esta turma não pode propor de novo. */
+  block: Block;
   selected: boolean;
   name: string;
   onSelect: () => void;
 }
 
-const DisciplineOption = ({ match, demand, selected, name, onSelect }: DisciplineOptionProps) => {
+const DisciplineOption = ({ match, demand, block, selected, name, onSelect }: DisciplineOptionProps) => {
   const { discipline } = match;
   // Turma abaixo do nível pedido não pode receber (RN-03).
-  const blocked = !canReceive(match);
+  const blocked = match.aboveLevel || Boolean(block);
   return (
     <label
       className={cn(
@@ -53,67 +59,70 @@ const DisciplineOption = ({ match, demand, selected, name, onSelect }: Disciplin
         </span>
         <span className="mt-0.5 block text-small text-ink-2">
           Cobre {match.covered.length} de {demand.skills.length} competências ·{' '}
-          {match.aboveLevel ? `Acima do ${LEVEL_COPY[discipline.level].label.toLowerCase()}` : projectsLabel(discipline)}
+          {block ? BLOCK_COPY[block] : match.aboveLevel ? `Acima do ${LEVEL_COPY[discipline.level].label.toLowerCase()}` : projectsLabel(discipline)}
         </span>
       </span>
     </label>
   );
 };
 
-/** O que muda depois de confirmar. Dito antes, para a decisão não ter surpresa. */
+/** O que acontece depois de enviar. Dito antes, para a decisão não ter surpresa. */
 const WhatHappensNext = ({ demand, calendar }: { demand: Demand; calendar: SemesterCalendar }) => (
   <div className="mt-6 rounded-md bg-canvas px-4 py-3.5">
-    <p className="text-small font-medium text-ink">Depois de confirmar</p>
+    <p className="text-small font-medium text-ink">Depois de enviar</p>
     <ol className="mt-2 list-decimal space-y-1 pl-4 text-small text-ink-2">
-      <li>O projeto é criado com o plano já escrito para você revisar.</li>
-      <li>{demand.organization.name} vê o projeto no portal dela e o contato do ponto focal aparece no projeto.</li>
+      <li>{demand.organization.name} vê seu nome, a turma, as equipes e a mensagem, e aceita ou recusa.</li>
+      <li>Se aceitar, vocês passam a ver o contato um do outro e o plano vem escrito para você revisar.</li>
       <li>Você tem até {formatShortDate(calendar.linkDeadline)} para registrar no SIGAA. Até lá, pode desistir.</li>
     </ol>
   </div>
 );
 
-interface AdoptDemandModalProps {
+interface ProposeDemandModalProps {
   demand: Demand;
   disciplines: DisciplineWithUsage[];
   calendar: SemesterCalendar;
-  /** Turma que já vem marcada, como a escolhida no Match Maker. Vale só se ela puder receber a demanda. */
+  /** Turma que já vem marcada, como a escolhida no Match Maker. Vale só se ela puder propor. */
   initialDisciplineId?: string;
-  /** Quem quiser conduzir a chegada ao projeto (a transição do Match Maker) recebe o projeto aqui; sem isso, o modal avisa e navega. */
-  onAdopted?: (project: Project) => void;
+  /** Quem quiser conduzir a chegada à proposta (a transição do Match Maker) a recebe aqui; sem isso, o modal avisa e navega. */
+  onProposed?: (project: Project) => void;
   onClose: () => void;
 }
 
-/** A decisão principal do produto: escolher a turma e confirmar. Sem disciplina, o cadastro acontece aqui mesmo. */
-export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDisciplineId, onAdopted, onClose }: AdoptDemandModalProps) => {
+/** A decisão principal do produto: escolher a turma e propor. Sem disciplina, o cadastro acontece aqui mesmo. */
+export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisciplineId, onProposed, onClose }: ProposeDemandModalProps) => {
   const navigate = useNavigate();
   const toast = useToast();
   const formId = useId();
-  const adopt = useAdoptDemand();
+  const propose = useProposeDemand();
   const createDiscipline = useCreateDiscipline();
+  const { data: projects = [] } = useProjects();
 
   const ranked = rankDisciplines(demand, disciplines);
-  const firstAvailable = ranked.find(canReceive);
-  const preferred = ranked.find((match) => match.discipline.id === initialDisciplineId && canReceive(match));
-  const [selectedId, setSelectedId] = useState((preferred ?? firstAvailable)?.discipline.id);
-  const [creating, setCreating] = useState(disciplines.length === 0);
-  const selectedMatch = ranked.find((match) => match.discipline.id === selectedId);
+  const blockOf = (match: DisciplineMatch<DisciplineWithUsage>) => proposalBlock(projects, demand.id, match.discipline.id);
+  const canPropose = (match: DisciplineMatch<DisciplineWithUsage>) => !match.aboveLevel && !blockOf(match);
+  const firstAvailable = ranked.find(canPropose);
+  const [chosenId, setChosenId] = useState(initialDisciplineId);
+  const selectedMatch = ranked.find((match) => match.discipline.id === chosenId && canPropose(match)) ?? firstAvailable;
   const selected = selectedMatch?.discipline;
-  // Cobertura baixa não bloqueia (regra 9): o docente pode levar, mas confirma que viu o aviso.
+  const [creating, setCreating] = useState(disciplines.length === 0);
+  // Cobertura baixa não bloqueia (regra 9): o docente pode propor, mas confirma que viu o aviso.
   const [acknowledged, setAcknowledged] = useState(false);
   const needsAck = Boolean(selectedMatch && !selectedMatch.fits);
   const teamLimit = selected ? maxTeams(selected) : 1;
   const [teams, setTeams] = useState(DEFAULT_TEAMS);
   const effectiveTeams = Math.min(teams, teamLimit);
+  const [message, setMessage] = useState('');
 
   const confirm = () => {
     if (!selected) return;
-    adopt.mutate(
-      { demandId: demand.id, disciplineId: selected.id, teams: effectiveTeams },
+    propose.mutate(
+      { demandId: demand.id, disciplineId: selected.id, teams: effectiveTeams, message },
       {
         onSuccess: (project) => {
-          if (onAdopted) return onAdopted(project);
-          toast.show('Projeto criado. Comece revisando o plano.');
-          navigate(paths.project(project.id, 'plano'));
+          if (onProposed) return onProposed(project);
+          toast.show('Proposta enviada. A resposta aparece aqui.');
+          navigate(paths.project(project.id));
         },
       },
     );
@@ -123,7 +132,7 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
     return (
       <Modal
         title="Cadastre a disciplina"
-        description={`Para levar "${demand.title}" para uma turma, primeiro diga qual turma é essa e o que ela trabalha.`}
+        description={`Para propor "${demand.title}", primeiro diga qual turma é essa e o que ela trabalha.`}
         size="lg"
         onClose={onClose}
         footer={
@@ -145,7 +154,7 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
           onSubmit={(values) =>
             createDiscipline.mutate(values, {
               onSuccess: (discipline) => {
-                setSelectedId(discipline.id);
+                setChosenId(discipline.id);
                 setCreating(false);
               },
             })
@@ -162,8 +171,8 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
 
   return (
     <Modal
-      title="Levar para uma disciplina"
-      description={`${demand.title}, de ${demand.organization.name}.`}
+      title="Propor para uma disciplina"
+      description={`${demand.title}, de ${demand.organization.name}. Nada fica reservado: outra turma também pode propor.`}
       onClose={onClose}
       footer={
         <DialogActions>
@@ -171,9 +180,9 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
             <CloseIcon size={20} />
             Cancelar
           </Button>
-          <Button variant="primary" size="xl" fullWidth disabled={!selected || (needsAck && !acknowledged) || adopt.isPending} onClick={confirm}>
-            <FolderIcon size={20} />
-            Criar projeto
+          <Button variant="primary" size="xl" fullWidth disabled={!selected || (needsAck && !acknowledged) || propose.isPending} onClick={confirm}>
+            <SendIcon size={20} />
+            Enviar proposta
           </Button>
         </DialogActions>
       }
@@ -186,17 +195,18 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
               key={match.discipline.id}
               match={match}
               demand={demand}
+              block={blockOf(match)}
               name={`${formId}-discipline`}
-              selected={match.discipline.id === selectedId}
+              selected={match.discipline.id === selected?.id}
               onSelect={() => {
-                setSelectedId(match.discipline.id);
+                setChosenId(match.discipline.id);
                 setAcknowledged(false);
               }}
             />
           ))}
         </div>
         {!firstAvailable && (
-          <p className="mt-2.5 text-small text-caution">Nenhuma turma pode receber esta demanda: estão abaixo do nível pedido. Ajuste uma disciplina ou cadastre outra.</p>
+          <p className="mt-2.5 text-small text-caution">Nenhuma turma pode propor esta demanda: já propuseram, foram recusadas ou estão abaixo do nível pedido. Cadastre outra disciplina.</p>
         )}
         <Button size="sm" className="mt-3" onClick={() => setCreating(true)}>
           <PlusIcon size={16} />
@@ -208,12 +218,12 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
         <WarningNote role="alert" title={`Esta demanda não serve para ${selectedMatch.discipline.name}`} className="mt-5">
           <p className="text-small text-ink-2">
             A turma cobre {selectedMatch.covered.length} de {demand.skills.length} competências pedidas
-            {selectedMatch.missing.length > 0 && ` e não trabalha ${joinWithAnd(selectedMatch.missing)}`}. Dá para levar, mas o resultado com a organização fica
+            {selectedMatch.missing.length > 0 && ` e não trabalha ${joinWithAnd(selectedMatch.missing)}`}. Dá para propor, mas o resultado com a organização fica
             por sua conta.
           </p>
           <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-small text-ink">
             <input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} className="mt-0.5 accent-accent" />
-            Entendo e quero levar para esta turma mesmo assim.
+            Entendo e quero propor para esta turma mesmo assim.
           </label>
         </WarningNote>
       )}
@@ -221,7 +231,7 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
       {selected && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-small font-medium text-ink-2">Equipes neste projeto</p>
+            <p className="text-small font-medium text-ink-2">Equipes nesta proposta</p>
             <p className="text-small text-ink-3">A turma forma até {pluralize(teamLimit, 'equipe', 'equipes')}.</p>
           </div>
           <Stepper
@@ -235,11 +245,20 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
         </div>
       )}
 
+      <Field
+        label={`Mensagem para ${demand.organization.name}. Não é obrigatório`}
+        htmlFor={`${formId}-message`}
+        hint="Conte em poucas linhas o que a turma quer fazer. Ela lê antes de responder."
+        className="mt-6"
+      >
+        <Textarea id={`${formId}-message`} rows={3} maxLength={PROPOSAL_LIMITS.message} value={message} onChange={(event) => setMessage(event.target.value)} />
+      </Field>
+
       <WhatHappensNext demand={demand} calendar={calendar} />
 
-      {adopt.isError && (
+      {propose.isError && (
         <p role="alert" className="mt-4 text-small text-critical">
-          {adopt.error.message}
+          {propose.error.message}
         </p>
       )}
     </Modal>

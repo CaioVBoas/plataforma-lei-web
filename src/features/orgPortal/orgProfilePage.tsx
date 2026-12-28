@@ -50,7 +50,7 @@ const toInput = ({ organization, contact }: OrgProfile): OrgProfileInput => ({
 const GROUPS = {
   who: { title: 'Quem são vocês', hint: 'Aparece no perfil da organização e no detalhe de cada demanda.' },
   how: { title: 'Como trabalham com a turma', hint: 'O docente lê isso para saber se a rotina de vocês cabe na da disciplina.' },
-  focal: { title: 'Ponto focal', hint: 'Quem fala com o docente. Só quem leva a demanda vê o contato.' },
+  focal: { title: 'Ponto focal', hint: 'Quem fala com o docente. Só o docente cuja turma vocês aceitarem vê o contato.' },
   you: { title: 'Quem usa esta conta', hint: 'Seu nome e cargo aparecem nas respostas às perguntas dos docentes.' },
 };
 
