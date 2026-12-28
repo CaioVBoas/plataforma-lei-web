@@ -41,6 +41,9 @@ export interface OrganizationHistoryEntry {
   teacherName: string;
   /** Texto do encerramento do projeto (regra 10): o que ficou com a organização. */
   result: string;
+  adoption?: OutcomeAdoption;
+  /** A organização disse que recebeu. O recado dela não entra no histórico. */
+  deliveryConfirmed?: boolean;
 }
 
 export interface Organization extends OrganizationRef {
@@ -227,6 +230,10 @@ export interface Project {
   workload: WorkloadRow[];
   sigaaCode?: string;
   outcome?: ProjectOutcome;
+  /** Só depois do encerramento, quando a organização confirma que recebeu. */
+  deliveryConfirmedAt?: IsoDate;
+  /** O recado dela ao docente da turma. */
+  deliveryComment?: string;
 }
 
 export interface Account {

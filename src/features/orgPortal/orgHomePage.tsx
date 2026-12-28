@@ -9,7 +9,7 @@ import { StepCard } from '@/components/ui/stepCard';
 import { TutorialInvite } from '@/components/ui/tutorialInvite';
 import { WelcomeHero } from '@/components/ui/welcomeHero';
 import { daysBetween } from '@/domain/calendar';
-import { isOverdue, nextMilestone } from '@/domain/projectLifecycle';
+import { canConfirmDelivery, isOverdue, nextMilestone } from '@/domain/projectLifecycle';
 import type { IsoDate, OrgAccount } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { milestoneDateLine } from '@/features/projects/shared/utils/projectPresentation';
@@ -60,6 +60,8 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
     const next = nextMilestone(project.milestones);
     return next && ORG_FACING_MILESTONES.includes(next.id) && daysBetween(today, next.dueAt) <= MILESTONE_AHEAD_DAYS ? [{ project, milestone: next }] : [];
   });
+
+  const deliveries = projects.filter(canConfirmDelivery);
 
   return (
     <Page
@@ -114,16 +116,34 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
               to={paths.orgProjects}
               icon={<FolderIcon size={32} variant="duotone" />}
               title="Acompanhar projetos"
-              text={milestones.length > 0 ? 'Uma etapa com vocês está chegando.' : 'As turmas que trabalham com vocês.'}
-              badge={milestones.length > 0 ? String(milestones.length) : undefined}
+              text={
+                deliveries.length > 0
+                  ? 'Há entrega esperando a confirmação de vocês.'
+                  : milestones.length > 0
+                    ? 'Uma etapa com vocês está chegando.'
+                    : 'As turmas que trabalham com vocês.'
+              }
+              badge={deliveries.length + milestones.length > 0 ? String(deliveries.length + milestones.length) : undefined}
             />
           </li>
         </ul>
       </Section>
 
       <Section compact>
-        {waiting.length > 0 || milestones.length > 0 ? (
+        {waiting.length > 0 || milestones.length > 0 || deliveries.length > 0 ? (
           <ul className={cardGridClassName}>
+            {deliveries.map((project) => (
+              <li key={`delivery-${project.id}`}>
+                <StepCard
+                  to={paths.orgProject(project.id)}
+                  kind="Confirmar a entrega"
+                  tone="accent"
+                  title="Vocês receberam o resultado?"
+                  context={`${project.title} · ${project.disciplineName}`}
+                  when={`Projeto concluído em ${project.semester}`}
+                />
+              </li>
+            ))}
             {waiting.slice(0, RECENT_ON_HOME).map((demand) => (
               <li key={demand.id}>
                 <OrgDemandCard demand={demand} />

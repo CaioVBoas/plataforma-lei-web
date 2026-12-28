@@ -17,7 +17,7 @@ import type { OrgProjectDetail } from '@/features/orgPortal/types';
  * numéricos e a adoção usa snake_case, então tudo passa por aqui antes de
  * chegar às telas, que trabalham com ids em texto e a adoção em kebab-case.
  */
-type ApiAdoption = 'in_use' | 'partial' | 'not_used';
+export type ApiAdoption = 'in_use' | 'partial' | 'not_used';
 
 interface ApiMilestone {
   step: MilestoneId;
@@ -31,6 +31,8 @@ interface ApiProposalState {
   message?: string | null;
   endedBy?: Party | null;
   endReason?: string | null;
+  deliveryConfirmedAt?: string | null;
+  deliveryComment?: string | null;
 }
 
 export interface ApiProject extends ApiProposalState {
@@ -63,7 +65,7 @@ export interface ApiOrgProject extends ApiProposalState {
   demand: { id: number; title: string };
 }
 
-const ADOPTION_FROM_API: Record<ApiAdoption, OutcomeAdoption> = {
+export const ADOPTION_FROM_API: Record<ApiAdoption, OutcomeAdoption> = {
   in_use: 'in-use',
   partial: 'partial',
   not_used: 'not-used',
@@ -93,11 +95,13 @@ export const outcomeToApi = (outcome: ProjectOutcome) => ({
   adoption: ADOPTION_TO_API[outcome.adoption],
 });
 
-const proposalState = ({ stage, message, endedBy, endReason }: ApiProposalState) => ({
+const proposalState = ({ stage, message, endedBy, endReason, deliveryConfirmedAt, deliveryComment }: ApiProposalState) => ({
   stage,
   ...(message && { message }),
   ...(endedBy && { endedBy }),
   ...(endReason && { endReason }),
+  ...(deliveryConfirmedAt && { deliveryConfirmedAt: toIsoDate(deliveryConfirmedAt) }),
+  ...(deliveryComment && { deliveryComment }),
 });
 
 export const projectFromApi = (project: ApiProject): Project => {

@@ -225,6 +225,8 @@ export const PROJECTS: Project[] = [
     ),
     workload: [],
     outcome: { summary: 'Painel de triagem em uso pela equipe do ambulatório desde janeiro.', adoption: 'in-use' },
+    deliveryConfirmedAt: '2025-12-15',
+    deliveryComment: 'O painel entrou na rotina da equipe. Obrigado à turma.',
   },
   {
     id: 'recife-2025-1',

@@ -16,6 +16,7 @@ import { demandCover } from '@/lib/covers';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 import { pluralize } from '@/utils/format';
+import { DeliveryConfirmation } from './components/deliveryConfirmation';
 import { WithdrawProject } from './components/withdrawProject';
 import type { OrgProjectDetail } from './types';
 import { useOrgProfile, useOrgProject } from './useOrgPortal';
@@ -68,6 +69,7 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
             <p className="text-small font-medium text-ink-3">O que ficou com vocês</p>
             <p className="mt-1.5 text-h4">{project.outcome.summary}</p>
             <p className="mt-1 text-small text-ink-2">{ADOPTION_COPY[project.outcome.adoption]}.</p>
+            <DeliveryConfirmation project={project} />
           </section>
         )
       )}

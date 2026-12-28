@@ -50,6 +50,8 @@ export interface OrgProjectSummary {
   endReason?: string;
   milestones: Milestone[];
   outcome?: ProjectOutcome;
+  deliveryConfirmedAt?: IsoDate;
+  deliveryComment?: string;
 }
 
 /** Antes do aceite a organização vê quem propõe e o que escreveu, sem contato. */

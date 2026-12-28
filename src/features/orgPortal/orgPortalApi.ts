@@ -136,3 +136,8 @@ export const withdrawFromProject = async ({ id, reason }: { id: string; reason?:
   if (mocksEnabled) return mockRequest(() => server.withdrawFromProject(id, reason));
   await apiClient.post(`/org-portal/projects/${id}/withdraw`, { reason: reason?.trim() || undefined });
 };
+
+export const confirmDelivery = async ({ id, comment }: { id: string; comment?: string }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.confirmDelivery(id, comment));
+  await apiClient.post(`/org-portal/projects/${id}/confirm-delivery`, { comment: comment?.trim() || undefined });
+};

@@ -118,6 +118,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF45 | Responder as perguntas dos docentes; a resposta aparece na hora para todos os docentes | Pronto |
 | RF46a | Demanda com mais de uma turma aceita: cartões lado a lado com estado, etapa, próximo prazo, equipes, entrega combinada e resultado | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF46 | Projetos da organização com as seis etapas contadas do lado dela, próximo passo, contato do docente e o resultado no encerramento, sem o plano nem as anotações do docente | Pronto |
+| RF46b | A organização confirma a entrega de um projeto encerrado, com recado opcional ao docente; o histórico mostra o resultado e a confirmação | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF47 | Perfil da organização editável (o mesmo que os docentes veem) e dados de quem usa a conta | Parcial: integrado à API (PLEI-40), falta conferir no navegador contra o backend real; o histórico com o CIn ainda vem vazio |
 | RF47a | Logo e capa enviadas pela organização, reduzidas no navegador; a logo aparece para os docentes na lista, no perfil e no cardápio | Parcial: gravadas pela API (PLEI-40) como imagem em texto; a lista dos docentes ainda é simulada |
 | RF49 | Como funciona da organização: caminho da demanda, seis etapas, regras e perguntas frequentes, interativo como o do docente | Pronto |

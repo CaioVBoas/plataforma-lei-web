@@ -19,7 +19,7 @@ import { normalizeText } from '@/utils/format';
 import { db, findOrThrow, NotFoundError, RuleError, type DemandRecord } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
 import { conversationOf, nextTime } from '@/domain/questions';
-import { isAccepted, isOngoing } from '@/domain/projectLifecycle';
+import { canConfirmDelivery, DELIVERY_COMMENT_LIMIT, isAccepted, isOngoing } from '@/domain/projectLifecycle';
 import { isLinkWindowOpen } from '@/domain/calendar';
 import { classLimitOf, isOnMenu, projectsOfDemand, projectsOfOrganization } from './demandView';
 import { endProposal, startProject } from './projects';
@@ -188,6 +188,8 @@ const toProjectSummary = (project: Project): OrgProjectSummary => ({
   endReason: project.endReason,
   milestones: project.milestones.map(({ note: _note, ...milestone }) => milestone),
   outcome: project.outcome,
+  deliveryConfirmedAt: project.deliveryConfirmedAt,
+  deliveryComment: project.deliveryComment,
 });
 
 const toProposalSummary = ({ id, demandId, disciplineName, semester, teams, createdAt, message }: Project): OrgProposalSummary => ({
@@ -441,3 +443,13 @@ export const acceptProposal = (id: string) => {
 export const refuseProposal = (id: string, reason?: string) => endProposal(findMyProposal(id), 'refuse', 'organization', reason);
 
 export const withdrawFromProject = (id: string, reason?: string) => endProposal(findMyProposal(id), 'withdraw', 'organization', reason);
+
+export const confirmDelivery = (id: string, comment?: string) => {
+  const project = findMyProposal(id);
+  if (!isAccepted(project)) throw new NotFoundError('Projeto não encontrado.');
+  if (project.deliveryConfirmedAt) throw new RuleError('A entrega deste projeto já foi confirmada.');
+  if (!canConfirmDelivery(project)) throw new RuleError('A entrega só pode ser confirmada depois que o projeto encerra.');
+  const note = comment?.trim();
+  if (note && note.length > DELIVERY_COMMENT_LIMIT) throw new RuleError(`O recado passa de ${DELIVERY_COMMENT_LIMIT} caracteres.`);
+  Object.assign(project, { deliveryConfirmedAt: db.calendar.today, deliveryComment: note || undefined });
+};
