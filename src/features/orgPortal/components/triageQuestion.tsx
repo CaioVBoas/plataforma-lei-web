@@ -9,8 +9,8 @@ import type { SubmissionReview } from '@/domain/types';
 import { readCopy, removeCopy, writeCopy } from '@/lib/typedCopy';
 import { cn } from '@/utils/cn';
 import { useAnswerTriage, useOrgAccount } from '../useOrgPortal';
-import { PERSONAL_DATA_WARNING } from '../utils/orgPresentation';
 import { AiNotice } from './aiNotice';
+import { ConsentBox } from './consentBox';
 
 /** A pergunta que falta para publicar, com a resposta logo embaixo. Enviar já manda a demanda de volta para a análise. */
 export const TriageQuestion = ({ demandId, review }: { demandId: string; review: SubmissionReview }) => {
@@ -19,6 +19,7 @@ export const TriageQuestion = ({ demandId, review }: { demandId: string; review:
   const owner = useOrgAccount().data?.organizationId ?? '';
   const [answer, setAnswer] = useState(() => readCopy<string>(copyKey, owner) ?? '');
   const [attempted, setAttempted] = useState(false);
+  const [consent, setConsent] = useState(false);
   const send = useAnswerTriage(() => {
     removeCopy(copyKey);
     toast.show('Resposta enviada. A demanda voltou para a análise.');
@@ -37,15 +38,15 @@ export const TriageQuestion = ({ demandId, review }: { demandId: string; review:
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setAttempted(true);
-    if (!answer.trim() || answer.trim().length > limit) return;
-    send.mutate({ demandId, answer });
+    if (!answer.trim() || answer.trim().length > limit || !consent) return;
+    send.mutate({ demandId, answer, consent });
   };
 
   return (
     <WarningNote title="Falta uma informação para publicar" className="mb-8">
       <p className="text-h4 text-ink">{review.note}</p>
       <form onSubmit={submit} noValidate className="mt-4">
-        <Field label="Sua resposta" htmlFor="resposta-analise" hint={`A resposta fica visível para os docentes. ${PERSONAL_DATA_WARNING}`} error={problem ?? send.error?.message}>
+        <Field label="Sua resposta" htmlFor="resposta-analise" error={problem ?? send.error?.message}>
           <Textarea
             id="resposta-analise"
             rows={3}
@@ -61,6 +62,9 @@ export const TriageQuestion = ({ demandId, review }: { demandId: string; review:
             {answer.length}/{limit}
           </p>
         )}
+        <div className="mt-4">
+          <ConsentBox checked={consent} onChange={setConsent} error={attempted && !consent ? 'Marque a caixa para enviar.' : undefined} />
+        </div>
         <Button type="submit" variant="primary" size="xl" className="mt-4 w-full sm:w-auto" disabled={send.isPending}>
           <SendIcon size={20} />
           {send.isPending ? 'Enviando' : 'Enviar resposta'}

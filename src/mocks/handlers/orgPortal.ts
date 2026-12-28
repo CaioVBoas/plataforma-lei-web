@@ -374,7 +374,8 @@ export const submitForReview = ({ consent, ...payload }: SubmitDemandPayload): D
 };
 
 /** A resposta fica guardada junto da pergunta, fora do texto da demanda, e a análise recomeça. */
-export const answerTriage = (id: string, answer: string) => {
+export const answerTriage = (id: string, answer: string, consent: boolean) => {
+  if (!consent) throw new RuleError('Marque a caixa de consentimento para enviar.');
   const submission = findMySubmission(id);
   const { review } = submission;
   if (submission.stage !== 'needs-changes' || !review || !isTriageQuestion(review)) throw new RuleError('Não há pergunta esperando resposta.');

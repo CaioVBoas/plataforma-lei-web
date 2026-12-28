@@ -90,9 +90,9 @@ export const submitForReview = async (payload: SubmitDemandPayload): Promise<Dem
 };
 
 /** Responde a pergunta da análise. A demanda volta para a análise. */
-export const answerTriage = async ({ demandId, answer }: { demandId: string; answer: string }): Promise<void> => {
-  if (mocksEnabled) return mockRequest(() => server.answerTriage(demandId, answer));
-  await apiClient.post(`/org-portal/demands/${demandId}/triage-answer`, { answer });
+export const answerTriage = async ({ demandId, answer, consent }: { demandId: string; answer: string; consent: boolean }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.answerTriage(demandId, answer, consent));
+  await apiClient.post(`/org-portal/demands/${demandId}/triage-answer`, { answer, consent });
 };
 
 export const deleteDraft = async (id: string): Promise<{ id: string }> => {
