@@ -55,7 +55,11 @@ export const AgreementPanel = ({ side, project, className }: AgreementPanelProps
                   panel={panel}
                   semester={semester}
                   done={done}
-                  reload={async () => (await query.refetch()).data}
+                  // Releitura que falha devolve os dados antigos: compará-los daria um conflito sem nada.
+                  reload={async () => {
+                    const { data, isError } = await query.refetch();
+                    return isError ? undefined : data;
+                  }}
                   onClose={() => setEditing(false)}
                 />
               ) : (

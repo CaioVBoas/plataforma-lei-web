@@ -36,9 +36,29 @@ interface QueryViewProps<Data> {
   children: (data: Data) => ReactNode;
 }
 
-/** Resolve carregamento e erro de uma query para que a página só trate o caso feliz. */
+/** Releitura que falhou com a tela já montada: avisa sem tirar o que a pessoa está vendo ou digitando. */
+const StaleNotice = ({ onRetry }: { onRetry: () => void }) => (
+  <div role="status" className="mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-small text-ink-2">
+    <span>Não deu para atualizar. O que está na tela pode estar desatualizado.</span>
+    <Button variant="plain" size="sm" onClick={onRetry}>
+      <UndoIcon size={16} />
+      Tentar de novo
+    </Button>
+  </div>
+);
+
+/**
+ * Resolve carregamento e erro de uma query para que a página só trate o caso
+ * feliz. O erro só toma a tela quando não há nada para mostrar.
+ */
 export const QueryView = <Data,>({ query, loadingLabel, children }: QueryViewProps<Data>) => {
   if (query.isPending) return <LoadingState label={loadingLabel} />;
-  if (query.isError || query.data === undefined) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
-  return <>{children(query.data)}</>;
+  if (query.data === undefined) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  // O aviso entra antes sem mudar o lugar do conteúdo, que assim não é montado de novo.
+  return (
+    <>
+      {query.isError && <StaleNotice onRetry={() => query.refetch()} />}
+      {children(query.data)}
+    </>
+  );
 };
