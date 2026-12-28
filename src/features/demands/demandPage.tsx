@@ -124,12 +124,12 @@ const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps
                 </SubBlock>
               )}
 
-              {scopeNote && (
-                <SubBlock title="O que cabe no semestre">
-                  <p className="text-body text-ink-2">{scopeNote}</p>
-                  <p className="mt-2 text-body text-ink-2">{SEMESTER_DELIVERY}</p>
-                </SubBlock>
-              )}
+              <SubBlock title="O que cabe no semestre">
+                <div className="space-y-2 text-body text-ink-2">
+                  {scopeNote && <p>{scopeNote}</p>}
+                  <p>{SEMESTER_DELIVERY}</p>
+                </div>
+              </SubBlock>
 
               {demand.constraints.length > 0 && (
                 <SubBlock title="Antes de aceitar">
