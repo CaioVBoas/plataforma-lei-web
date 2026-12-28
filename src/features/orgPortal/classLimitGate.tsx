@@ -102,11 +102,13 @@ const ClassLimitQuestion = () => {
 export const ClassLimitGate = () => {
   const { data: account, isPending, error, refetch } = useOrgAccount();
 
+  if (isPending) return <LoadingState />;
+  // Só o "false" bloqueia: se a resposta vier sem o campo (API ainda sem o limite), ninguém fica preso.
   if (account && account.classLimitDefined !== false) return <Outlet />;
 
   return (
     <GateShell>
-      {account ? <ClassLimitQuestion /> : isPending ? <LoadingState /> : <ErrorState error={error} onRetry={() => refetch()} />}
+      {account ? <ClassLimitQuestion /> : <ErrorState error={error} onRetry={() => refetch()} />}
     </GateShell>
   );
 };
