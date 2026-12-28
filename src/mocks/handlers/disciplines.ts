@@ -1,4 +1,4 @@
-import { occupiesSlot } from '@/domain/projectLifecycle';
+import { isOngoing } from '@/domain/projectLifecycle';
 import type { Discipline } from '@/domain/types';
 import type { DisciplineInput, DisciplineWithUsage } from '@/features/disciplines/types';
 import { normalizeText } from '@/utils/format';
@@ -9,7 +9,7 @@ const NOT_FOUND = 'Disciplina não encontrada.';
 
 export const withUsage = (discipline: Discipline): DisciplineWithUsage => ({
   ...discipline,
-  activeProjects: db.projects.filter((project) => project.disciplineId === discipline.id && occupiesSlot(project)).length,
+  activeProjects: db.projects.filter((project) => project.disciplineId === discipline.id && isOngoing(project)).length,
   isCurrent: discipline.semester === db.calendar.id,
 });
 

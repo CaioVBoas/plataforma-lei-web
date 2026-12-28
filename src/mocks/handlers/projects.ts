@@ -1,11 +1,12 @@
 import { daysBetween, isLinkWindowOpen } from '@/domain/calendar';
 import { maxTeams } from '@/domain/disciplineRules';
 import { isAboveLevel } from '@/domain/matching';
-import { buildMilestones, canWithdraw, emptyPlanSections, isPlanLocked, nextMilestone } from '@/domain/projectLifecycle';
+import { buildMilestones, canWithdraw, demandStatus, emptyPlanSections, isPlanLocked, nextMilestone } from '@/domain/projectLifecycle';
 import type { Project } from '@/domain/types';
 import type { AdoptDemandInput, CompleteMilestoneInput, UpdatePlanSectionInput } from '@/features/projects/shared/types';
 import { db, findOrThrow, RuleError } from '../db';
 import { generatePlan, generateWorkload } from '../seed/plans';
+import { projectsOfDemand } from './demandView';
 import { withUsage } from './disciplines';
 
 const NOT_FOUND = 'Projeto não encontrado.';
@@ -13,6 +14,12 @@ const NOT_FOUND = 'Projeto não encontrado.';
 export const listProjects = (): Project[] => db.projects;
 
 export const getProject = (id: string) => findOrThrow(db.projects, id, NOT_FOUND);
+
+/** A demanda sai do cardápio ou volta a ele conforme os projetos dela. */
+const syncDemandStatus = (demandId: string) => {
+  const demand = db.demands.find((candidate) => candidate.id === demandId);
+  if (demand) demand.status = demandStatus(projectsOfDemand(demandId));
+};
 
 /** Levar uma demanda livre para a disciplina: as regras 1, 3, 4 e 5 do docs/fluxos.md são checadas aqui. */
 export const adoptDemand = ({ demandId, disciplineId, teams }: AdoptDemandInput): Project => {
@@ -32,8 +39,11 @@ export const adoptDemand = ({ demandId, disciplineId, teams }: AdoptDemandInput)
 
   const { contact } = findOrThrow(db.organizations, demand.organization.id, 'Organização não encontrada.');
   const plan = generatePlan(demand.id);
+  // A demanda pode voltar a virar projeto no mesmo semestre: o segundo ganha um número no fim.
+  const baseId = `${demand.id}-${db.calendar.id.replace('.', '-')}`;
+  const id = db.projects.some((project) => project.id === baseId) ? `${baseId}-${projectsOfDemand(demand.id).length + 1}` : baseId;
   const project: Project = {
-    id: `${demand.id}-${db.calendar.id.replace('.', '-')}`,
+    id,
     demandId: demand.id,
     title: plan[0]?.text || demand.title,
     organization: demand.organization,
@@ -48,19 +58,18 @@ export const adoptDemand = ({ demandId, disciplineId, teams }: AdoptDemandInput)
     workload: generateWorkload(demand.id),
   };
 
-  demand.status = 'in-project';
-  demand.watching = false;
   db.projects.unshift(project);
+  syncDemandStatus(demand.id);
+  demand.watching = false;
   return project;
 };
 
-/** Regra 7: desistir só antes do registro no SIGAA, e a demanda volta para o cardápio. */
+/** Regra 7: desistir só antes do registro no SIGAA. Sem outro projeto em aberto, a demanda volta ao cardápio. */
 export const withdrawProject = (id: string) => {
   const project = getProject(id);
   if (!canWithdraw(project)) throw new RuleError('Depois do registro no SIGAA não é possível desistir pela plataforma.');
-  const demand = db.demands.find((candidate) => candidate.id === project.demandId);
-  if (demand) demand.status = 'open';
   db.projects = db.projects.filter((candidate) => candidate.id !== id);
+  syncDemandStatus(project.demandId);
 };
 
 export const updatePlanSection = ({ projectId, sectionIndex, text }: UpdatePlanSectionInput): Project => {
@@ -113,5 +122,6 @@ export const completeMilestone = ({ projectId, milestoneId, doneAt = db.calendar
 
   next.doneAt = doneAt;
   if (note?.trim()) next.note = note.trim();
+  if (milestoneId === 'closing') syncDemandStatus(project.demandId);
   return project;
 };

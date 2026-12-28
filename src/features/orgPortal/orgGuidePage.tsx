@@ -21,6 +21,8 @@ const goTo = (to: string, label: string) => (
 const useJourney = (): GuideStep[] => {
   const { data: demands = [] } = useOrgDemands();
   const reached = (...stages: OrgDemandStage[]) => demands.some((demand) => stages.includes(demand.stage));
+  // Demanda que voltou ao cardápio depois de um projeto já percorreu o caminho até o fim.
+  const finished = reached('done') || demands.some((demand) => demand.stage === 'open' && demand.projectIds.length > 0);
   return [
     {
       title: 'Contem o problema',
@@ -37,18 +39,18 @@ const useJourney = (): GuideStep[] => {
       title: 'Um docente escolhe',
       text: 'Docentes do CIn veem a demanda, podem perguntar antes de decidir e quem se interessa leva direto para a turma.',
       aside: goTo(paths.orgDemands('cardapio'), 'No cardápio'),
-      done: reached('in-project', 'done'),
+      done: finished || reached('in-project'),
     },
     {
       title: 'A turma trabalha com vocês',
       text: 'Vocês recebem o contato do docente e combinam tudo na reunião de abertura. Durante o semestre, há uma entrega parcial e uma final.',
       aside: goTo(paths.orgProjects, 'Projetos'),
-      done: reached('in-project', 'done'),
+      done: finished || reached('in-project'),
     },
     {
       title: 'O resultado fica com vocês',
       text: 'No fim, o docente conta o que ficou com vocês. O texto entra no perfil da organização, para a próxima turma não começar do zero.',
-      done: reached('done'),
+      done: finished,
     },
   ];
 };

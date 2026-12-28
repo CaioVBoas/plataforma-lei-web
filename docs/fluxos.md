@@ -16,7 +16,7 @@ A versão anterior tinha cinco objetos com ciclos próprios: demanda, reserva, p
 
 | Objeto | O que é | Estados |
 | --- | --- | --- |
-| **Demanda** | Problema publicado por uma organização | Livre ou Em projeto |
+| **Demanda** | Problema publicado por uma organização, que pode ter vários projetos ao longo do tempo | Livre ou Em projeto |
 | **Disciplina** | Turma que o docente leciona no semestre | Semestre atual ou anterior |
 | **Projeto** | Uma demanda levada para uma disciplina | Planejamento, Em andamento, Concluído |
 
@@ -52,7 +52,7 @@ Só a próxima etapa pendente tem ação. As outras mostram a data prevista ou a
 
 1. **Levar é direto.** Demanda livre vai para a turma na mesma hora, sem guardar antes. Se dois docentes tentarem levar a mesma, o primeiro fica com ela e o segundo é avisado.
 2. **Demanda com outra turma pode voltar.** Quem abre a demanda que está em projeto de outro docente pode pedir aviso para quando ela voltar a ficar livre.
-3. **Uma demanda, um projeto.** Ao ser levada para uma disciplina, a demanda sai do cardápio de todo mundo.
+3. **Um projeto em aberto por demanda.** Ao ser levada para uma disciplina, a demanda sai do cardápio de todo mundo. Quando o projeto encerra, ela volta ao cardápio e pode virar outro projeto; os anteriores continuam guardados. A regra está em `demandStatus` (`src/domain/projectLifecycle.ts`) e o limite de turmas (PLEI-74) vai trocá-la.
 4. **Só disciplinas do semestre atual** recebem demandas. Uma turma pode ter vários projetos; não há limite por turma.
 5. **Existe prazo de vinculação.** Depois do prazo do semestre, nenhuma demanda nova entra em disciplina deste semestre.
 6. **O contato da organização só aparece depois** que a demanda vira projeto. Antes disso, o docente vê quem é a organização e como ela trabalha, mas não o e-mail ou o telefone.
@@ -167,7 +167,7 @@ Na página da disciplina, a seção Docentes mostra quem divide a turma. O docen
 4. **Ajuste pedido.** O L.E.I. pode devolver a demanda com um pedido. O pedido aparece no topo do detalhe e do formulário; a organização ajusta e reenvia.
 5. **Aprovada**, a demanda entra no cardápio. Altura do curso e o recorte do semestre são escritos na triagem; o "O que ajudaria ao fim do semestre" da organização é a base do recorte.
 
-Os estados que a organização vê, do envio ao fim: Rascunho, Na triagem do L.E.I., Ajuste pedido, No cardápio, Em projeto e Concluída. O detalhe mostra esse caminho numa linha de cinco passos.
+Os estados que a organização vê: Rascunho, Na triagem do L.E.I., Ajuste pedido, No cardápio, Em projeto e Concluída (o projeto antigo cuja demanda saiu da plataforma). O detalhe mostra esse caminho numa linha de cinco passos.
 
 ### F9. A organização responde os docentes
 
@@ -175,7 +175,7 @@ As perguntas que os docentes fazem na demanda (regra 12) chegam no portal da org
 
 ### F10. A organização acompanha o projeto
 
-Quando um docente leva a demanda para uma disciplina, ela vira projeto e aparece em Projetos: disciplina, docente, semestre, equipes, o próximo passo contado do lado da organização e as seis etapas com a data feita ou prevista. O contato do docente (e-mail, telefone se ele informou, colegas que dividem a disciplina) fica na coluna lateral. As anotações das etapas e o plano do SIGAA são do docente e não aparecem. No encerramento, o resultado e se a organização usa a entrega aparecem em "O que ficou com vocês".
+Uma demanda pode acumular projetos. Com um só, o cartão e o detalhe da demanda levam direto a ele; com mais de um, o detalhe lista todos em "Projetos desta demanda". Quando um docente leva a demanda para uma disciplina, ela vira projeto e aparece em Projetos: disciplina, docente, semestre, equipes, o próximo passo contado do lado da organização e as seis etapas com a data feita ou prevista. O contato do docente (e-mail, telefone se ele informou, colegas que dividem a disciplina) fica na coluna lateral. As anotações das etapas e o plano do SIGAA são do docente e não aparecem. No encerramento, o resultado e se a organização usa a entrega aparecem em "O que ficou com vocês".
 
 ### F11. O perfil da organização
 

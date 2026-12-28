@@ -16,7 +16,11 @@ export interface DemandGuidance {
  * acontecendo, se precisa de alguma coisa de vocês e qual botão apertar.
  */
 export const demandGuidance = (demand: OrgDemandSummary): DemandGuidance => {
-  const detail = demand.archived && demand.projectId ? paths.orgProject(demand.projectId) : paths.orgDemand(demand.id);
+  // Com um projeto só, o botão vai direto a ele; com vários, à tela que os lista.
+  const onlyProject = demand.projectIds.length === 1 ? demand.projectIds[0] : undefined;
+  const several = demand.projectIds.length > 1;
+  const detail = demand.archived ? (onlyProject ? paths.orgProject(onlyProject) : paths.orgProjects) : paths.orgDemand(demand.id);
+  const toProjects = onlyProject ? paths.orgProject(onlyProject) : detail;
   const questions = demand.unanswered;
 
   switch (demand.stage) {
@@ -53,13 +57,13 @@ export const demandGuidance = (demand: OrgDemandSummary): DemandGuidance => {
       return {
         now: 'Uma turma está trabalhando nesta demanda. Acompanhem as etapas do projeto.',
         yourTurn: false,
-        action: { label: 'Acompanhar o projeto', to: demand.projectId ? paths.orgProject(demand.projectId) : detail, icon: 'follow' },
+        action: { label: several ? 'Ver os projetos' : 'Acompanhar o projeto', to: toProjects, icon: 'follow' },
       };
     default:
       return {
         now: 'Projeto concluído. O resultado ficou registrado no perfil de vocês.',
         yourTurn: false,
-        action: { label: 'Ver o resultado', to: demand.projectId ? paths.orgProject(demand.projectId) : detail, icon: 'done' },
+        action: { label: several ? 'Ver os resultados' : 'Ver o resultado', to: toProjects, icon: 'done' },
       };
   }
 };

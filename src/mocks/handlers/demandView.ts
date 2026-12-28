@@ -14,3 +14,7 @@ export const forTeacher = ({ invitation, ...demand }: Demand): Demand => {
     ...(mine ? { invitation } : {}),
   };
 };
+
+/** Os projetos de uma demanda, o mais recente primeiro. */
+export const projectsOfDemand = (demandId: string) =>
+  db.projects.filter((project) => project.demandId === demandId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));

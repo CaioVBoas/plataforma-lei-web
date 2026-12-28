@@ -129,7 +129,7 @@ Cada regra do `fluxos.md` foi testada direto no backend simulado, incluindo os c
 | --- | --- | --- |
 | 1. Levar é direto; o primeiro fica com a demanda | Levar demanda que já está em projeto é recusado | Parcial: falta conferir no navegador |
 | 2. Aviso para demanda de outra turma | Ligar o aviso só vale para demanda em projeto de outro docente; desligar vale sempre | Parcial: falta conferir no navegador |
-| 3. Uma demanda, um projeto | A demanda levada sai do cardápio de todos | Pronto |
+| 3. Um projeto em aberto por demanda | A demanda levada sai do cardápio de todos e volta quando o projeto encerra; a organização vê todos os projetos dela | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | 4. Só semestre atual, sem limite de projetos por turma | Disciplina antiga recusada; equipes precisam caber na turma | Parcial: falta conferir no navegador |
 | 5. Prazo de vinculação | Depois do prazo, levar é recusado | Pronto |
 | 6. Contato só depois do projeto | Organização sem projeto não entrega contato | Pronto |

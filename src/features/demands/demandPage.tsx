@@ -6,9 +6,11 @@ import { UnderlineTabs } from '@/components/ui/underlineTabs';
 import { useTabParam } from '@/hooks/useTabParam';
 import { ArrowUpRightIcon } from '@/components/ui/icons';
 import { rankDisciplines } from '@/domain/matching';
-import type { SemesterCalendar } from '@/domain/types';
+import { isOngoing } from '@/domain/projectLifecycle';
+import type { Project, SemesterCalendar } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useCurrentDisciplines } from '@/features/disciplines/useDisciplines';
+import { useProjects } from '@/features/projects/shared/hooks/useProjects';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { CoverBanner } from '@/components/ui/coverBanner';
 import { demandCover } from '@/lib/covers';
@@ -33,7 +35,14 @@ const SubBlock = ({ title, children }: { title: string; children: ReactNode }) =
   </section>
 );
 
-const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; disciplines: DisciplineWithUsage[]; calendar: SemesterCalendar }) => {
+interface DemandViewProps {
+  detail: DemandDetail;
+  disciplines: DisciplineWithUsage[];
+  calendar: SemesterCalendar;
+  projects: Project[];
+}
+
+const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps) => {
   const [adopting, setAdopting] = useState(false);
   const [tab, setTab] = useTabParam(TABS);
   const { demand, organization } = detail;
@@ -41,12 +50,14 @@ const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; d
   const best = matches[0];
   const scope = SCOPE_COPY[demand.scopeFit];
   const cover = demandCover(demand.id, organization.id, organization.cover);
+  // O meu projeto pode já ter encerrado: aí a demanda está livre, ou com outra turma.
+  const isMyProject = projects.some((project) => project.id === detail.projectId && isOngoing(project));
 
   return (
     <Page
       title={demand.title}
       eyebrow={`${demand.organization.name} · ${demand.organization.type}`}
-      back={detail.projectId ? { to: paths.project(detail.projectId), label: 'Projeto' } : { to: paths.menu, label: 'Cardápio' }}
+      back={isMyProject && detail.projectId ? { to: paths.project(detail.projectId), label: 'Projeto' } : { to: paths.menu, label: 'Cardápio' }}
       subtitle={demand.problem}
     >
       {cover && <CoverBanner cover={cover} />}
@@ -114,7 +125,7 @@ const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; d
 
           {tab === 'competencias' && <SkillsCoverage skills={demand.skills} matches={matches} />}
 
-          {tab === 'perguntas' && <DemandQuestions demand={demand} isMyProject={Boolean(detail.projectId)} />}
+          {tab === 'perguntas' && <DemandQuestions demand={demand} isMyProject={isMyProject} />}
 
           {tab === 'inspiracao' && (
             <>
@@ -144,7 +155,7 @@ const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; d
         </div>
 
         <aside className="-order-1 lg:sticky lg:top-20 lg:order-none lg:self-start">
-          <DecisionPanel detail={detail} best={best} calendar={calendar} hasDisciplines={disciplines.length > 0} onAdopt={() => setAdopting(true)} />
+          <DecisionPanel detail={detail} isMyProject={isMyProject} best={best} calendar={calendar} hasDisciplines={disciplines.length > 0} onAdopt={() => setAdopting(true)} />
         </aside>
       </div>
 
@@ -158,12 +169,19 @@ export const DemandPage = () => {
   const demandQuery = useDemand(demandId);
   const disciplinesQuery = useCurrentDisciplines();
   const calendarQuery = useCalendar();
+  const projectsQuery = useProjects();
 
   return (
     <QueryView query={demandQuery}>
       {(detail) => (
         <QueryView query={disciplinesQuery}>
-          {(disciplines) => <QueryView query={calendarQuery}>{(calendar) => <DemandView detail={detail} disciplines={disciplines} calendar={calendar} />}</QueryView>}
+          {(disciplines) => (
+            <QueryView query={calendarQuery}>
+              {(calendar) => (
+                <QueryView query={projectsQuery}>{(projects) => <DemandView detail={detail} disciplines={disciplines} calendar={calendar} projects={projects} />}</QueryView>
+              )}
+            </QueryView>
+          )}
         </QueryView>
       )}
     </QueryView>
