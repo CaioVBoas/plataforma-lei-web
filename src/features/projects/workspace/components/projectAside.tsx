@@ -28,7 +28,7 @@ const TeamCard = ({ project }: { project: Project }) => {
   const students = discipline ? Math.min(discipline.students, project.teams * discipline.teamSize) : 0;
 
   return (
-    <SideCard title="Turma no projeto">
+    <SideCard title={project.stage === 'registered' ? 'Turma no projeto' : 'Turma na proposta'}>
       <Link to={paths.discipline(project.disciplineId)} className="text-body font-semibold text-ink hover:text-brand-strong">
         {project.disciplineName}
       </Link>

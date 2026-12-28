@@ -73,12 +73,12 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
-          <p className="mb-6 text-small text-ink-2">As mesmas seis etapas de todo projeto. O docente registra cada uma; vocês acompanham por aqui.</p>
+          <p className="mb-6 text-small text-ink-2">São sempre seis etapas. O docente registra cada uma; vocês acompanham por aqui.</p>
           <MilestoneTimeline milestones={project.milestones} today={today} copy={ORG_MILESTONE_COPY} />
         </div>
 
         <aside className="flex flex-col gap-5 lg:sticky lg:top-20 lg:self-start">
-          <SideCard title="Turma no projeto">
+          <SideCard title={project.stage === 'registered' ? 'Turma no projeto' : 'Turma aceita'}>
             <dl>
               <SideFact label="Disciplina">{project.disciplineName}</SideFact>
               <SideFact label="Equipes">{pluralize(project.teams, 'equipe', 'equipes')}</SideFact>

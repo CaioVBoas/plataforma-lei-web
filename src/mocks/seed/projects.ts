@@ -160,12 +160,12 @@ export const PROJECTS: Project[] = [
     createdAt: '2026-08-22',
     stage: 'sent',
   }),
-  // Uma recusa e uma desistência, na mesma demanda.
+  // Uma recusa e uma desistência, também com o Hospital das Clínicas.
   proposal({
-    id: 'recife-es1-2026-2',
-    demandId: 'recife',
-    title: 'Ocorrências de campo em papel',
-    organization: { id: 'prefeitura-do-recife', name: 'Prefeitura do Recife', type: 'Órgão público' },
+    id: 'hc-farmacia-es1-2026-2',
+    demandId: 'hc-farmacia',
+    title: 'Fila da farmácia de alto custo',
+    organization: { id: 'hospital-das-clinicas', name: 'Hospital das Clínicas', type: 'Órgão público' },
     disciplineId: 'es1',
     disciplineName: 'Engenharia de Software 1',
     teams: 1,
@@ -175,10 +175,10 @@ export const PROJECTS: Project[] = [
     endReason: 'Precisamos de uma turma que também construa a aplicação.',
   }),
   proposal({
-    id: 'recife-ds-2026-2',
-    demandId: 'recife',
-    title: 'Ocorrências de campo em papel',
-    organization: { id: 'prefeitura-do-recife', name: 'Prefeitura do Recife', type: 'Órgão público' },
+    id: 'hc-ds-2026-2',
+    demandId: 'hc',
+    title: 'Fila de consultas do interior',
+    organization: { id: 'hospital-das-clinicas', name: 'Hospital das Clínicas', type: 'Órgão público' },
     disciplineId: 'ds',
     disciplineName: 'Desenvolvimento de Software',
     teams: 1,

@@ -51,7 +51,7 @@ export const OrgProjectCard = ({ project, today }: { project: OrgProjectSummary;
         </p>
         <Link to={paths.orgProject(project.id)} className={cn(buttonClassName({ variant: 'secondary', size: 'xl', fullWidth: true }), 'mt-4')}>
           <FolderIcon size={20} />
-          Abrir o projeto
+          Abrir
         </Link>
       </div>
     </article>

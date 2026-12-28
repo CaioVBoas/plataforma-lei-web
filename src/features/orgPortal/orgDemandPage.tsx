@@ -193,7 +193,7 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   // Fica junto da ação principal: responder uma pergunta não esconde o projeto.
   const projectLink = single && (
     <Link to={paths.orgProject(single.id)} className={buttonClassName({ variant: 'secondary', fullWidth: true })}>
-      {isOngoing(single) ? 'Acompanhar o projeto' : 'Ver o resultado'}
+      {isOngoing(single) ? 'Acompanhar a turma' : 'Ver o resultado'}
       <ArrowRightIcon size={16} />
     </Link>
   );

@@ -74,7 +74,7 @@ export const demandGuidance = (demand: OrgDemandSummary): DemandGuidance => {
       return {
         now: 'Uma turma está com vocês nesta demanda. Acompanhem as etapas.',
         yourTurn: false,
-        action: { label: several ? 'Ver os projetos' : 'Acompanhar o projeto', to: toProjects, icon: 'follow' },
+        action: { label: several ? 'Ver as turmas' : 'Acompanhar a turma', to: toProjects, icon: 'follow' },
       };
     default:
       return {

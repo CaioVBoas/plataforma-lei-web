@@ -167,7 +167,13 @@ export const completeMilestone = ({ projectId, milestoneId, doneAt = db.calendar
     });
   }
 
-  if (milestoneId === 'sigaa' && sigaaCode?.trim()) project.sigaaCode = sigaaCode.trim();
+  if (milestoneId === 'sigaa') {
+    // O registro transforma a proposta em projeto: o plano trava e ninguém mais desiste.
+    const stage = transition(project.stage, 'register', 'teacher');
+    if (!stage) throw new RuleError('Este projeto já está registrado no SIGAA.');
+    project.stage = stage;
+    if (sigaaCode?.trim()) project.sigaaCode = sigaaCode.trim();
+  }
 
   next.doneAt = doneAt;
   if (note?.trim()) next.note = note.trim();

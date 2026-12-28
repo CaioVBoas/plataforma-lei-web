@@ -79,6 +79,6 @@ export const isOverdue = (milestone: Milestone, today: IsoDate) => !milestone.do
 export const canWithdraw = ({ stage }: Pick<Project, 'stage'>, by: Party) => Boolean(transition(stage, 'withdraw', by));
 
 /** Regra 8: o plano registrado é o texto oficial. */
-export const isPlanLocked = (project: Pick<Project, 'milestones'>) => isDone(project.milestones, 'sigaa');
+export const isPlanLocked = ({ stage }: Pick<Project, 'stage'>) => stage === 'registered';
 
 export const emptyPlanSections = (project: Pick<Project, 'plan'>) => project.plan.filter((section) => !section.text.trim());
