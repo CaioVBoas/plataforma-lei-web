@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import cinPhoto from '@/assets/portal/inicio/cin.webp';
-import { LoadingState } from '@/components/feedback/queryStates';
+import { PendingState } from '@/components/feedback/queryStates';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { MascotInvite } from '@/components/ui/mascotInvite';
 import { EmptyState } from '@/components/ui/emptyState';
@@ -94,16 +94,18 @@ const semesterLine = (calendar: SemesterCalendar, disciplines: DisciplineWithUsa
 };
 
 const HomeContent = ({ account, calendar }: { account: Account; calendar: SemesterCalendar }) => {
-  const { agenda } = useAgenda();
-  const { data: disciplines } = useCurrentDisciplines();
-  const { data: demands } = useMenu();
+  const { agenda, queries: agendaQueries } = useAgenda();
+  const disciplinesQuery = useCurrentDisciplines();
+  const menuQuery = useMenu();
+  const disciplines = disciplinesQuery.data;
+  const demands = menuQuery.data;
   const firstName = account.name.split(' ')[0];
   const update = useUpdateAccount();
 
   if (!agenda || !disciplines || !demands) {
     return (
       <Page title={`Olá, ${firstName}`}>
-        <LoadingState />
+        <PendingState queries={[...agendaQueries, disciplinesQuery, menuQuery]} />
       </Page>
     );
   }
@@ -169,8 +171,10 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
 };
 
 export const HomePage = () => {
-  const { data: account } = useAccount();
-  const { data: calendar } = useCalendar();
-  if (!account || !calendar) return <LoadingState />;
+  const accountQuery = useAccount();
+  const calendarQuery = useCalendar();
+  const account = accountQuery.data;
+  const calendar = calendarQuery.data;
+  if (!account || !calendar) return <PendingState queries={[accountQuery, calendarQuery]} />;
   return <HomeContent account={account} calendar={calendar} />;
 };

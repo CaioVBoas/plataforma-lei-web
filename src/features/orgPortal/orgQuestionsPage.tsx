@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { LoadingState } from '@/components/feedback/queryStates';
+import { PendingState } from '@/components/feedback/queryStates';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { EmptyState } from '@/components/ui/emptyState';
 import { FilterBar } from '@/components/ui/filterBar';
@@ -108,8 +108,10 @@ const SUBTITLE = 'Toque numa conversa para ler e responder.';
  * linha de filtros. No celular, a lista vem primeiro e a conversa abre por cima.
  */
 export const OrgQuestionsPage = () => {
-  const { data: demands } = useOrgQuestions();
-  const { data: calendar } = useCalendar();
+  const demandsQuery = useOrgQuestions();
+  const demands = demandsQuery.data;
+  const calendarQuery = useCalendar();
+  const calendar = calendarQuery.data;
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
 
@@ -128,7 +130,7 @@ export const OrgQuestionsPage = () => {
   if (!demands || !calendar) {
     return (
       <Page title={TITLE} subtitle={SUBTITLE}>
-        <LoadingState />
+        <PendingState queries={[demandsQuery, calendarQuery]} />
       </Page>
     );
   }

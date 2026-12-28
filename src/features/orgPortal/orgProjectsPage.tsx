@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { LoadingState } from '@/components/feedback/queryStates';
+import { PendingState } from '@/components/feedback/queryStates';
 import { cardGridClassName } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/emptyState';
 import { FilterBar } from '@/components/ui/filterBar';
@@ -33,15 +33,17 @@ const TITLE = 'Projetos';
 const SUBTITLE = 'As turmas que trabalham, ou já trabalharam, nos problemas de vocês.';
 
 export const OrgProjectsPage = () => {
-  const { data: projects } = useOrgProjects();
-  const { data: calendar } = useCalendar();
+  const projectsQuery = useOrgProjects();
+  const projects = projectsQuery.data;
+  const calendarQuery = useCalendar();
+  const calendar = calendarQuery.data;
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
 
   if (!projects || !calendar) {
     return (
       <Page title={TITLE} subtitle={SUBTITLE}>
-        <LoadingState />
+        <PendingState queries={[projectsQuery, calendarQuery]} />
       </Page>
     );
   }

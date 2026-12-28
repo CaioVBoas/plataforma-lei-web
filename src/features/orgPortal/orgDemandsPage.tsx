@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { LoadingState } from '@/components/feedback/queryStates';
+import { PendingState } from '@/components/feedback/queryStates';
 import { cardGridClassName } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/emptyState';
 import { FilterBar } from '@/components/ui/filterBar';
@@ -51,14 +51,15 @@ const SUBTITLE = 'Os problemas que vocês pediram para uma turma do CIn resolver
 
 export const OrgDemandsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: demands } = useOrgDemands();
+  const demandsQuery = useOrgDemands();
+  const demands = demandsQuery.data;
   const { data: calendar } = useCalendar();
   const [search, setSearch] = useState('');
 
   if (!demands) {
     return (
       <Page title={TITLE} subtitle={SUBTITLE}>
-        <LoadingState />
+        <PendingState queries={[demandsQuery]} />
       </Page>
     );
   }

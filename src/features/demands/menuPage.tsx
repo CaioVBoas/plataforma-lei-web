@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { PlusIcon, TrayIcon } from '@/components/ui/icons';
 import { Link, useSearchParams } from 'react-router-dom';
-import { LoadingState } from '@/components/feedback/queryStates';
+import { PendingState } from '@/components/feedback/queryStates';
 import { Button } from '@/components/ui/button';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { EmptyState } from '@/components/ui/emptyState';
@@ -30,9 +30,12 @@ export const MenuPage = () => {
   const scope: Scope = requested === 'todas' ? requested : 'turmas';
   const search = searchParams.get('busca') ?? '';
 
-  const { data: demands } = useMenu();
-  const { data: disciplines } = useCurrentDisciplines();
-  const { data: calendar } = useCalendar();
+  const demandsQuery = useMenu();
+  const demands = demandsQuery.data;
+  const disciplinesQuery = useCurrentDisciplines();
+  const disciplines = disciplinesQuery.data;
+  const calendarQuery = useCalendar();
+  const calendar = calendarQuery.data;
 
   // Filtro e busca moram na URL para que voltar do detalhe devolva o mesmo cardápio.
   // Parte sempre da URL mais recente, para trocar de aba e digitar logo em seguida não perder nada.
@@ -60,7 +63,7 @@ export const MenuPage = () => {
   if (!demands || !disciplines || !calendar) {
     return (
       <Page title={TITLE} subtitle={SUBTITLE}>
-        <LoadingState />
+        <PendingState queries={[demandsQuery, disciplinesQuery, calendarQuery]} />
       </Page>
     );
   }
