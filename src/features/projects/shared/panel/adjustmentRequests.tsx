@@ -58,8 +58,9 @@ export const AdjustmentRequests = ({ side, projectId, requests, editable }: Adju
       <ul className="flex flex-col gap-3">
         {ordered.map((request) => (
           <li key={request.id} className="rounded-lg border border-line p-4">
-            <p className={request.resolvedAt ? 'text-small font-semibold text-ink-3' : 'text-small font-semibold text-caution'}>
-              {request.resolvedAt ? `Resolvido em ${panelDay(request.resolvedAt)}` : 'Esperando o docente'} · pedido em {panelDay(request.createdAt)}
+            <p className={!request.resolvedAt && editable ? 'text-small font-semibold text-caution' : 'text-small font-semibold text-ink-3'}>
+              {request.resolvedAt ? `Resolvido em ${panelDay(request.resolvedAt)}` : editable ? 'Esperando o docente' : 'Ficou sem resolver'} · pedido em{' '}
+              {panelDay(request.createdAt)}
             </p>
             <p className="mt-1 text-body whitespace-pre-line text-ink">{request.text}</p>
             {side === 'teacher' && editable && !request.resolvedAt && (
