@@ -73,8 +73,12 @@ export const useUpdateOrgImages = () => {
   });
 };
 
-/** A análise roda sozinha no servidor: enquanto há demanda nela, a tela pergunta de novo, cada vez mais espaçado. */
-const TRIAGE_POLL_MS = [5_000, 30_000, 60_000];
+/**
+ * A análise roda sozinha no servidor e leva de 10 a 30 segundos: a tela pergunta
+ * de novo a cada 5 s nesse intervalo e, se demorar mais, cada vez mais espaçado.
+ */
+const FAST_POLLS = 6;
+const TRIAGE_POLL_MS = [...Array<number>(FAST_POLLS).fill(5_000), 30_000, 60_000];
 const pollsStartedAt = new WeakMap<object, number>();
 
 const triageInterval = (query: { state: { dataUpdateCount: number } }, inReview: boolean) => {
