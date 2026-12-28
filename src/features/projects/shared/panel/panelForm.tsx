@@ -88,7 +88,7 @@ export const PanelForm = ({ side, projectId, panel, semester, done, reload, onCl
                 <p className="font-semibold">{PANEL_FIELD_LABELS[field]} agora está assim:</p>
                 <p className="whitespace-pre-line">{panelValueText(field, saved[field])}</p>
                 {edits[field] !== undefined && edits[field] !== saved[field] && (
-                  <Button variant="secondary" size="sm" className="mt-1.5" onClick={() => keepNew(field)}>
+                  <Button variant="secondary" size="xl" className="mt-1.5 max-w-full" onClick={() => keepNew(field)}>
                     Ficar com este e apagar o meu
                   </Button>
                 )}
@@ -110,7 +110,8 @@ export const PanelForm = ({ side, projectId, panel, semester, done, reload, onCl
         </Field>
       ))}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      {/* As colunas saem do espaço do próprio formulário, que pode ser uma coluna estreita numa janela larga. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4">
         {DATE_FIELDS.map((field) => (
           <Field
             key={field}
