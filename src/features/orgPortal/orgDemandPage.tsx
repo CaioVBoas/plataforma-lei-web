@@ -244,12 +244,14 @@ const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
       </div>
       {isSubmission && detail.submission.stage === 'needs-changes' && detail.submission.review && <ReviewNote review={detail.submission.review} />}
 
+      {/* Fora das duas colunas: comparar pede a largura toda da página. */}
+      {!isSubmission && detail.projects.length > 1 && calendar && <ClassComparison projects={detail.projects} today={calendar.today} />}
+
       <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           {!isSubmission && detail.proposals.length > 0 && (
             <ProposalSection className="mb-10 scroll-mt-20" items={detail.proposals.map((proposal) => ({ proposal, demandTitle: detail.demand.title }))} />
           )}
-          {!isSubmission && detail.projects.length > 1 && calendar && <ClassComparison projects={detail.projects} today={calendar.today} />}
           <DemandFacts affectedPublic={draft.affectedPublic} meetingCadence={draft.meetingCadence} />
           <UnderlineTabs
             label="Sobre a demanda"

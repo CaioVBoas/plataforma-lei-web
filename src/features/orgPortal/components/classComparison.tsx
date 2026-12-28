@@ -13,7 +13,11 @@ import { pluralize } from '@/utils/format';
 import type { OrgProjectSummary } from '../types';
 import { ORG_MILESTONE_COPY } from '../utils/orgPresentation';
 
-/** As mesmas linhas na mesma ordem em todo cartão, para comparar de lado. */
+/**
+ * As mesmas linhas na mesma ordem em todo cartão. Cada cartão ocupa sete linhas
+ * da grade da lista (cabeçalho, cinco dados e botão), e é isso que as alinha
+ * entre as turmas vizinhas.
+ */
 const ClassCard = ({ project, today }: { project: OrgProjectSummary; today: IsoDate }) => {
   const stage = STAGE_COPY[projectStage(project)];
   const next = nextMilestone(project.milestones);
@@ -42,25 +46,25 @@ const ClassCard = ({ project, today }: { project: OrgProjectSummary; today: IsoD
   ];
 
   return (
-    <article className="flex h-full min-w-0 flex-col rounded-lg border border-line bg-surface p-6">
-      <div>
+    <article className="row-span-7 grid min-w-0 grid-rows-subgrid rounded-lg border border-line bg-surface p-6">
+      <header className="pb-4">
         <Tag pill tone={stage.tone}>
           {stage.label}
         </Tag>
-      </div>
-      <h3 className="mt-3 text-h4 font-semibold text-ink">{project.disciplineName}</h3>
-      <p className="mt-0.5 text-small text-ink-2">
-        {project.teacherName} · {project.semester}
-      </p>
-      <dl className="mt-4 mb-5 flex flex-col gap-3">
+        <h3 className="mt-3 text-h4 font-semibold text-ink">{project.disciplineName}</h3>
+        <p className="mt-0.5 text-small text-ink-2">
+          {project.teacherName} · {project.semester}
+        </p>
+      </header>
+      <dl className="row-span-5 grid grid-rows-subgrid">
         {rows.map(({ label, value }) => (
-          <div key={label} className="border-t border-line pt-3">
+          <div key={label} className="min-w-0 border-t border-line py-3">
             <dt className="text-caption text-ink-3">{label}</dt>
-            <dd className="mt-0.5 text-small whitespace-pre-line text-ink">{value}</dd>
+            <dd className="mt-0.5 text-small break-words whitespace-pre-line text-ink">{value}</dd>
           </div>
         ))}
       </dl>
-      <Link to={paths.orgProject(project.id)} className={cn(buttonClassName({ variant: 'secondary', size: 'xl', fullWidth: true }), 'mt-auto')}>
+      <Link to={paths.orgProject(project.id)} className={cn(buttonClassName({ variant: 'secondary', size: 'xl', fullWidth: true }), 'mt-2 self-end')}>
         <FolderIcon size={20} />
         Abrir
       </Link>
@@ -75,9 +79,9 @@ export const ClassComparison = ({ projects, today }: { projects: OrgProjectSumma
       As turmas desta demanda
     </h2>
     <p className="mb-4 text-small text-ink-2">Comparem o andamento e o que cada uma combinou de entregar.</p>
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-x-5">
       {projects.map((project) => (
-        <li key={project.id}>
+        <li key={project.id} className="row-span-7 mb-5 grid grid-rows-subgrid">
           <ClassCard project={project} today={today} />
         </li>
       ))}
