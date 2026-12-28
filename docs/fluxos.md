@@ -146,10 +146,10 @@ Depois do aceite: plano confirmado, reunião de abertura registrada e registro n
 Existe a partir do aceite e é o mesmo para os dois lados: o docente o vê na aba **Combinado** do projeto; a organização, na própria página da turma. Traz **o que entra neste semestre** (nasce do recorte da demanda), **o que a turma vai entregar** (até 2000 caracteres cada) e as datas da reunião de abertura, da entrega parcial e da entrega final, que são os prazos das etapas.
 
 - **Quem muda e quando.** Os dois lados mudam enquanto a turma está em negociação. O registro no SIGAA trava o combinado, que vira leitura com o histórico. O texto do SIGAA (aba Plano) é só do docente.
-- **Datas.** Dentro do semestre e em ordem. Etapa já feita não muda de data, e o prazo do SIGAA não se edita.
+- **Datas.** Dentro do semestre da turma e em ordem (de turma de outro semestre, quem confere o limite é a API). Etapa já feita não muda de data, e o prazo do SIGAA não se edita.
 - **Mudança dos dois lados ao mesmo tempo.** Quem salva sobre uma versão antiga não grava nada: a tela mostra o que o outro lado mudou e mantém o que a pessoa digitou, para salvar de novo ou ficar com o texto novo.
 - **Histórico.** Uma linha por campo alterado, com o antes, o depois, o dia e o lado (nunca o nome da pessoa).
-- **Pedido de ajuste.** A organização escreve o que precisa mudar (até 1000 caracteres), quantas vezes for preciso; o docente marca como resolvido. Pedido em aberto aparece no projeto do docente e não impede o registro, mas a janela de registro avisa antes.
+- **Pedido de ajuste.** A organização escreve o que precisa mudar (até 1000 caracteres), quantas vezes for preciso; o docente marca como resolvido. Pedido em aberto aparece no projeto do docente e não impede o registro, mas a janela de registro avisa antes. Depois do registro, ou se a organização sair da plataforma, o que ficou em aberto aparece como "Ficou sem resolver".
 
 As regras ficam em `src/domain/projectPanel.ts`.
 
