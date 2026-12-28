@@ -104,7 +104,7 @@ const FAQ: FaqItem[] = [
   {
     question: 'Quem lê o que escrevemos?',
     answer:
-      'Uma inteligência artificial, o Gemini, do Google, lê o texto antes de ele entrar no cardápio. Nenhuma pessoa revisa antes. Nesta fase de testes, usem só exemplos inventados.',
+      'O texto vai para o Gemini, do Google, uma inteligência artificial, antes de entrar no cardápio. Nesta fase de testes, o Google pode usá-lo para melhorar os serviços dele. Nenhuma pessoa revisa antes de publicar.',
   },
   {
     question: 'E se o problema envolver dados pessoais?',
