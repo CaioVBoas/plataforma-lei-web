@@ -82,4 +82,5 @@ export interface OrgSignupPayload {
   position: string;
   email: string;
   password: string;
+  acceptedTermsVersion: string;
 }

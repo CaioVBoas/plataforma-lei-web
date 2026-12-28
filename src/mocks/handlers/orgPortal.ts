@@ -17,6 +17,7 @@ import type {
 import { normalizeText } from '@/utils/format';
 import { db, findOrThrow, NotFoundError, RuleError } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
+import { checkTermsAcceptance } from './terms';
 import { conversationOf, nextTime } from '@/domain/questions';
 import { isOngoing } from '@/domain/projectLifecycle';
 import { projectsOfDemand } from './demandView';
@@ -76,6 +77,7 @@ const checkSignup = (payload: OrgSignupPayload) => {
   if (db.organizations.some((organization) => normalizeText(organization.name) === normalizeText(organizationName))) {
     throw new RuleError('Esta organização já tem cadastro. Peça a quem cadastrou para entrar, ou fale com o L.E.I.');
   }
+  checkTermsAcceptance(payload.acceptedTermsVersion);
 };
 
 /** Etapa 1 do cadastro: confere os dados e manda o código para o e-mail. */

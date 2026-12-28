@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useToast } from '@/components/feedback/toastContext';
-import { useForm, type FieldErrors, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form';
+import { useController, useForm, type Control, type FieldErrors, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,8 @@ import { problemsFrom, visibleError } from '@/utils/formProblems';
 import { ClassLimitField } from '@/features/orgPortal/components/classLimitField';
 import { OrgTypePicker } from '@/features/orgPortal/components/orgTypePicker';
 import { ORGANIZATION_TYPES } from '@/features/orgPortal/utils/orgPresentation';
+import { TermsField } from '@/features/legal/termsField';
+import { isTermsError, useTerms } from '@/features/legal/useTerms';
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/ui/icons';
 import type { CodeSent } from '@/mocks/handlers/access';
 import { paths } from '@/routes/paths';
@@ -31,6 +33,9 @@ const password = z
   .string()
   .min(8, 'A senha precisa de pelo menos 8 caracteres.')
   .refine((value) => /[a-zA-ZÀ-ÿ]/.test(value) && /\d/.test(value), 'Use letras e números na senha.');
+/** Desmarcada até a pessoa marcar: o valor é a versão dos termos aceita. */
+const acceptedTermsVersion = z.string().min(1, 'Marque a caixa para aceitar os termos de uso e a política de privacidade.');
+
 const samePassword = <T extends { password: string; confirm: string }>(values: T) => values.password === values.confirm;
 const SAME_PASSWORD = { message: 'As duas senhas não são iguais. Digite a mesma senha nos dois campos.', path: ['confirm'] };
 
@@ -45,6 +50,7 @@ const signupSchema = z
     department: z.string().trim().min(1, 'Escreva seu departamento. Ex.: Centro de Informática.'),
     password,
     confirm: z.string(),
+    acceptedTermsVersion,
   })
   .refine(samePassword, SAME_PASSWORD);
 
@@ -52,7 +58,7 @@ type SignupValues = z.infer<typeof signupSchema>;
 
 /** O erro do servidor vai para o campo de que ele fala; o resto fica acima do botão. */
 const serverErrorFor = (message: string | undefined, field: 'email' | 'organizationName' | 'general') => {
-  if (!message) return undefined;
+  if (!message || isTermsError(message)) return undefined;
   const about = /e-mail/i.test(message) ? 'email' : /organização já tem cadastro/i.test(message) ? 'organizationName' : 'general';
   return about === field ? message : undefined;
 };
@@ -189,14 +195,39 @@ const ConfirmEmailStep = ({
   </>
 );
 
+/**
+ * A caixa de aceite dos dois cadastros. Quando o servidor recusa o aceite, ela
+ * volta desmarcada, a versão é buscada de novo e a recusa aparece junto dela.
+ */
+const useTermsAcceptance = <Values extends { acceptedTermsVersion: string }>(control: Control<Values>, requests: { error: Error | null; reset: () => void }[]) => {
+  const { field } = useController({ control, name: 'acceptedTermsVersion' as Path<Values> });
+  const { refetch } = useTerms();
+
+  return {
+    field: {
+      ref: field.ref,
+      value: field.value as string,
+      onChange: (version: string) => {
+        requests.forEach((request) => request.reset());
+        field.onChange(version);
+      },
+    },
+    serverError: requests.map((request) => request.error?.message).find(isTermsError),
+    drop: () => {
+      field.onChange('');
+      refetch();
+    },
+  };
+};
+
 /** Os campos de uma fase, com espaço de sobra entre um e outro. */
 const PhaseFields = ({ children }: { children: ReactNode }) => <div className="flex flex-col gap-6">{children}</div>;
 
 const TEACHER_PHASES: Phase<SignupValues>[] = [
   { label: 'Seus dados', intro: 'Comece por quem você é na UFPE.', fields: ['name', 'email', 'department'] },
-  { label: 'Sua senha', intro: 'Crie a senha que você vai usar para entrar, junto com o e-mail.', fields: ['password', 'confirm'] },
+  { label: 'Sua senha', intro: 'Crie a senha que você vai usar para entrar, junto com o e-mail.', fields: ['password', 'confirm', 'acceptedTermsVersion'] },
 ];
-const TEACHER_LABELS = { name: 'Nome', email: 'E-mail institucional', department: 'Departamento', password: 'Senha', confirm: 'Repita a senha' };
+const TEACHER_LABELS = { name: 'Nome', email: 'E-mail institucional', department: 'Departamento', password: 'Senha', confirm: 'Repita a senha', acceptedTermsVersion: 'Aceite dos termos' };
 
 const TeacherSignup = () => {
   const navigate = useNavigate();
@@ -207,7 +238,7 @@ const TeacherSignup = () => {
   const form = useForm<SignupValues>({
     mode: 'onChange',
     resolver: zodResolver(signupSchema),
-    defaultValues: { name: '', email: '', department: 'Centro de Informática', password: '', confirm: '' },
+    defaultValues: { name: '', email: '', department: 'Centro de Informática', password: '', confirm: '', acceptedTermsVersion: '' },
   });
   const {
     register,
@@ -217,17 +248,27 @@ const TeacherSignup = () => {
   } = form;
 
   const payload = () => {
-    const { name, email, department, password: secret } = getValues();
-    return { name, email, department, password: secret };
+    const { confirm: _confirm, ...values } = getValues();
+    return values;
   };
   // Se o servidor recusar o e-mail, a pessoa volta para a fase dele, com o erro no campo.
   const requestCode = () =>
     sendCode.mutate(payload(), {
       onSuccess: setSent,
-      onError: (error) => serverErrorFor(error.message, 'email') && phases.setPhase(0),
+      onError: (error) => {
+        if (isTermsError(error.message)) askAgain();
+        else if (serverErrorFor(error.message, 'email')) phases.setPhase(0);
+      },
     });
   const phases = usePhases(form, TEACHER_PHASES, TEACHER_LABELS, requestCode);
   const total = TEACHER_PHASES.length + 1;
+  const terms = useTermsAcceptance(form.control, [sendCode, signup]);
+  // O aceite recusado volta para a última fase, com a caixa desmarcada.
+  function askAgain() {
+    terms.drop();
+    setSent(null);
+    phases.setPhase(total - 2);
+  }
 
   if (sent) {
     return (
@@ -244,6 +285,7 @@ const TeacherSignup = () => {
                 toast.show('Conta criada. Boas-vindas ao PLEI!');
                 navigate(paths.home, { replace: true });
               },
+              onError: (error) => isTermsError(error.message) && askAgain(),
             },
           )
         }
@@ -275,7 +317,10 @@ const TeacherSignup = () => {
             </Field>
           </>
         ) : (
-          <PasswordFields idPrefix="signup" register={register} value={watch('password')} confirm={watch('confirm')} attempted={attempted} invalid={{ password: Boolean(errors.password), confirm: Boolean(errors.confirm) }} />
+          <>
+            <PasswordFields idPrefix="signup" register={register} value={watch('password')} confirm={watch('confirm')} attempted={attempted} invalid={{ password: Boolean(errors.password), confirm: Boolean(errors.confirm) }} />
+            <TermsField {...terms.field} error={terms.serverError ?? (attempted ? errors.acceptedTermsVersion?.message : undefined)} />
+          </>
         )}
       </PhaseFields>
       <PhaseActions onBack={phase > 0 ? phases.back : undefined} pending={sendCode.isPending} isLast={phases.isLast} error={serverErrorFor(sendCode.error?.message, 'general')} />
@@ -298,6 +343,7 @@ const orgSignupSchema = z
     email: z.string().trim().min(1, 'Escreva seu e-mail.').email('Confira o e-mail: ele precisa ter @ e um ponto. Ex.: nome@organizacao.org.br'),
     password,
     confirm: z.string(),
+    acceptedTermsVersion,
   })
   .refine(samePassword, SAME_PASSWORD);
 
@@ -306,9 +352,9 @@ type OrgSignupValues = z.infer<typeof orgSignupSchema>;
 const ORG_PHASES: Phase<OrgSignupValues>[] = [
   { label: 'A organização', intro: 'Conte quem é a organização e onde ela atua.', fields: ['organizationName', 'organizationType', 'location', 'classLimit'] },
   { label: 'Quem cuida das demandas', intro: 'A pessoa que fala com os docentes. É ela quem entra na conta.', fields: ['name', 'position', 'email'] },
-  { label: 'Sua senha', intro: 'Crie a senha que você vai usar para entrar, junto com o e-mail.', fields: ['password', 'confirm'] },
+  { label: 'Sua senha', intro: 'Crie a senha que você vai usar para entrar, junto com o e-mail.', fields: ['password', 'confirm', 'acceptedTermsVersion'] },
 ];
-const ORG_LABELS = { organizationName: 'Nome da organização', location: 'Onde atua', classLimit: 'Turmas ao mesmo tempo', name: 'Seu nome', position: 'Seu cargo', email: 'E-mail', password: 'Senha', confirm: 'Repita a senha' };
+const ORG_LABELS = { organizationName: 'Nome da organização', location: 'Onde atua', classLimit: 'Turmas ao mesmo tempo', name: 'Seu nome', position: 'Seu cargo', email: 'E-mail', password: 'Senha', confirm: 'Repita a senha', acceptedTermsVersion: 'Aceite dos termos' };
 
 /** Cadastro da organização: quem ela é e quem vai cuidar das demandas, que vira o ponto focal. */
 const OrganizationSignup = () => {
@@ -320,7 +366,7 @@ const OrganizationSignup = () => {
   const form = useForm<OrgSignupValues>({
     mode: 'onChange',
     resolver: zodResolver(orgSignupSchema),
-    defaultValues: { organizationName: '', organizationType: ORGANIZATION_TYPES[1], location: '', classLimit: '', name: '', position: '', email: '', password: '', confirm: '' },
+    defaultValues: { organizationName: '', organizationType: ORGANIZATION_TYPES[1], location: '', classLimit: '', name: '', position: '', email: '', password: '', confirm: '', acceptedTermsVersion: '' },
   });
   const {
     register,
@@ -339,12 +385,20 @@ const OrganizationSignup = () => {
     sendCode.mutate(payload(), {
       onSuccess: setSent,
       onError: (error) => {
-        if (serverErrorFor(error.message, 'organizationName')) phases.setPhase(0);
+        if (isTermsError(error.message)) askAgain();
+        else if (serverErrorFor(error.message, 'organizationName')) phases.setPhase(0);
         else if (serverErrorFor(error.message, 'email')) phases.setPhase(1);
       },
     });
   const phases = usePhases(form, ORG_PHASES, ORG_LABELS, requestCode);
   const total = ORG_PHASES.length + 1;
+  const terms = useTermsAcceptance(form.control, [sendCode, signup]);
+  // O aceite recusado volta para a última fase, com a caixa desmarcada.
+  function askAgain() {
+    terms.drop();
+    setSent(null);
+    phases.setPhase(total - 2);
+  }
 
   if (sent) {
     return (
@@ -361,6 +415,7 @@ const OrganizationSignup = () => {
                 toast.show('Organização cadastrada. Boas-vindas ao PLEI!');
                 navigate(paths.orgHome, { replace: true });
               },
+              onError: (error) => isTermsError(error.message) && askAgain(),
             },
           )
         }
@@ -408,7 +463,10 @@ const OrganizationSignup = () => {
           </>
         )}
         {phase === 2 && (
-          <PasswordFields idPrefix="signup-org" register={register} value={watch('password')} confirm={watch('confirm')} attempted={attempted} invalid={{ password: Boolean(errors.password), confirm: Boolean(errors.confirm) }} />
+          <>
+            <PasswordFields idPrefix="signup-org" register={register} value={watch('password')} confirm={watch('confirm')} attempted={attempted} invalid={{ password: Boolean(errors.password), confirm: Boolean(errors.confirm) }} />
+            <TermsField {...terms.field} error={terms.serverError ?? (attempted ? errors.acceptedTermsVersion?.message : undefined)} />
+          </>
         )}
       </PhaseFields>
       <PhaseActions onBack={phase > 0 ? phases.back : undefined} pending={sendCode.isPending} isLast={phases.isLast} error={serverErrorFor(sendCode.error?.message, 'general')} />

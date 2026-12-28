@@ -11,6 +11,7 @@ import { RequireAuth } from './requireAuth';
 const LandingPage = lazyPage(() => import('@/features/landing/landingPage'), 'LandingPage');
 const SignupPage = lazyPage(() => import('@/features/auth/signupPage'), 'SignupPage');
 const LoginPage = lazyPage(() => import('@/features/auth/loginPage'), 'LoginPage');
+const LegalPage = lazyPage(() => import('@/features/legal/legalPage'), 'LegalPage');
 const HomePage = lazyPage(() => import('@/features/home/homePage'), 'HomePage');
 const GuidePage = lazyPage(() => import('@/features/guide/guidePage'), 'GuidePage');
 const MenuPage = lazyPage(() => import('@/features/demands/menuPage'), 'MenuPage');
@@ -43,6 +44,8 @@ export const AppRoutes = () => (
       <Route path={paths.landing} element={<LandingPage />} />
       <Route path={paths.login} element={<LoginPage />} />
       <Route path="/cadastro" element={<SignupPage />} />
+      <Route path={paths.terms} element={<LegalPage kind="terms" />} />
+      <Route path={paths.privacy} element={<LegalPage kind="privacy" />} />
 
       <Route element={<RequireAuth role="docente" />}>
         <Route element={<TeacherLayout />}>

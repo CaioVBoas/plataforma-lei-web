@@ -43,6 +43,7 @@ export const requestSignupCode = async (payload: SignupPayload): Promise<accessS
     email: payload.email,
     password: payload.password,
     department: payload.department,
+    acceptedTermsVersion: payload.acceptedTermsVersion,
   });
   return response.data;
 };
@@ -65,6 +66,7 @@ export const signup = async ({
     email: payload.email,
     password: payload.password,
     department: payload.department,
+    acceptedTermsVersion: payload.acceptedTermsVersion,
     code,
   });
   const role = apiRoleToUserRole(response.data.user.role);
@@ -106,6 +108,7 @@ export const requestOrgSignupCode = async (
     email: payload.email,
     password: payload.password,
     classLimit: payload.classLimit,
+    acceptedTermsVersion: payload.acceptedTermsVersion,
   });
   return response.data;
 };
@@ -133,6 +136,7 @@ export const signupOrganization = async ({
     email: payload.email,
     password: payload.password,
     classLimit: payload.classLimit,
+    acceptedTermsVersion: payload.acceptedTermsVersion,
     code,
   });
   const role = apiRoleToUserRole(response.data.user.role);

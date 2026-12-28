@@ -2,6 +2,7 @@ import type { Account } from '@/domain/types';
 import type { LoginPayload, SignupPayload } from '@/features/auth/types';
 import { db, RuleError } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
+import { checkTermsAcceptance } from './terms';
 
 const INSTITUTIONAL_EMAIL = /@(cin\.)?ufpe\.br$/i;
 
@@ -17,12 +18,13 @@ export const login = ({ email, password }: LoginPayload) => {
 const isInstitutional = (email: string) => INSTITUTIONAL_EMAIL.test(email.trim());
 
 /** As regras do cadastro do docente, conferidas antes de mandar o código e de novo ao criar a conta. */
-const checkSignup = ({ name, email, department, password }: SignupPayload) => {
+const checkSignup = ({ name, email, department, password, acceptedTermsVersion }: SignupPayload) => {
   if (!name.trim()) throw new RuleError('Informe seu nome.');
   if (!isInstitutional(email)) throw new RuleError('Use seu e-mail @ufpe.br ou @cin.ufpe.br.');
   if (isRegistered('docente', email)) throw new RuleError('Este e-mail já tem conta. Entre com ele ou use "Esqueci minha senha".');
   if (!department.trim()) throw new RuleError('Informe seu departamento.');
   checkPasswordRules(password);
+  checkTermsAcceptance(acceptedTermsVersion);
 };
 
 /** Etapa 1 do cadastro: confere os dados e manda o código para o e-mail institucional. */
