@@ -26,8 +26,9 @@ const useRereadOnError = () => {
 };
 
 /** Pedidos de ajuste que o docente ainda não marcou como resolvidos. Depois do registro, não há o que cobrar. */
-export const useOpenRequests = ({ id, stage }: Pick<Project, 'id' | 'stage'>) => {
-  const editable = panelAccess({ stage }) === 'edit';
+export const useOpenRequests = ({ id, stage, organizationDeparted }: Pick<Project, 'id' | 'stage' | 'organizationDeparted'>) => {
+  // De quem saiu da plataforma não se cobra resposta.
+  const editable = panelAccess({ stage }) === 'edit' && !organizationDeparted;
   const { data } = useProjectPanel('teacher', id, editable);
   return editable ? (data?.requests.filter((request) => !request.resolvedAt).length ?? 0) : 0;
 };

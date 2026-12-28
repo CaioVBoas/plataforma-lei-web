@@ -24,9 +24,12 @@ const INTRO: Record<Party, { edit: string; read: string }> = {
 
 interface AgreementPanelProps {
   side: Party;
-  project: Pick<Project, 'id' | 'stage' | 'milestones' | 'semester'>;
+  project: Pick<Project, 'id' | 'stage' | 'milestones' | 'semester' | 'organizationDeparted'>;
   className?: string;
 }
+
+/** De quem saiu não se espera mudança nem resposta. Só o docente chega a ler. */
+const DEPARTED_INTRO = 'A organização saiu da plataforma. Até o registro no SIGAA, você ainda pode mudar o combinado.';
 
 /** O combinado de uma turma aceita: ler, mudar, pedir ajuste e ver o que já mudou. */
 export const AgreementPanel = ({ side, project, className }: AgreementPanelProps) => {
@@ -47,7 +50,7 @@ export const AgreementPanel = ({ side, project, className }: AgreementPanelProps
           const values = panelValues(panel);
           return (
             <>
-              <p className="mb-4 text-small text-ink-2">{INTRO[side][editable ? 'edit' : 'read']}</p>
+              <p className="mb-4 text-small text-ink-2">{editable && project.organizationDeparted ? DEPARTED_INTRO : INTRO[side][editable ? 'edit' : 'read']}</p>
               {editing && calendar ? (
                 <PanelForm
                   side={side}
@@ -81,7 +84,7 @@ export const AgreementPanel = ({ side, project, className }: AgreementPanelProps
                   )}
                 </div>
               )}
-              <AdjustmentRequests side={side} projectId={project.id} requests={panel.requests} editable={editable} />
+              <AdjustmentRequests side={side} projectId={project.id} requests={panel.requests} editable={editable} organizationDeparted={project.organizationDeparted} />
               <PanelHistory history={panel.history} reader={side} />
             </>
           );

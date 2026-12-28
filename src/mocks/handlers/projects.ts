@@ -16,6 +16,7 @@ import type { Party, Project } from '@/domain/types';
 import type { CompleteMilestoneInput, ProposalInput, UpdatePlanSectionInput } from '@/features/projects/shared/types';
 import { db, findOrThrow, RuleError } from '../db';
 import { generatePlan, generateWorkload } from '../seed/plans';
+import { dropAbandonedDemand } from './departure';
 import { classLimitOf, isOnMenu, projectsOfOrganization } from './demandView';
 import { withUsage } from './disciplines';
 
@@ -46,6 +47,7 @@ export const endProposal = (project: Project, action: 'refuse' | 'withdraw', by:
     );
   }
   Object.assign(project, { stage, endedBy: by, endReason: cleanReason(reason) });
+  dropAbandonedDemand(project.demandId);
 };
 
 /** Propor uma demanda para a turma: as regras 1, 3, 4 e 5 do docs/fluxos.md são checadas aqui. */
@@ -177,5 +179,6 @@ export const completeMilestone = ({ projectId, milestoneId, doneAt = db.calendar
 
   next.doneAt = doneAt;
   if (note?.trim()) next.note = note.trim();
+  if (milestoneId === 'closing') dropAbandonedDemand(project.demandId);
   return project;
 };

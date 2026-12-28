@@ -1,3 +1,5 @@
+import { UserIcon } from '@/components/ui/icons';
+import { hasLeft } from '@/domain/deletedAccount';
 import { initialsOf } from '@/utils/format';
 import { cn } from '@/utils/cn';
 
@@ -12,6 +14,6 @@ export const Avatar = ({ name, photo, size = 'sm' }: { name: string; photo?: str
     <img src={photo} alt="" aria-hidden="true" className={cn('shrink-0 object-cover', SIZES[size])} />
   ) : (
     <span aria-hidden="true" className={cn('flex shrink-0 items-center justify-center bg-monogram font-semibold text-monogram-ink', SIZES[size])}>
-      {initialsOf(name)}
+      {hasLeft(name) ? <UserIcon size={16} /> : initialsOf(name)}
     </span>
   );

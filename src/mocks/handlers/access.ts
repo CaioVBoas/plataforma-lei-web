@@ -1,4 +1,5 @@
 import { db, RuleError } from '../db';
+import { eraseOrganization, eraseTeacher } from './departure';
 
 export type AccessRole = keyof typeof db.access;
 
@@ -103,6 +104,8 @@ export const deleteAccount = (role: AccessRole, typedEmail: string) => {
   const email = emailOf(role).toLowerCase();
   if (typedEmail.trim().toLowerCase() !== email) throw new RuleError('Digite o e-mail da conta exatamente como aparece acima.');
   db.access[role].deletedEmail = email;
+  if (role === 'docente') eraseTeacher();
+  else eraseOrganization();
 };
 
 /** Cadastro novo com o mesmo e-mail traz a conta de volta, com a senha escolhida no cadastro. */
