@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch, type Path } from 'react-hook-form';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { LoadingState, QueryView } from '@/components/feedback/queryStates';
@@ -13,15 +13,16 @@ import { SaveIcon, SendIcon } from '@/components/ui/icons';
 import { Page } from '@/components/ui/page';
 import { canEditSubmission, EMPTY_DRAFT, isTriageQuestion } from '@/domain/submission';
 import type { DemandSubmission } from '@/domain/types';
+import { readCopy, removeCopy, writeCopy } from '@/lib/typedCopy';
 import { paths } from '@/routes/paths';
 import { AiNotice } from './components/aiNotice';
 import { ConsentBox } from './components/consentBox';
 import { DemandFields } from './components/demandFields';
 import { ReviewNote } from './components/reviewNote';
-import { useOrgDemand, useSaveDraft, useSubmitForReview } from './useOrgPortal';
-import { demandFormSchema, FIELD_COPY, FORM_FIELDS, toDraft, toFormValues, type DemandFormValues } from './utils/demandForm';
+import { useOrgAccount, useOrgDemand, useSaveDraft, useSubmitForReview } from './useOrgPortal';
+import { demandFormSchema, FIELD_COPY, FORM_FIELDS, hasChanges, toDraft, toFormValues, type DemandFormValues } from './utils/demandForm';
 
-/** A primeira mensagem de erro de um campo, também dentro de listas (ofertas, referências). */
+/** A primeira mensagem de erro de um campo, também dentro da lista de ofertas. */
 const firstMessage = (error: unknown): string | undefined => {
   if (!error || typeof error !== 'object') return undefined;
   const record = error as Record<string, unknown>;
@@ -42,12 +43,17 @@ const NEXT_STEPS = [
   'Vocês recebem o contato e marcam a primeira reunião.',
 ];
 
-const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
+const SubmitForm = ({ submission, owner }: { submission?: DemandSubmission; owner: string }) => {
   const navigate = useNavigate();
   const toast = useToast();
-  const save = useSaveDraft();
-  const submit = useSubmitForReview();
   const base = submission ?? EMPTY_DRAFT;
+  const copyKey = `demand:${submission?.id ?? 'new'}`;
+  // O que foi digitado e não chegou ao servidor volta quando a pessoa retorna à tela.
+  const [copy] = useState(() => readCopy<DemandFormValues>(copyKey, owner));
+  const [recovered, setRecovered] = useState(copy !== undefined);
+  // Depois de guardar uma demanda nova ou de enviar, a tela vai sair: nada mais é copiado.
+  const finished = useRef(false);
+  const mounted = useRef(true);
 
   const {
     register,
@@ -57,10 +63,11 @@ const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
     getValues,
     getFieldState,
     setFocus,
+    setError,
     reset,
-    formState: { errors, isDirty },
+    formState: { errors },
     // Confere a cada letra: erro de tamanho aparece na hora; o "falta preencher" espera o envio.
-  } = useForm<DemandFormValues>({ mode: 'onChange', resolver: zodResolver(demandFormSchema), defaultValues: toFormValues(base) });
+  } = useForm<DemandFormValues>({ mode: 'onChange', resolver: zodResolver(demandFormSchema), defaultValues: copy ?? toFormValues(base) });
   const [problems, setProblems] = useState<MissingItem[] | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -68,31 +75,65 @@ const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
   const consentRef = useRef<HTMLInputElement>(null);
   const consentError = attempted && !consent ? 'Marque a caixa para enviar.' : undefined;
   const values = useWatch({ control }) as DemandFormValues;
-  // Antes de tentar enviar, só aparecem os erros de campos já escritos.
+  const changed = hasChanges(values, base);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (finished.current) return;
+    if (changed) writeCopy(copyKey, owner, values);
+    else removeCopy(copyKey);
+  }, [values, changed, copyKey, owner]);
+
+  // Os retornos ficam no hook: enviar muda o estado da demanda e tira o formulário da tela antes da resposta.
+  const save = useSaveDraft((saved) => {
+    finished.current = !submission;
+    removeCopy(copyKey);
+    setRecovered(false);
+    toast.show('Rascunho salvo. Só vocês veem até enviar.');
+    if (!submission && mounted.current) navigate(paths.orgEditDemand(saved.id), { replace: true });
+  });
+  const submit = useSubmitForReview((sent) => {
+    finished.current = true;
+    removeCopy(copyKey);
+    toast.show('Demanda enviada. Agora ela está em análise.');
+    navigate(paths.orgDemand(sent.id), { replace: true });
+  });
+
+  // Antes de tentar enviar, só aparecem os erros de campos já escritos. O erro de "Guardar" é marcado à mão.
   const shownErrors = Object.fromEntries(
-    Object.entries(errors).filter(([field, error]) => visibleError(firstMessage(error), values[field as keyof DemandFormValues], attempted)),
+    Object.entries(errors).filter(([field, error]) => {
+      // A lista de ofertas conta como escrita quando algum item tem texto, não só por existir.
+      const typed = field === 'offers' ? values.offers.map((offer) => offer.value).join('') : values[field as keyof DemandFormValues];
+      return (error && 'type' in error && error.type === 'manual') || visibleError(firstMessage(error), typed, attempted);
+    }),
   ) as typeof errors;
   const busy = save.isPending || submit.isPending;
   const sendLabel = submission?.stage === 'needs-changes' ? 'Enviar de novo' : 'Enviar para análise';
 
-  const focusField = (field: keyof DemandFormValues) => setFocus(FIELD_COPY[field].focus as Path<DemandFormValues>);
+  const focusField = (field: (typeof FORM_FIELDS)[number]) => {
+    const wrongOffer = field === 'offers' ? getValues('offers').findIndex((_, index) => getFieldState(`offers.${index}.value`).error) : -1;
+    setFocus((wrongOffer > 0 ? `offers.${wrongOffer}.value` : FIELD_COPY[field].focus) as Path<DemandFormValues>);
+  };
 
   const saveDraft = () => {
     const current = getValues();
     if (!current.description.trim()) {
-      setProblems([{ label: FIELD_COPY.description.label, fix: 'Escreva o que acontece hoje antes de guardar.', onGo: () => focusField('description') }]);
+      setError('description', { type: 'manual', message: 'Escreva o que acontece hoje antes de guardar.' }, { shouldFocus: true });
       return;
     }
-    save.mutate(
-      { id: submission?.id, draft: toDraft(current, base) },
-      {
-        onSuccess: (saved) => {
-          reset(current);
-          toast.show('Rascunho salvo. Só vocês veem até enviar.');
-          if (!submission) navigate(paths.orgEditDemand(saved.id), { replace: true });
-        },
-      },
-    );
+    save.mutate({ id: submission?.id, draft: toDraft(current, base) });
+  };
+
+  const discardCopy = () => {
+    reset(toFormValues(base));
+    removeCopy(copyKey);
+    setRecovered(false);
   };
 
   /** Enviar pergunta antes: durante a análise o texto não muda. */
@@ -108,17 +149,7 @@ const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
     else setConfirming(true);
   };
 
-  const send = handleSubmit((formValues) =>
-    submit.mutate(
-      { id: submission?.id, draft: toDraft(formValues, base), consent },
-      {
-        onSuccess: (sent) => {
-          toast.show('Demanda enviada. Agora ela está em análise.');
-          navigate(paths.orgDemand(sent.id), { replace: true });
-        },
-      },
-    ),
-  );
+  const send = handleSubmit((formValues) => submit.mutate({ id: submission?.id, draft: toDraft(formValues, base), consent }));
 
   const error = save.error ?? submit.error;
 
@@ -126,8 +157,20 @@ const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
     <form onSubmit={(event) => event.preventDefault()} noValidate className="max-w-[720px]">
       {submission?.review && submission.stage === 'needs-changes' && <ReviewNote review={submission.review} />}
 
+      {recovered && changed && (
+        <p role="status" className="mb-4 text-small text-ink-2">
+          Recuperamos o que vocês tinham escrito e ainda não guardaram.{' '}
+          <button type="button" onClick={discardCopy} className={textLinkClassName}>
+            Descartar
+          </button>
+        </p>
+      )}
+
       <div className="rounded-xl border border-line bg-surface p-5 sm:p-8">
-        <DemandFields register={register} control={control} errors={shownErrors} values={values} />
+        {/* Travado enquanto grava: o que fosse digitado agora não iria junto. */}
+        <fieldset disabled={busy} className="min-w-0">
+          <DemandFields register={register} control={control} errors={shownErrors} values={values} />
+        </fieldset>
 
         <section className="mt-10 border-t border-line pt-6">
           <h2 className="text-body font-semibold text-ink">Depois de enviar</h2>
@@ -156,7 +199,7 @@ const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
 
         {/* No celular os botões ficam um embaixo do outro, na largura toda, com o principal em cima. */}
         <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap sm:justify-end">
-          <Button variant="secondary" size="xl" className="w-full sm:w-auto" onClick={saveDraft} disabled={busy || (!isDirty && Boolean(submission))}>
+          <Button variant="secondary" size="xl" className="w-full sm:w-auto" onClick={saveDraft} disabled={busy || (!changed && Boolean(submission))}>
             <SaveIcon size={20} />
             {save.isPending ? 'Guardando' : 'Guardar e continuar depois'}
           </Button>
@@ -192,13 +235,13 @@ const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
   );
 };
 
-const NewDemand = () => (
+const NewDemand = ({ owner }: { owner: string }) => (
   <Page title="Submeter demanda" subtitle="São quatro perguntas. Escrevam do jeito que vocês falam." back={{ to: paths.orgDemands(), label: 'Demandas' }}>
-    <SubmitForm />
+    <SubmitForm owner={owner} />
   </Page>
 );
 
-const EditDemand = ({ id }: { id: string }) => {
+const EditDemand = ({ id, owner }: { id: string; owner: string }) => {
   const detail = useOrgDemand(id);
 
   if (detail.isPending) {
@@ -216,7 +259,7 @@ const EditDemand = ({ id }: { id: string }) => {
       <QueryView query={detail}>
         {(data) =>
           data.kind === 'submission' ? (
-            <SubmitForm key={data.submission.id} submission={data.submission} />
+            <SubmitForm key={data.submission.id} submission={data.submission} owner={owner} />
           ) : (
             <p className="text-small text-ink-2">
               Não deu para abrir esta demanda.{' '}
@@ -234,5 +277,9 @@ const EditDemand = ({ id }: { id: string }) => {
 /** Nova demanda ou edição de rascunho e de demanda devolvida, nas mesmas quatro perguntas. */
 export const SubmitDemandPage = () => {
   const { demandId } = useParams();
-  return demandId ? <EditDemand id={demandId} /> : <NewDemand />;
+  const account = useOrgAccount();
+  // A cópia do que foi digitado é lida uma vez, ao montar, e precisa saber de quem é.
+  if (account.isPending) return <LoadingState />;
+  const owner = account.data?.organizationId ?? '';
+  return demandId ? <EditDemand id={demandId} owner={owner} /> : <NewDemand owner={owner} />;
 };

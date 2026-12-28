@@ -17,14 +17,17 @@ export const demandFormSchema = z.object({
   offers: z
     .array(z.object({ value: z.string().trim().max(SUBMISSION_LIMITS.offer, tooLong(SUBMISSION_LIMITS.offer)) }))
     .refine((offers) => offers.some((offer) => offer.value), 'Escreva pelo menos uma coisa. Ex.: Uma conversa com a equipe.'),
+  // Só demanda antiga tem referências. Aqui elas podem ser removidas, não escritas.
+  references: z.array(z.object({ name: z.string(), url: z.string(), description: z.string() })),
 });
 
 export type DemandFormValues = z.input<typeof demandFormSchema>;
 
+/** Os campos que têm pergunta na tela e podem faltar. */
 export const FORM_FIELDS = ['description', 'affectedPublic', 'expectedOutcome', 'offers'] as const;
 
 /** Nome e campo que recebe o cursor, para o aviso de "Falta preencher". */
-export const FIELD_COPY: Record<keyof DemandFormValues, { label: string; focus: string }> = {
+export const FIELD_COPY: Record<(typeof FORM_FIELDS)[number], { label: string; focus: string }> = {
   description: { label: DEMAND_QUESTIONS.description, focus: 'description' },
   affectedPublic: { label: DEMAND_QUESTIONS.affectedPublic, focus: 'affectedPublic' },
   expectedOutcome: { label: DEMAND_QUESTIONS.expectedOutcome, focus: 'expectedOutcome' },
@@ -36,18 +39,25 @@ export const toFormValues = (draft: DemandDraft): DemandFormValues => ({
   affectedPublic: draft.affectedPublic,
   expectedOutcome: draft.expectedOutcome,
   offers: draft.offers.length > 0 ? draft.offers.map((value) => ({ value })) : [{ value: '' }],
+  references: draft.references.map((reference) => ({ ...reference })),
 });
 
-/** O formulário só mexe nas quatro respostas: o resto da demanda segue como veio. */
+/** O formulário só mexe nas quatro respostas e tira referências: o resto da demanda segue como veio. */
 export const toDraft = (values: DemandFormValues, base: DemandDraft): DemandDraft => ({
   title: base.title,
   problem: base.problem,
   skills: base.skills,
   constraints: base.constraints,
   meetingCadence: base.meetingCadence,
-  references: base.references,
+  references: values.references,
   description: values.description,
   affectedPublic: values.affectedPublic,
   expectedOutcome: values.expectedOutcome,
   offers: values.offers.map((offer) => offer.value.trim()).filter(Boolean),
 });
+
+const answersOf = ({ description, affectedPublic, expectedOutcome, offers, references }: DemandDraft) =>
+  JSON.stringify([description.trim(), affectedPublic.trim(), expectedOutcome.trim(), offers, references.map((reference) => reference.url)]);
+
+/** O que está na tela é diferente do que está guardado no servidor. */
+export const hasChanges = (values: DemandFormValues, base: DemandDraft) => answersOf(toDraft(values, base)) !== answersOf(base);

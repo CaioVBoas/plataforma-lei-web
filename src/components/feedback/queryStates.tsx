@@ -31,7 +31,7 @@ export const ErrorState = ({ error, onRetry }: ErrorStateProps) => (
 );
 
 interface QueryViewProps<Data> {
-  query: Pick<UseQueryResult<Data>, 'isPending' | 'isError' | 'error' | 'data' | 'refetch'>;
+  query: Pick<UseQueryResult<Data>, 'isPending' | 'error' | 'data' | 'refetch'>;
   loadingLabel?: string;
   children: (data: Data) => ReactNode;
 }
@@ -39,6 +39,7 @@ interface QueryViewProps<Data> {
 /** Resolve carregamento e erro de uma query para que a página só trate o caso feliz. */
 export const QueryView = <Data,>({ query, loadingLabel, children }: QueryViewProps<Data>) => {
   if (query.isPending) return <LoadingState label={loadingLabel} />;
-  if (query.isError || query.data === undefined) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  // Falha numa releitura não derruba o que já está na tela: um formulário aberto perderia o que foi digitado.
+  if (query.data === undefined) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   return <>{children(query.data)}</>;
 };
