@@ -1,0 +1,43 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { textLinkClassName } from '@/components/ui/buttonStyles';
+import { Modal } from '@/components/ui/modal';
+
+/**
+ * Dito junto do botão de enviar: quem lê o texto é uma IA de fora da
+ * universidade. Texto provisório até os termos de uso (PLEI-93).
+ */
+export const AiNotice = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <p className="text-small text-ink-2">
+        Quem lê o texto é uma inteligência artificial (o Gemini, do Google). Ela confere se dá para entender o pedido e, se faltar algo, faz uma pergunta.{' '}
+        <button type="button" onClick={() => setOpen(true)} className={textLinkClassName}>
+          Saber mais
+        </button>
+      </p>
+      {open && (
+        <Modal
+          title="Quem lê o que vocês escrevem"
+          onClose={() => setOpen(false)}
+          footer={
+            <Button variant="primary" size="xl" fullWidth onClick={() => setOpen(false)}>
+              Entendi
+            </Button>
+          }
+        >
+          <div className="space-y-3 text-small text-ink-2">
+            <p>
+              O texto da demanda e as respostas são enviados ao Gemini, uma inteligência artificial do Google. Ela dá um nome à demanda, indica o que a turma precisa saber e, se
+              faltar algo, faz uma pergunta.
+            </p>
+            <p>O nome da organização e os contatos não são enviados. Só vai o que vocês escrevem na demanda.</p>
+            <p>Nenhuma pessoa revisa antes de publicar. Se algo sair errado, falem com o L.E.I.</p>
+            <p>Nesta fase de testes, o Google pode usar o que é enviado para melhorar os serviços dele. Usem só exemplos inventados, nunca um caso real.</p>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+};

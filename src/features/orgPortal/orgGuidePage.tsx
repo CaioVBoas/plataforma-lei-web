@@ -102,6 +102,11 @@ const FAQ: FaqItem[] = [
     answer: 'Não. Contem o problema como vocês vivem. A análise traduz isso no que a turma precisa saber.',
   },
   {
+    question: 'Quem lê o que escrevemos?',
+    answer:
+      'Uma inteligência artificial, o Gemini, do Google, lê o texto antes de ele entrar no cardápio. Nenhuma pessoa revisa antes. Nesta fase de testes, usem só exemplos inventados.',
+  },
+  {
     question: 'E se o problema envolver dados pessoais?',
     answer: 'Contem o problema sem falar de pessoas específicas. A turma trabalha com dados sem nomes e segue a LGPD. As regras de sigilo são combinadas na reunião de abertura.',
   },

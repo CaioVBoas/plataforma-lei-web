@@ -7,6 +7,7 @@ import { WarningNote } from '@/components/ui/warningNote';
 import { SUBMISSION_LIMITS } from '@/domain/submission';
 import type { SubmissionReview } from '@/domain/types';
 import { useAnswerTriage } from '../useOrgPortal';
+import { AiNotice } from './aiNotice';
 
 /** A pergunta que falta para publicar, com a resposta logo embaixo. Enviar já manda a demanda de volta para a análise. */
 export const TriageQuestion = ({ demandId, review }: { demandId: string; review: SubmissionReview }) => {
@@ -31,6 +32,9 @@ export const TriageQuestion = ({ demandId, review }: { demandId: string; review:
           {send.isPending ? 'Enviando' : 'Enviar resposta'}
         </Button>
       </form>
+      <div className="mt-4">
+        <AiNotice />
+      </div>
     </WarningNote>
   );
 };

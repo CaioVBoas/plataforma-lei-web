@@ -14,6 +14,7 @@ import { Page } from '@/components/ui/page';
 import { canEditSubmission, EMPTY_DRAFT, isTriageQuestion } from '@/domain/submission';
 import type { DemandSubmission } from '@/domain/types';
 import { paths } from '@/routes/paths';
+import { AiNotice } from './components/aiNotice';
 import { DemandFields } from './components/demandFields';
 import { ReviewNote } from './components/reviewNote';
 import { useOrgDemand, useSaveDraft, useSubmitForReview } from './useOrgPortal';
@@ -136,6 +137,10 @@ const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
             ))}
           </ol>
         </section>
+
+        <div className="mt-8">
+          <AiNotice />
+        </div>
 
         {error && (
           <p role="alert" className="mt-6 text-small text-critical">
