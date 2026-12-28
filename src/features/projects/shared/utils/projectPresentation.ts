@@ -1,6 +1,6 @@
 import { formatRelativeDays, formatShortDate } from '@/domain/calendar';
 import { ORGANIZATION_LEFT } from '@/domain/deletedAccount';
-import { organizationDeparted, type ProjectStage } from '@/domain/projectLifecycle';
+import type { ProjectStage } from '@/domain/projectLifecycle';
 import type { IsoDate, Milestone, MilestoneId, OutcomeAdoption, Project } from '@/domain/types';
 import type { StatusTone } from '@/components/ui/statusLabel';
 
@@ -64,12 +64,11 @@ export const STAGE_COPY: Record<ProjectStage, { label: string; tone: StatusTone 
 };
 
 /** O que dizer numa linha quando a proposta não tem etapas: esperando ou encerrada. */
-export const proposalLine = (project: Pick<Project, 'stage' | 'endedBy' | 'milestones'>) => {
-  const { stage, endedBy } = project;
-  if (organizationDeparted(project)) return ORGANIZATION_LEFT;
+export const proposalLine = ({ stage, endedBy, organizationDeparted }: Pick<Project, 'stage' | 'endedBy' | 'organizationDeparted'>) => {
   if (stage === 'sent') return 'Esperando a resposta da organização';
   if (stage === 'refused') return 'A organização recusou a proposta';
-  if (stage === 'withdrawn') return endedBy === 'organization' ? 'A organização desistiu' : 'Você desistiu';
+  if (stage === 'withdrawn' && endedBy === 'organization') return organizationDeparted ? ORGANIZATION_LEFT : 'A organização desistiu';
+  if (stage === 'withdrawn') return 'Você desistiu';
   return undefined;
 };
 

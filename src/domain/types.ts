@@ -230,6 +230,8 @@ export interface Project {
   /** Quem recusou ou desistiu, e o motivo, se disse. */
   endedBy?: Party;
   endReason?: string;
+  /** A organização excluiu a conta. Só o docente recebe, em qualquer estado. */
+  organizationDeparted?: boolean;
   /** Vazio enquanto a organização não aceita: as etapas e o plano nascem no aceite. */
   milestones: Milestone[];
   plan: PlanSection[];

@@ -6,7 +6,6 @@ import { UndoIcon } from '@/components/ui/icons';
 import { Monogram } from '@/components/ui/monogram';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { Stepper } from '@/components/ui/stepper';
-import { hasLeft } from '@/domain/deletedAccount';
 import { maxTeams } from '@/domain/disciplineRules';
 import { canWithdraw, projectStage } from '@/domain/projectLifecycle';
 import type { Project } from '@/domain/types';
@@ -69,7 +68,7 @@ const TeamCard = ({ project }: { project: Project }) => {
           </Button>
           <p className="mt-1 text-caption text-ink-3">
             Possível até o registro no SIGAA.{' '}
-            {hasLeft(project.contact.focalName) ? 'A demanda não volta para o cardápio.' : 'A turma sai do portal da organização.'}
+            {project.organizationDeparted ? 'A demanda não volta para o cardápio.' : 'A turma sai do portal da organização.'}
           </p>
         </div>
       )}
