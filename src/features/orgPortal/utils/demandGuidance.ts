@@ -38,12 +38,8 @@ export const demandGuidance = (demand: OrgDemandSummary): DemandGuidance => {
         yourTurn: false,
         action: { label: 'Ver a demanda', to: detail, icon: 'see' },
       };
-    case 'open':
-    case 'reserved': {
-      const waiting =
-        demand.stage === 'reserved' && demand.reservation
-          ? `${demand.reservation.teacherName} está avaliando até ${formatShortDate(demand.reservation.until)}.`
-          : 'Os docentes do CIn já podem ver e escolher.';
+    case 'open': {
+      const waiting = 'Os docentes do CIn já podem ver e escolher.';
       if (questions > 0) {
         return {
           now: `${waiting} ${questions === 1 ? 'Uma pergunta espera' : `${questions} perguntas esperam`} resposta de vocês.`,

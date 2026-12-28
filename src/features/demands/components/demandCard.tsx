@@ -35,9 +35,7 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
           <Monogram name={demand.organization.name} logo={demand.organization.logo} size="sm" />
           <p className="truncate text-small font-semibold text-ink-2">{demand.organization.name}</p>
         </div>
-        {demand.status === 'in-project' ? (
-          <Tag tone="neutral">Em projeto com outra turma</Tag>
-        ) : demand.invitation ? (
+        {demand.invitation ? (
           <Tag tone="accent">Indicada para você</Tag>
         ) : (
           isNew(demand, today) && <Tag tone="accent">Nova</Tag>

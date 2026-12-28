@@ -72,7 +72,6 @@ const NEXT: Record<OrgDemandDetail['stage'], string> = {
   'in-review': 'Se estiver tudo certo, a demanda entra no cardápio e os docentes passam a ver.',
   'needs-changes': 'Depois de reenviar, o L.E.I. lê de novo.',
   open: 'Quando um docente escolher, vocês recebem o contato dele.',
-  reserved: 'Se o docente levar para a turma, a demanda vira projeto e vocês recebem o contato dele.',
   'in-project': 'Vocês participam da reunião de abertura, da entrega parcial e da entrega final.',
   done: 'O resultado fica no perfil de vocês, para a próxima turma não começar do zero.',
 };
@@ -93,13 +92,6 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
     return <>Enviada em {formatShortDate(submission.submittedAt ?? submission.updatedAt)}. O L.E.I. está lendo.</>;
   }
   const { demand, project, stage } = detail;
-  if (stage === 'reserved' && demand.reservation) {
-    return (
-      <>
-        <span className="font-semibold">{demand.reservation.teacherName}</span> está avaliando a demanda até {formatShortDate(demand.reservation.until)}.
-      </>
-    );
-  }
   if (project) {
     return (
       <>

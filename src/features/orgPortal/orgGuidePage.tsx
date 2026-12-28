@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ArrowRightIcon, ChatIcon, CheckIcon, FolderIcon, PlusIcon } from '@/components/ui/icons';
 import { Page, Section } from '@/components/ui/page';
-import { RESERVATION_DAYS } from '@/domain/reservation';
 import type { OrgDemandStage } from '@/domain/submission';
 import { Faq, Rules, Stages, StepTabs, type FaqItem, type GuideStep, type RuleGroup } from '@/features/guide/components/guideBlocks';
 import { LeiContact } from '@/features/guide/components/leiContact';
@@ -27,18 +26,18 @@ const useJourney = (): GuideStep[] => {
       title: 'Contem o problema',
       text: 'Quem sente, como é hoje e o que já ajudaria. São quatro etapas curtas, e dá para salvar rascunho. Não precisa saber de tecnologia.',
       aside: goTo(paths.orgNewDemand, 'Submeter demanda'),
-      done: reached('in-review', 'needs-changes', 'open', 'reserved', 'in-project', 'done'),
+      done: reached('in-review', 'needs-changes', 'open', 'in-project', 'done'),
     },
     {
       title: 'O L.E.I. faz a triagem',
       text: 'O L.E.I. lê, indica as competências e, se precisar, pede um ajuste. Aprovada, a demanda entra no cardápio.',
-      done: reached('open', 'reserved', 'in-project', 'done'),
+      done: reached('open', 'in-project', 'done'),
     },
     {
       title: 'Um docente escolhe',
-      text: `Docentes do CIn veem a demanda e podem perguntar antes de decidir. Quem se interessa guarda a demanda por ${RESERVATION_DAYS} dias enquanto conversa com a turma.`,
+      text: 'Docentes do CIn veem a demanda, podem perguntar antes de decidir e quem se interessa leva direto para a turma.',
       aside: goTo(paths.orgDemands('cardapio'), 'No cardápio'),
-      done: reached('reserved', 'in-project', 'done'),
+      done: reached('in-project', 'done'),
     },
     {
       title: 'A turma trabalha com vocês',
@@ -69,7 +68,7 @@ const RULE_GROUPS: RuleGroup[] = [
     title: 'No cardápio',
     rules: [
       'Docentes perguntam pela própria demanda. A resposta de vocês fica visível para todos.',
-      'Quando um docente está avaliando, ninguém mais leva a demanda até ele decidir.',
+      'O primeiro docente que levar a demanda para a turma fica com ela.',
       'Cada demanda vai para uma única turma.',
     ],
   },

@@ -53,7 +53,7 @@ export const MenuPage = () => {
     () =>
       (demands ?? [])
         .map((demand) => ({ demand, best: rankDisciplines(demand, disciplines ?? [])[0] }))
-        .sort((a, b) => Number(a.demand.status !== 'open') - Number(b.demand.status !== 'open') || Number(b.best?.fits ?? false) - Number(a.best?.fits ?? false)),
+        .sort((a, b) => Number(b.best?.fits ?? false) - Number(a.best?.fits ?? false)),
     [demands, disciplines],
   );
 

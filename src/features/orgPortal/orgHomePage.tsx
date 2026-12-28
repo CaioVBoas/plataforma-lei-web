@@ -29,12 +29,8 @@ const count = (demands: OrgDemandSummary[], ...stages: OrgDemandSummary['stage']
 
 const heroLine = (organizationName: string, demands: OrgDemandSummary[]) => {
   if (demands.length === 0) return `Boas-vindas ao PLEI. Conte o primeiro problema de ${organizationName} e o L.E.I. ajuda a levar para uma turma do CIn.`;
-  const onMenu = count(demands, 'open', 'reserved');
-  const evaluating = count(demands, 'reserved');
+  const onMenu = count(demands, 'open');
   const base = `${organizationName} no PLEI.`;
-  if (evaluating > 0) {
-    return `${base} ${evaluating === 1 ? 'Uma demanda está sendo avaliada por um docente' : `${evaluating} demandas estão sendo avaliadas por docentes`} agora.`;
-  }
   if (onMenu > 0) return `${base} ${onMenu === 1 ? 'Uma demanda está' : `${onMenu} demandas estão`} no cardápio, à vista dos docentes do CIn.`;
   return `${base} Acompanhe aqui cada pedido, do envio ao fim do projeto.`;
 };
@@ -54,7 +50,7 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
   }
 
   const inReview = count(demands, 'in-review', 'needs-changes');
-  const onMenu = count(demands, 'open', 'reserved');
+  const onMenu = count(demands, 'open');
   const running = count(demands, 'in-project');
   const draft = demands.find((demand) => demand.stage === 'draft');
   const waiting = demands.filter((demand) => demandGuidance(demand).yourTurn && demand.stage !== 'draft');

@@ -175,7 +175,6 @@ const summarizeDemand = (demand: Demand): OrgDemandSummary => {
     stage: publishedStage(demand, project?.milestones),
     date: project?.createdAt ?? demand.publishedAt,
     unanswered: demand.status === 'in-project' ? 0 : unansweredQuestions(demand).length,
-    reservation: demand.reservation && { teacherName: demand.reservation.teacherName, until: demand.reservation.until },
     projectId: project?.id,
   };
 };

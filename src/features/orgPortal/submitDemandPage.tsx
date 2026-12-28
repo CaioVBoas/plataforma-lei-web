@@ -42,7 +42,7 @@ const firstMessage = (error: unknown): string | undefined => {
 const NEXT_STEPS = [
   'O L.E.I. lê e, se faltar algo, pede um ajuste.',
   'Aprovada, entra no cardápio dos docentes.',
-  'Um docente reserva, pergunta o que precisar e leva para a turma.',
+  'Um docente pergunta o que precisar e leva para a turma.',
   'Vocês recebem o contato e marcam a primeira reunião.',
 ];
 

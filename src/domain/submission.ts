@@ -56,7 +56,7 @@ export const canEditSubmission = (submission: Pick<DemandSubmission, 'stage'>) =
 export const canDeleteSubmission = (submission: Pick<DemandSubmission, 'stage'>) => submission.stage === 'draft';
 
 /** Onde o pedido da organização está, do rascunho à conclusão do projeto. */
-export type OrgDemandStage = SubmissionStage | 'open' | 'reserved' | 'in-project' | 'done';
+export type OrgDemandStage = SubmissionStage | 'open' | 'in-project' | 'done';
 
 /** A demanda publicada que virou projeto passa a "concluída" quando o projeto encerra. */
 export const publishedStage = (demand: Pick<Demand, 'status'>, projectMilestones?: Milestone[]): OrgDemandStage => {
