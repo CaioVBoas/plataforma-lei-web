@@ -13,6 +13,7 @@ import type {
   OrgProfile,
   OrgProfileInput,
   SaveDraftPayload,
+  SubmitDemandPayload,
 } from './types';
 
 /** O backend trafega o tipo como enum; a tela mostra o rótulo do seletor. */
@@ -82,7 +83,7 @@ export const saveDraft = async (payload: SaveDraftPayload): Promise<DemandSubmis
   return response.data;
 };
 
-export const submitForReview = async (payload: SaveDraftPayload): Promise<DemandSubmission> => {
+export const submitForReview = async (payload: SubmitDemandPayload): Promise<DemandSubmission> => {
   if (mocksEnabled) return mockRequest(() => server.submitForReview(payload));
   const response = await apiClient.post<DemandSubmission>('/org-portal/demands/submit', payload);
   return response.data;

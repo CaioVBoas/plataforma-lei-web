@@ -109,6 +109,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF39 | Submeter demanda respondendo quatro perguntas numa página, cada uma com exemplo; demanda antiga continua legível e editável sem perder dado | Parcial: falta conferir no navegador |
 | RF40 | Salvar rascunho com a primeira pergunta respondida; sem título, ele é chamado pelas primeiras palavras; excluir rascunho com confirmação | Parcial: falta conferir no navegador |
 | RF41 | Enviar para análise só com as quatro respostas; estados em análise, falta uma resposta (com campo de resposta) e não pôde ser publicada (com o motivo) | Parcial: análise simulada no mock; API em PLEI-88 |
+| RF41a | Aviso de que uma inteligência artificial lê a demanda, pedido para não escrever dados pessoais e consentimento obrigatório em cada envio | Parcial: textos provisórios até o PLEI-93 |
 | RF42 | Ajuste pedido pelo L.E.I. no topo do detalhe e do formulário; ajustar e reenviar | Parcial: o pedido vem do seed, sem painel da coordenação |
 | RF43 | Lista de demandas com abas Em preparo, No cardápio, Em projeto e Concluídas, estado em tag e a data que importa em cada estado | Pronto |
 | RF44 | Detalhe com o caminho em cinco passos, a situação e a única ação que cabe agora, a demanda como o docente lê e o cartão do cardápio | Pronto |

@@ -22,6 +22,7 @@ import type {
   OrgProjectSummary,
   OrgSignupPayload,
   SaveDraftPayload,
+  SubmitDemandPayload,
 } from '@/features/orgPortal/types';
 import { normalizeText } from '@/utils/format';
 import { db, findOrThrow, NotFoundError, RuleError } from '../db';
@@ -362,7 +363,8 @@ const sendToTriage = (submission: DemandSubmission) => {
 };
 
 /** Enviar é salvar e passar para a análise, desde que a demanda esteja completa. */
-export const submitForReview = (payload: SaveDraftPayload): DemandSubmission => {
+export const submitForReview = ({ consent, ...payload }: SubmitDemandPayload): DemandSubmission => {
+  if (!consent) throw new RuleError('Marque a caixa de consentimento para enviar.');
   const submission = saveDraft(payload);
   const missing = missingForReview(submission);
   if (missing.length > 0) throw new RuleError(`Falta preencher: ${missing.join(', ')}.`);

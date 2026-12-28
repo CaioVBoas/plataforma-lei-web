@@ -73,6 +73,11 @@ export interface SaveDraftPayload {
   draft: DemandDraft;
 }
 
+/** Enviar exige o consentimento, que o servidor registra com data e versão do texto. */
+export interface SubmitDemandPayload extends SaveDraftPayload {
+  consent: boolean;
+}
+
 export interface OrgSignupPayload {
   organizationName: string;
   organizationType: string;

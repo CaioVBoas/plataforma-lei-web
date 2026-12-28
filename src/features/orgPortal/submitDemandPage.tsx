@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm, useWatch, type Path } from 'react-hook-form';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { LoadingState, QueryView } from '@/components/feedback/queryStates';
@@ -15,6 +15,7 @@ import { canEditSubmission, EMPTY_DRAFT, isTriageQuestion } from '@/domain/submi
 import type { DemandSubmission } from '@/domain/types';
 import { paths } from '@/routes/paths';
 import { AiNotice } from './components/aiNotice';
+import { ConsentBox } from './components/consentBox';
 import { DemandFields } from './components/demandFields';
 import { ReviewNote } from './components/reviewNote';
 import { useOrgDemand, useSaveDraft, useSubmitForReview } from './useOrgPortal';
@@ -63,6 +64,9 @@ const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
   const [problems, setProblems] = useState<MissingItem[] | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [attempted, setAttempted] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const consentRef = useRef<HTMLInputElement>(null);
+  const consentError = attempted && !consent ? 'Marque a caixa para enviar.' : undefined;
   const values = useWatch({ control }) as DemandFormValues;
   // Antes de tentar enviar, só aparecem os erros de campos já escritos.
   const shownErrors = Object.fromEntries(
@@ -99,13 +103,14 @@ const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
       const message = firstMessage(getFieldState(field).error);
       return message ? [{ label: FIELD_COPY[field].label, fix: message, onGo: () => focusField(field) }] : [];
     });
+    if (!consent) found.push({ label: 'Consentimento', fix: 'Marque a caixa para enviar.', onGo: () => consentRef.current?.focus() });
     if (found.length > 0) setProblems(found);
     else setConfirming(true);
   };
 
   const send = handleSubmit((formValues) =>
     submit.mutate(
-      { id: submission?.id, draft: toDraft(formValues, base) },
+      { id: submission?.id, draft: toDraft(formValues, base), consent },
       {
         onSuccess: (sent) => {
           toast.show('Demanda enviada. Agora ela está em análise.');
@@ -138,7 +143,8 @@ const SubmitForm = ({ submission }: { submission?: DemandSubmission }) => {
           </ol>
         </section>
 
-        <div className="mt-8">
+        <div className="mt-8 flex flex-col gap-4">
+          <ConsentBox ref={consentRef} checked={consent} onChange={setConsent} error={consentError} />
           <AiNotice />
         </div>
 

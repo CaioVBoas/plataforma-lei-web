@@ -82,3 +82,6 @@ export const MEETING_SUGGESTIONS = [
   'Reunião quinzenal presencial ou por vídeo',
   'Reunião mensal presencial',
 ];
+
+/** Dito onde a organização escreve algo que os docentes vão ler. */
+export const PERSONAL_DATA_WARNING = 'Não escreva nome, telefone, CPF, endereço nem informação de saúde de ninguém.';

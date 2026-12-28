@@ -164,7 +164,7 @@ Na página da disciplina, a seção Docentes mostra quem divide a turma. O docen
 5. **Não pôde ser publicada.** O motivo aparece no topo do detalhe e do formulário; a organização pode reescrever e enviar de novo.
 6. **Aprovada**, a demanda entra no cardápio.
 
-Junto do botão de enviar e do campo de resposta, um aviso diz que o texto é lido pelo Gemini, do Google, com os detalhes em "Saber mais". É texto provisório até os termos de uso (PLEI-93).
+Junto do botão de enviar e do campo de resposta, um aviso diz que o texto é lido pelo Gemini, do Google, com os detalhes em "Saber mais". Antes de enviar, a organização lê o pedido para não escrever nome, telefone, CPF, endereço nem informação de saúde de ninguém e marca, a cada envio, a caixa de consentimento de que o texto fica visível para os docentes; sem ela o servidor recusa. São textos provisórios até os termos de uso (PLEI-93). A responsabilidade pelo que está escrito é da organização.
 
 Demandas antigas, escritas no formulário longo, continuam legíveis e podem ser editadas: os campos que o formulário não mostra são preservados.
 

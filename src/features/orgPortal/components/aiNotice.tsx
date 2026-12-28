@@ -33,6 +33,7 @@ export const AiNotice = () => {
               faltar algo, faz uma pergunta.
             </p>
             <p>O nome da organização e os contatos não são enviados. Só vai o que vocês escrevem na demanda.</p>
+            <p>Os docentes veem o que vocês escreverem. Vocês respondem por esse texto: contem o problema sem falar de pessoas específicas.</p>
             <p>Nenhuma pessoa revisa antes de publicar. Se algo sair errado, falem com o L.E.I.</p>
             <p>Nesta fase de testes, o Google pode usar o que é enviado para melhorar os serviços dele. Usem só exemplos inventados, nunca um caso real.</p>
           </div>
