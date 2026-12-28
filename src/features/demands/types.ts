@@ -3,6 +3,6 @@ import type { Demand, Organization } from '@/domain/types';
 export interface DemandDetail {
   demand: Demand;
   organization: Organization;
-  /** Presente quando a demanda já é um projeto do docente. */
+  /** O projeto do docente com esta demanda, o mais recente se houver mais de um. Pode já estar encerrado. */
   projectId?: string;
 }

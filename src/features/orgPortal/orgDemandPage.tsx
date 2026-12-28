@@ -11,18 +11,21 @@ import { Page } from '@/components/ui/page';
 import { SideCard } from '@/components/ui/sideCard';
 import { UnderlineTabs } from '@/components/ui/underlineTabs';
 import { formatShortDate } from '@/domain/calendar';
+import { isOngoing } from '@/domain/projectLifecycle';
 import { canDeleteSubmission, canEditSubmission, unansweredQuestions } from '@/domain/submission';
 import type { DemandSubmission } from '@/domain/types';
+import { useCalendar } from '@/features/calendar/useCalendar';
 import { useTabParam } from '@/hooks/useTabParam';
 import { demandCover } from '@/lib/covers';
 import { paths } from '@/routes/paths';
 import { DemandContent, DemandFacts } from './components/demandContent';
 import { DemandPreviewCard } from './components/demandPreviewCard';
 import { JourneyTrack } from './components/journeyTrack';
+import { OrgProjectCard } from './components/orgProjectCard';
 import { StageTag } from './components/orgDemandCard';
 import { QuestionsInbox } from './components/questionsInbox';
 import { ReviewNote } from './components/reviewNote';
-import type { OrgDemandDetail } from './types';
+import type { OrgDemandDetail, OrgProjectSummary } from './types';
 import { useDeleteDraft, useOrgDemand, useOrgProfile } from './useOrgPortal';
 
 const TABS = ['demanda', 'perguntas', 'cardapio'] as const;
@@ -91,15 +94,44 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
     if (submission.stage === 'needs-changes') return 'O L.E.I. leu e pediu um ajuste antes de publicar. O pedido está no topo da página.';
     return <>Enviada em {formatShortDate(submission.submittedAt ?? submission.updatedAt)}. O L.E.I. está lendo.</>;
   }
-  const { demand, project, stage } = detail;
-  if (project) {
-    return (
-      <>
-        {stage === 'done' ? 'Projeto concluído' : 'Virou projeto'} na disciplina <span className="font-semibold">{project.disciplineName}</span>, com {project.teacherName}, em {project.semester}.
-      </>
-    );
+  const { demand, projects, stage } = detail;
+  const single = projects.length === 1 ? projects[0] : undefined;
+  const where = single && (
+    <>
+      na disciplina <span className="font-semibold">{single.disciplineName}</span>, com {single.teacherName}, em {single.semester}
+    </>
+  );
+  if (stage === 'in-project') {
+    if (where) return <>Virou projeto {where}.</>;
+    return projects.length > 1 ? 'Uma turma está trabalhando nesta demanda. Os projetos dela estão nesta página.' : 'Uma turma está trabalhando nesta demanda.';
   }
-  return <>No cardápio desde {formatShortDate(demand.publishedAt)}. Os docentes do CIn já podem ver, perguntar e escolher.</>;
+  return (
+    <>
+      No cardápio desde {formatShortDate(demand.publishedAt)}. Os docentes do CIn já podem ver, perguntar e escolher.
+      {where && !isOngoing(single) && <> Já houve um projeto concluído, {where}.</>}
+      {projects.length > 1 && <> {projects.length} projetos já foram concluídos e estão nesta página.</>}
+    </>
+  );
+};
+
+/** Só quando há mais de um: com um só, a coluna ao lado já conta e leva a ele. */
+const DemandProjects = ({ projects }: { projects: OrgProjectSummary[] }) => {
+  const { data: calendar } = useCalendar();
+  if (!calendar) return null;
+  return (
+    <section aria-labelledby="demand-projects" className="mb-10">
+      <h2 id="demand-projects" className="mb-4 text-h3 text-ink">
+        Projetos desta demanda
+      </h2>
+      <ul className="flex flex-col gap-5">
+        {projects.map((project) => (
+          <li key={project.id}>
+            <OrgProjectCard project={project} today={calendar.today} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 };
 
 /**
@@ -109,9 +141,11 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
  */
 const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   const isSubmission = detail.kind === 'submission';
-  const unanswered = isSubmission ? 0 : unansweredQuestions(detail.demand).length;
+  // Só no cardápio dá para responder: em projeto, a conversa é direto com o docente.
+  const unanswered = !isSubmission && detail.stage === 'open' ? unansweredQuestions(detail.demand).length : 0;
   const editable = isSubmission && canEditSubmission(detail.submission);
   const yourTurn = editable || unanswered > 0;
+  const single = !isSubmission && detail.projects.length === 1 ? detail.projects[0] : undefined;
 
   let action: ReactNode = null;
   if (editable && isSubmission) {
@@ -128,14 +162,14 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
         {unanswered === 1 ? 'Responder a pergunta' : `Responder ${unanswered} perguntas`}
       </Link>
     );
-  } else if (!isSubmission && detail.project) {
-    action = (
-      <Link to={paths.orgProject(detail.project.id)} className={buttonClassName({ variant: 'secondary', fullWidth: true })}>
-        Acompanhar o projeto
-        <ArrowRightIcon size={16} />
-      </Link>
-    );
   }
+  // Fica junto da ação principal: responder uma pergunta não esconde o projeto.
+  const projectLink = single && (
+    <Link to={paths.orgProject(single.id)} className={buttonClassName({ variant: 'secondary', fullWidth: true })}>
+      {isOngoing(single) ? 'Acompanhar o projeto' : 'Ver o resultado'}
+      <ArrowRightIcon size={16} />
+    </Link>
+  );
 
   return (
     <SideCard title="O que acontece agora">
@@ -156,9 +190,10 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
         </Block>
         <Block title="Depois">{NEXT[detail.stage]}</Block>
       </div>
-      {(action || (isSubmission && canDeleteSubmission(detail.submission))) && (
+      {(action || projectLink || (isSubmission && canDeleteSubmission(detail.submission))) && (
         <div className="mt-5 flex flex-col gap-2">
           {action}
+          {projectLink}
           {isSubmission && canDeleteSubmission(detail.submission) && <DeleteDraft submission={detail.submission} />}
         </div>
       )}
@@ -194,6 +229,7 @@ const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
 
       <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
+          {!isSubmission && detail.projects.length > 1 && <DemandProjects projects={detail.projects} />}
           <DemandFacts affectedPublic={draft.affectedPublic} meetingCadence={draft.meetingCadence} />
           <UnderlineTabs
             label="Sobre a demanda"

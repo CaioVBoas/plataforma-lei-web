@@ -9,7 +9,9 @@ import { buttonClassName, textLinkClassName } from '@/components/ui/buttonStyles
 import { Field, Input } from '@/components/ui/formControls';
 import { MissingFieldsDialog, type MissingItem } from '@/components/ui/missingFieldsDialog';
 import { PasswordRules } from '@/components/ui/passwordRules';
+import { classLimitProblem } from '@/domain/classLimit';
 import { problemsFrom, visibleError } from '@/utils/formProblems';
+import { ClassLimitField } from '@/features/orgPortal/components/classLimitField';
 import { OrgTypePicker } from '@/features/orgPortal/components/orgTypePicker';
 import { ORGANIZATION_TYPES } from '@/features/orgPortal/utils/orgPresentation';
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/ui/icons';
@@ -287,6 +289,10 @@ const orgSignupSchema = z
     organizationName: z.string().trim().min(1, 'Escreva o nome da organização.'),
     organizationType: z.string().min(1),
     location: z.string().trim().min(1, 'Escreva o bairro e a cidade. Ex.: Várzea, Recife.'),
+    classLimit: z.string().superRefine((value, context) => {
+      const problem = classLimitProblem(value);
+      if (problem) context.addIssue({ code: 'custom', message: problem });
+    }),
     name: z.string().trim().min(1, 'Escreva seu nome.'),
     position: z.string().trim().min(1, 'Escreva seu cargo ou papel. Ex.: Coordenadora.'),
     email: z.string().trim().min(1, 'Escreva seu e-mail.').email('Confira o e-mail: ele precisa ter @ e um ponto. Ex.: nome@organizacao.org.br'),
@@ -298,11 +304,11 @@ const orgSignupSchema = z
 type OrgSignupValues = z.infer<typeof orgSignupSchema>;
 
 const ORG_PHASES: Phase<OrgSignupValues>[] = [
-  { label: 'A organização', intro: 'Conte quem é a organização e onde ela atua.', fields: ['organizationName', 'organizationType', 'location'] },
+  { label: 'A organização', intro: 'Conte quem é a organização e onde ela atua.', fields: ['organizationName', 'organizationType', 'location', 'classLimit'] },
   { label: 'Quem cuida das demandas', intro: 'A pessoa que fala com os docentes. É ela quem entra na conta.', fields: ['name', 'position', 'email'] },
   { label: 'Sua senha', intro: 'Crie a senha que você vai usar para entrar, junto com o e-mail.', fields: ['password', 'confirm'] },
 ];
-const ORG_LABELS = { organizationName: 'Nome da organização', location: 'Onde atua', name: 'Seu nome', position: 'Seu cargo', email: 'E-mail', password: 'Senha', confirm: 'Repita a senha' };
+const ORG_LABELS = { organizationName: 'Nome da organização', location: 'Onde atua', classLimit: 'Turmas ao mesmo tempo', name: 'Seu nome', position: 'Seu cargo', email: 'E-mail', password: 'Senha', confirm: 'Repita a senha' };
 
 /** Cadastro da organização: quem ela é e quem vai cuidar das demandas, que vira o ponto focal. */
 const OrganizationSignup = () => {
@@ -314,7 +320,7 @@ const OrganizationSignup = () => {
   const form = useForm<OrgSignupValues>({
     mode: 'onChange',
     resolver: zodResolver(orgSignupSchema),
-    defaultValues: { organizationName: '', organizationType: ORGANIZATION_TYPES[1], location: '', name: '', position: '', email: '', password: '', confirm: '' },
+    defaultValues: { organizationName: '', organizationType: ORGANIZATION_TYPES[1], location: '', classLimit: '', name: '', position: '', email: '', password: '', confirm: '' },
   });
   const {
     register,
@@ -326,7 +332,7 @@ const OrganizationSignup = () => {
 
   const payload = () => {
     const { confirm: _confirm, ...values } = getValues();
-    return values;
+    return { ...values, classLimit: Number(values.classLimit) };
   };
   // Se o servidor recusar o nome ou o e-mail, a pessoa volta para a fase dele, com o erro no campo.
   const requestCode = () =>
@@ -385,6 +391,7 @@ const OrganizationSignup = () => {
             <Field label="Onde atua" htmlFor="signup-org-location" required error={visibleError(errors.location?.message, watch('location'), attempted)}>
               <Input id="signup-org-location" placeholder="Ex.: Várzea, Recife" {...register('location')} />
             </Field>
+            <ClassLimitField id="signup-org-class-limit" error={visibleError(errors.classLimit?.message, watch('classLimit'), attempted)} {...register('classLimit')} />
           </>
         )}
         {phase === 1 && (

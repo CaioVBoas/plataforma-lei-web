@@ -11,7 +11,7 @@ import { rankDemandsFor } from '@/domain/matching';
 import type { Demand, SemesterCalendar } from '@/domain/types';
 import { AdoptDemandModal } from '@/features/demands/components/adoptDemandModal';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
-import { LEVEL_COPY, slotsLabel } from '@/features/disciplines/utils/disciplinePresentation';
+import { LEVEL_COPY, projectsLabel } from '@/features/disciplines/utils/disciplinePresentation';
 import { useTabParam } from '@/hooks/useTabParam';
 import type { MatchMakerView } from '@/routes/paths';
 import { cardGridClassName } from '@/components/ui/card';
@@ -86,7 +86,7 @@ export const SuggestionsStep = ({ discipline, disciplines, menu, calendar, onSta
         <FactGrid
           columns={2}
           items={[
-            { label: 'Vagas de projeto', value: `${slotsLabel(discipline)} de ${discipline.projectSlots}` },
+            { label: 'Projetos da turma', value: projectsLabel(discipline) },
             { label: 'Altura do curso', value: `${LEVEL_COPY[discipline.level].label}, ${LEVEL_COPY[discipline.level].periods}` },
           ]}
         />

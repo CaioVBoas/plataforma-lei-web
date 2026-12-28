@@ -1,13 +1,18 @@
 import { DELETED_FOCAL_NAME, DELETED_PROFESSOR_NAME } from '@/domain/deletedAccount';
-import { canWithdraw } from '@/domain/projectLifecycle';
+import { canWithdraw, demandStatus } from '@/domain/projectLifecycle';
 import { db, findOrThrow } from '../db';
+import { projectsOfDemand } from './demandView';
 
-/** Projeto desfeito: a demanda volta ao cardápio, a não ser que a organização tenha excluído a conta. */
-export const releaseDemand = (demandId: string) => {
+/**
+ * A demanda sai do cardápio ou volta a ele conforme os projetos dela. A de quem
+ * excluiu a conta não volta, nem por desistência nem por encerramento.
+ */
+export const syncDemandStatus = (demandId: string) => {
   const demand = db.demands.find((candidate) => candidate.id === demandId);
   if (!demand) return;
-  if (db.departedOrganizations.includes(demand.organization.id)) db.demands = db.demands.filter((candidate) => candidate !== demand);
-  else demand.status = 'open';
+  const status = demandStatus(projectsOfDemand(demandId));
+  if (status === 'open' && db.departedOrganizations.includes(demand.organization.id)) db.demands = db.demands.filter((candidate) => candidate !== demand);
+  else demand.status = status;
 };
 
 /**
@@ -47,7 +52,7 @@ export const eraseTeacher = () => {
   const dropped = db.projects.filter((project) => !shared.has(project.disciplineId) && canWithdraw(project));
 
   db.projects = db.projects.filter((project) => !dropped.includes(project));
-  dropped.forEach((project) => releaseDemand(project.demandId));
+  dropped.forEach((project) => syncDemandStatus(project.demandId));
   db.disciplines = db.disciplines.filter((discipline) => shared.has(discipline.id) || db.projects.some((project) => project.disciplineId === discipline.id));
 
   for (const demand of db.demands) {

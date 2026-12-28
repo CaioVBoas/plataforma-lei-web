@@ -1,5 +1,6 @@
+import { classLimitProblem } from '@/domain/classLimit';
 import { DELETED_PROFESSOR_NAME } from '@/domain/deletedAccount';
-import { canDeleteSubmission, canEditSubmission, missingForReview, publishedStage, SUBMISSION_LIMITS, unansweredQuestions } from '@/domain/submission';
+import { canDeleteSubmission, canEditSubmission, missingForReview, SUBMISSION_LIMITS, unansweredQuestions } from '@/domain/submission';
 import type { Demand, DemandDraft, DemandSubmission, OrgAccount, Project } from '@/domain/types';
 import type { LoginPayload } from '@/features/auth/types';
 import type {
@@ -18,6 +19,9 @@ import { normalizeText } from '@/utils/format';
 import { db, findOrThrow, NotFoundError, RuleError } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
 import { conversationOf, nextTime } from '@/domain/questions';
+import { isOngoing } from '@/domain/projectLifecycle';
+import { projectsOfDemand } from './demandView';
+import { ORG_ACCOUNT_WITHOUT_LIMIT, ORG_WITHOUT_LIMIT } from '../seed/orgAccount';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,11 +36,24 @@ const myOrganizationRef = () => {
 
 const isMine = (item: { organization: { id: string } }) => item.organization.id === db.orgAccount.organizationId;
 
+/** O e-mail da conta sem limite abre a conta dela; saindo dela, qualquer outro volta à anterior. */
+const switchDemoAccount = (email: string) => {
+  const typed = email.trim().toLowerCase();
+  const spareEmail = ORG_ACCOUNT_WITHOUT_LIMIT.email;
+  const leaving = db.orgAccount.email === spareEmail && typed !== spareEmail;
+  if (db.spareOrgAccount.email !== typed && !leaving) return;
+  [db.orgAccount, db.spareOrgAccount] = [db.spareOrgAccount, db.orgAccount];
+  if (!db.organizations.some((organization) => organization.id === db.orgAccount.organizationId)) {
+    db.organizations.push(structuredClone(ORG_WITHOUT_LIMIT));
+  }
+};
+
 /** Qualquer e-mail entra na conta de demonstração da organização. */
 export const login = ({ email, password }: LoginPayload) => {
   if (!EMAIL.test(email.trim())) throw new RuleError('Informe um e-mail válido.');
   if (!password) throw new RuleError('Informe sua senha.');
   checkLogin('organizacao', email, password);
+  switchDemoAccount(email);
   return ORG_DEMO_TOKEN;
 };
 
@@ -55,6 +72,8 @@ const checkSignup = (payload: OrgSignupPayload) => {
   if (!EMAIL.test(payload.email.trim())) throw new RuleError('Informe um e-mail válido.');
   if (isRegistered('organizacao', payload.email)) throw new RuleError('Este e-mail já tem conta. Entre com ele ou use "Esqueci minha senha".');
   checkPasswordRules(payload.password);
+  const limitProblem = classLimitProblem(payload.classLimit);
+  if (limitProblem) throw new RuleError(limitProblem);
   if (db.organizations.some((organization) => normalizeText(organization.name) === normalizeText(organizationName))) {
     throw new RuleError('Esta organização já tem cadastro. Peça a quem cadastrou para entrar, ou fale com o L.E.I.');
   }
@@ -95,22 +114,32 @@ export const signup = (payload: OrgSignupPayload, code: string) => {
     history: [],
     contact: { focalName: name, focalRole: payload.position.trim(), email, channel: 'E-mail' },
   });
-  db.orgAccount = { organizationId: id, name, email, position: payload.position.trim(), phone: '' };
+  db.orgAccount = { organizationId: id, name, email, position: payload.position.trim(), phone: '', classLimit: payload.classLimit };
   resetAccess('organizacao', email, payload.password);
   return ORG_DEMO_TOKEN;
 };
 
-export const getAccount = (): OrgAccount => db.orgAccount;
+export const getAccount = (): OrgAccount => {
+  const { classLimit, ...account } = db.orgAccount;
+  return { ...account, classLimitDefined: classLimit !== null };
+};
+
+export const defineClassLimit = (classLimit: number) => {
+  if (db.orgAccount.classLimit !== null) throw new RuleError('O limite de turmas já foi definido.');
+  const problem = classLimitProblem(classLimit);
+  if (problem) throw new RuleError(problem);
+  db.orgAccount.classLimit = classLimit;
+};
 
 export const updateAccount = (input: OrgAccountInput): OrgAccount => {
   if (!input.name.trim()) throw new RuleError('Informe seu nome.');
   Object.assign(db.orgAccount, { name: input.name.trim(), position: input.position.trim(), phone: input.phone.trim() });
-  return db.orgAccount;
+  return getAccount();
 };
 
 export const markTutorialSeen = (): OrgAccount => {
   db.orgAccount.tutorialSeen = true;
-  return db.orgAccount;
+  return getAccount();
 };
 
 export const getProfile = (): OrgProfile => {
@@ -146,8 +175,6 @@ const teacherContact = () => {
   return { name, email, phone: phone || undefined };
 };
 
-const projectOfDemand = (demandId: string) => db.projects.find((project) => project.demandId === demandId);
-
 /**
  * Na demonstração há um docente só, dono de todos os projetos. As anotações
  * das etapas são do docente e não vão para a organização.
@@ -171,40 +198,49 @@ const summarizeSubmission = (submission: DemandSubmission): OrgDemandSummary => 
   stage: submission.stage,
   date: submission.review?.at ?? submission.updatedAt,
   unanswered: 0,
+  projectIds: [],
+  projects: [],
   review: submission.review,
 });
 
 const summarizeDemand = (demand: Demand): OrgDemandSummary => {
-  const project = projectOfDemand(demand.id);
+  const projects = projectsOfDemand(demand.id);
+  const taken = demand.status === 'in-project';
   return {
     id: demand.id,
     title: demand.title,
     problem: demand.problem,
-    stage: publishedStage(demand, project?.milestones),
-    date: project?.createdAt ?? demand.publishedAt,
-    unanswered: demand.status === 'in-project' ? 0 : unansweredQuestions(demand).length,
-    projectId: project?.id,
+    stage: demand.status,
+    date: (taken && projects.find(isOngoing)?.createdAt) || demand.publishedAt,
+    unanswered: taken ? 0 : unansweredQuestions(demand).length,
+    projectIds: projects.map((project) => project.id),
+    projects: projects.map(toProjectSummary),
   };
 };
 
-/** Projeto antigo cuja demanda já saiu da plataforma: continua na lista como concluída, levando ao projeto. */
-const summarizeArchived = (project: Project): OrgDemandSummary => ({
-  id: project.demandId,
-  title: project.title,
-  problem: project.outcome?.summary ?? '',
-  stage: 'done',
-  date: project.createdAt,
-  unanswered: 0,
-  projectId: project.id,
-  archived: true,
-});
+/** Projetos antigos cuja demanda já saiu da plataforma: uma linha concluída, levando a eles. */
+const summarizeArchived = (demandId: string): OrgDemandSummary => {
+  const projects = projectsOfDemand(demandId);
+  const [latest] = projects;
+  return {
+    id: demandId,
+    title: latest.title,
+    problem: latest.outcome?.summary ?? '',
+    stage: 'done',
+    date: latest.createdAt,
+    unanswered: 0,
+    projectIds: projects.map((project) => project.id),
+    projects: projects.map(toProjectSummary),
+    archived: true,
+  };
+};
 
 export const listDemands = (): OrgDemandSummary[] => {
   const archived = db.projects.filter((project) => isMine(project) && !db.demands.some((demand) => demand.id === project.demandId));
   return [
     ...db.submissions.filter(isMine).map(summarizeSubmission),
     ...db.demands.filter(isMine).map(summarizeDemand),
-    ...archived.map(summarizeArchived),
+    ...[...new Set(archived.map((project) => project.demandId))].map(summarizeArchived),
   ].sort((a, b) => b.date.localeCompare(a.date));
 };
 
@@ -234,12 +270,11 @@ export const getDemand = (id: string): OrgDemandDetail => {
   }
 
   const demand = findMyDemand(id);
-  const project = projectOfDemand(id);
   return {
     kind: 'published',
-    stage: publishedStage(demand, project?.milestones),
+    stage: demand.status,
     demand: forOrganization(demand),
-    project: project && toProjectSummary(project),
+    projects: projectsOfDemand(id).map(toProjectSummary),
   };
 };
 
