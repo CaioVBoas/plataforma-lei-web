@@ -55,7 +55,7 @@ export const MatchPanel = ({ item, discipline, calendar, onPropose }: MatchPanel
   return (
     // A chave na demanda reinicia a entrada ao trocar de sugestão: o clique ganha resposta visível.
     <div key={demand.id} className="animate-rise-in rounded-lg border border-line bg-surface p-5">
-      <Tag tone="positive">Livre no cardápio</Tag>
+      <Tag tone="positive">No cardápio</Tag>
 
       <div className="mt-3 flex items-center gap-2.5">
         <Monogram name={demand.organization.name} logo={demand.organization.logo} size="sm" />

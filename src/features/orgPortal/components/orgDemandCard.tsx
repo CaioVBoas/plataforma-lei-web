@@ -6,7 +6,7 @@ import type { OrgDemandStage } from '@/domain/submission';
 import { cn } from '@/utils/cn';
 import type { OrgDemandSummary } from '../types';
 import { demandGuidance, type DemandGuidance } from '../utils/demandGuidance';
-import { STAGE_COPY } from '../utils/orgPresentation';
+import { OFF_MENU_COPY, STAGE_COPY } from '../utils/orgPresentation';
 
 const STAGE_ICON: Record<OrgDemandStage, typeof ClockIcon> = {
   draft: PencilIcon,
@@ -26,8 +26,8 @@ const ACTION_ICON: Record<DemandGuidance['action']['icon'], typeof ClockIcon> = 
 };
 
 /** O estado da demanda numa etiqueta com ícone, igual em toda a parte do portal. */
-export const StageTag = ({ stage }: { stage: OrgDemandStage }) => {
-  const copy = STAGE_COPY[stage];
+export const StageTag = ({ stage, offMenu }: { stage: OrgDemandStage; offMenu?: boolean }) => {
+  const copy = offMenu && stage === 'open' ? OFF_MENU_COPY : STAGE_COPY[stage];
   const Icon = STAGE_ICON[stage];
   return (
     <Tag pill tone={copy.tone} icon={<Icon size={13} />}>
@@ -53,7 +53,7 @@ export const OrgDemandCard = ({ demand }: { demand: OrgDemandSummary }) => {
       )}
     >
       <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
-        <StageTag stage={demand.stage} />
+        <StageTag stage={demand.stage} offMenu={demand.onMenu === false} />
         {guidance.yourTurn && <span className="text-small font-semibold text-accent">Sua vez</span>}
       </div>
 

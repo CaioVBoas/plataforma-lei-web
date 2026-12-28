@@ -105,8 +105,8 @@ export interface DemandInvitation {
   sentAt: IsoDate;
 }
 
-/** Aberta no cardápio ou já em projeto de uma turma. */
-export type DemandStatus = 'open' | 'in-project';
+/** No cardápio, ou fora dele porque a organização está no limite de turmas. */
+export type DemandStatus = 'open' | 'full';
 
 /** Solução parecida que já existe, para a turma não começar do zero. */
 export interface Reference {

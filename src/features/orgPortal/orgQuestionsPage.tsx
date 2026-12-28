@@ -44,7 +44,7 @@ const whenLabel = (stamp: string, today: string) => {
   return formatShortDate(date);
 };
 
-/** Só demanda no cardápio espera resposta: em projeto, a organização fala direto com o docente. */
+/** Só demanda no cardápio espera resposta: fora dele, a organização fala direto com o docente. */
 const isWaiting = (demand: Demand, question: DemandQuestion) => demand.status === 'open' && !isAnswered(question);
 
 /** A última mensagem da conversa, para a prévia e a ordem da lista. */
@@ -168,7 +168,7 @@ export const OrgQuestionsPage = () => {
     .sort((a, b) => b.stamp.localeCompare(a.stamp));
   const waitingList = conversations.filter((conversation) => conversation.waiting > 0);
   const answeredList = conversations.filter((conversation) => conversation.waiting === 0);
-  // Pergunta que ficou sem resposta quando a demanda virou projeto não é "respondida".
+  // Pergunta que ficou sem resposta quando a demanda saiu do cardápio não é "respondida".
   const settledTitle = answeredList.every((conversation) => conversation.questions.every(isAnswered)) ? 'Já respondidas' : 'Nada a responder';
 
   const openId = param('conversa');
@@ -279,7 +279,7 @@ export const OrgQuestionsPage = () => {
                       <div className="min-w-0">
                         <h2 className="text-h4">{shown.demand.title}</h2>
                         <div className="mt-1">
-                          <StageTag stage={shown.demand.status} />
+                          <StageTag stage="open" offMenu={shown.demand.status !== 'open'} />
                         </div>
                       </div>
                       <Link to={paths.orgDemand(shown.demand.id)} className={buttonClassName({ variant: 'secondary' })}>

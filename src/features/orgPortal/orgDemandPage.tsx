@@ -106,9 +106,22 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
   const waiting = detail.proposals.length;
   if (stage === 'in-project') {
     if (where) {
-      return single.stage === 'registered' ? <>Virou projeto {where}.</> : <>Vocês aceitaram a turma {where}.</>;
+      const rest = detail.onMenu ? ' A demanda continua no cardápio para outras turmas.' : ' Vocês estão no limite de turmas, então ela saiu do cardápio.';
+      return (
+        <>
+          {single.stage === 'registered' ? 'Virou projeto' : 'Vocês aceitaram a turma'} {where}.{rest}
+        </>
+      );
     }
     return projects.length > 1 ? 'Uma turma está trabalhando nesta demanda. Os projetos dela estão nesta página.' : 'Uma turma está trabalhando nesta demanda.';
+  }
+  if (!detail.onMenu) {
+    return (
+      <>
+        Fora do cardápio: vocês estão no limite de turmas. Ela volta quando um projeto terminar ou uma turma desistir.
+        {waiting > 0 && ' As propostas desta página só podem ser aceitas quando um lugar voltar.'}
+      </>
+    );
   }
   return (
     <>
@@ -147,8 +160,8 @@ const DemandProjects = ({ projects }: { projects: OrgProjectSummary[] }) => {
  */
 const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   const isSubmission = detail.kind === 'submission';
-  // Só no cardápio dá para responder: em projeto, a conversa é direto com o docente.
-  const unanswered = !isSubmission && detail.stage === 'open' ? unansweredQuestions(detail.demand).length : 0;
+  // Só no cardápio dá para responder: fora dele, a conversa é direto com o docente.
+  const unanswered = !isSubmission && detail.onMenu ? unansweredQuestions(detail.demand).length : 0;
   const proposals = isSubmission ? 0 : detail.proposals.length;
   const editable = isSubmission && canEditSubmission(detail.submission);
   const yourTurn = editable || proposals > 0 || unanswered > 0;
@@ -188,7 +201,7 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   return (
     <SideCard title="O que acontece agora">
       <div className="mb-4">
-        <StageTag stage={detail.stage} />
+        <StageTag stage={detail.stage} offMenu={!isSubmission && !detail.onMenu} />
       </div>
       <div className="flex flex-col gap-3.5">
         <Block title="Agora">{situationText(detail)}</Block>

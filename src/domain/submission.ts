@@ -1,4 +1,4 @@
-import type { Demand, DemandDraft, DemandStatus, DemandSubmission, SubmissionStage } from './types';
+import type { Demand, DemandDraft, DemandSubmission, SubmissionStage } from './types';
 
 /**
  * Regras da demanda do lado da organização: o que é preciso para enviar à
@@ -55,9 +55,9 @@ export const canEditSubmission = (submission: Pick<DemandSubmission, 'stage'>) =
 export const canDeleteSubmission = (submission: Pick<DemandSubmission, 'stage'>) => submission.stage === 'draft';
 
 /**
- * Onde o pedido da organização está. A demanda publicada está no cardápio ou em
- * projeto; "concluída" é só o projeto antigo cuja demanda saiu da plataforma.
+ * Onde o pedido da organização está. A demanda publicada está no cardápio ou com
+ * turma aceita; "concluída" é só o projeto antigo cuja demanda saiu da plataforma.
  */
-export type OrgDemandStage = SubmissionStage | DemandStatus | 'done';
+export type OrgDemandStage = SubmissionStage | 'open' | 'in-project' | 'done';
 
 export const unansweredQuestions = (demand: Pick<Demand, 'questions'>) => demand.questions.filter((question) => question.replies.length === 0);

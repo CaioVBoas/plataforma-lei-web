@@ -59,6 +59,7 @@ const RULE_GROUPS: RuleGroup[] = [
     title: 'Propor para a turma',
     rules: [
       'Propor não reserva: outra turma também pode propor, e a organização aceita ou recusa cada uma.',
+      'Cada organização diz com quantas turmas trabalha. No limite, as demandas dela saem do cardápio, e você pode pedir aviso para quando voltarem.',
       'Se a organização recusar, essa turma não propõe a mesma demanda de novo. Outra turma sua pode.',
       'Você e a organização podem desistir antes do registro no SIGAA.',
     ],

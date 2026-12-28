@@ -13,6 +13,9 @@ export const STAGE_COPY: Record<OrgDemandStage, { label: string; tone: StatusTon
   done: { label: 'Concluída', tone: 'neutral' },
 };
 
+/** Publicada, sem turma e fora do cardápio porque a organização está no limite. */
+export const OFF_MENU_COPY: { label: string; tone: StatusTone } = { label: 'Fora do cardápio', tone: 'caution' };
+
 /** As abas da lista de demandas, na ordem do caminho de um pedido. */
 export const VIEW_STAGES: Record<OrgDemandsView, OrgDemandStage[]> = {
   preparo: ['draft', 'needs-changes', 'in-review'],

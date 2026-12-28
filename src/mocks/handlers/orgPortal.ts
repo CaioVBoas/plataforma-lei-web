@@ -1,4 +1,4 @@
-import { classLimitProblem } from '@/domain/classLimit';
+import { classLimitProblem, slotsLeft } from '@/domain/classLimit';
 import { canDeleteSubmission, canEditSubmission, missingForReview, SUBMISSION_LIMITS, unansweredQuestions } from '@/domain/submission';
 import type { Demand, DemandDraft, DemandSubmission, OrgAccount, Project } from '@/domain/types';
 import type { LoginPayload } from '@/features/auth/types';
@@ -16,12 +16,12 @@ import type {
   SaveDraftPayload,
 } from '@/features/orgPortal/types';
 import { normalizeText } from '@/utils/format';
-import { db, findOrThrow, NotFoundError, RuleError } from '../db';
+import { db, findOrThrow, NotFoundError, RuleError, type DemandRecord } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
 import { conversationOf, nextTime } from '@/domain/questions';
 import { isAccepted, isOngoing } from '@/domain/projectLifecycle';
 import { isLinkWindowOpen } from '@/domain/calendar';
-import { projectsOfDemand } from './demandView';
+import { classLimitOf, isOnMenu, projectsOfDemand, projectsOfOrganization } from './demandView';
 import { endProposal, startProject } from './projects';
 import { ORG_ACCOUNT_WITHOUT_LIMIT, ORG_WITHOUT_LIMIT } from '../seed/orgAccount';
 
@@ -199,6 +199,7 @@ const toProposalSummary = ({ id, demandId, disciplineName, semester, teams, crea
   createdAt,
   message,
   teacherName: db.account.name,
+  slotsLeft: slotsLeft(classLimitOf(db.orgAccount.organizationId), projectsOfOrganization(db.orgAccount.organizationId)),
 });
 
 const acceptedOfDemand = (demandId: string) => projectsOfDemand(demandId).filter(isAccepted);
@@ -221,16 +222,18 @@ const summarizeSubmission = (submission: DemandSubmission): OrgDemandSummary => 
   review: submission.review,
 });
 
-const summarizeDemand = (demand: Demand): OrgDemandSummary => {
+const summarizeDemand = (demand: DemandRecord): OrgDemandSummary => {
   const projects = acceptedOfDemand(demand.id);
-  const taken = demand.status === 'in-project';
+  const current = projects.find(isOngoing);
+  const onMenu = isOnMenu(demand);
   return {
     id: demand.id,
     title: demand.title,
     problem: demand.problem,
-    stage: demand.status,
-    date: (taken && projects.find(isOngoing)?.createdAt) || demand.publishedAt,
-    unanswered: taken ? 0 : unansweredQuestions(demand).length,
+    stage: current ? 'in-project' : 'open',
+    onMenu,
+    date: current?.createdAt ?? demand.publishedAt,
+    unanswered: onMenu ? unansweredQuestions(demand).length : 0,
     projectIds: projects.map((project) => project.id),
     projects: projects.map(toProjectSummary),
     proposals: proposalsOfDemand(demand.id),
@@ -277,8 +280,9 @@ const findMyDemand = (id: string) => {
 };
 
 /** A organização vê a própria demanda sem o que é do docente: indicação do L.E.I. e aviso de liberação. */
-const forOrganization = ({ invitation: _invitation, ...demand }: Demand): Demand => ({
+const forOrganization = ({ invitation: _invitation, takenByColleague, ...demand }: DemandRecord): Demand => ({
   ...demand,
+  status: isOnMenu({ ...demand, takenByColleague }) ? 'open' : 'full',
   organization: { ...demand.organization, logo: myOrganization().logo },
   watching: false,
 });
@@ -292,8 +296,9 @@ export const getDemand = (id: string): OrgDemandDetail => {
   const demand = findMyDemand(id);
   return {
     kind: 'published',
-    stage: demand.status,
+    stage: projectsOfDemand(id).some(isOngoing) ? 'in-project' : 'open',
     demand: forOrganization(demand),
+    onMenu: isOnMenu(demand),
     projects: acceptedOfDemand(id).map(toProjectSummary),
     proposals: proposalsOfDemand(id),
   };
@@ -376,7 +381,7 @@ export const answerQuestion = ({ demandId, questionId, text }: { demandId: strin
   const answer = text.trim();
   if (!answer) throw new RuleError('Escreva a resposta.');
   if (answer.length > SUBMISSION_LIMITS.answer) throw new RuleError(`A resposta passa de ${SUBMISSION_LIMITS.answer} caracteres. Divida em duas mensagens.`);
-  if (demand.status === 'in-project') throw new RuleError('A demanda virou projeto. Agora a conversa é direto com o docente.');
+  if (!isOnMenu(demand)) throw new RuleError('A demanda está fora do cardápio. Com turma aceita, falem direto com o docente.');
   const question = demand.questions.find((candidate) => candidate.id === questionId);
   if (!question) throw new NotFoundError('Pergunta não encontrada.');
   const today = db.calendar.today;

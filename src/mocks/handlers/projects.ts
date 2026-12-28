@@ -1,4 +1,5 @@
 import { daysBetween, isLinkWindowOpen } from '@/domain/calendar';
+import { hasSlot } from '@/domain/classLimit';
 import { maxTeams } from '@/domain/disciplineRules';
 import { isAboveLevel } from '@/domain/matching';
 import {
@@ -15,7 +16,7 @@ import type { Party, Project } from '@/domain/types';
 import type { CompleteMilestoneInput, ProposalInput, UpdatePlanSectionInput } from '@/features/projects/shared/types';
 import { db, findOrThrow, RuleError } from '../db';
 import { generatePlan, generateWorkload } from '../seed/plans';
-import { syncDemandStatus } from './demandView';
+import { classLimitOf, isOnMenu, projectsOfOrganization } from './demandView';
 import { withUsage } from './disciplines';
 
 const NOT_FOUND = 'Projeto não encontrado.';
@@ -45,7 +46,6 @@ export const endProposal = (project: Project, action: 'refuse' | 'withdraw', by:
     );
   }
   Object.assign(project, { stage, endedBy: by, endReason: cleanReason(reason) });
-  syncDemandStatus(project.demandId);
 };
 
 /** Propor uma demanda para a turma: as regras 1, 3, 4 e 5 do docs/fluxos.md são checadas aqui. */
@@ -54,7 +54,7 @@ export const proposeDemand = ({ demandId, disciplineId, teams, message }: Propos
   const discipline = withUsage(findOrThrow(db.disciplines, disciplineId, 'Disciplina não encontrada.'));
   const note = message?.trim();
 
-  if (demand.status !== 'open') throw new RuleError('Esta demanda não está recebendo propostas agora.');
+  if (!isOnMenu(demand)) throw new RuleError('Esta demanda não está recebendo propostas agora.');
   if (!discipline.isCurrent) throw new RuleError(`Só disciplinas de ${db.calendar.id} recebem demandas.`);
   // Cobertura abaixo da metade não bloqueia (regra 9): a tela avisa e o docente confirma. Só a altura do curso impede.
   if (isAboveLevel(demand, discipline)) {
@@ -98,6 +98,9 @@ export const proposeDemand = ({ demandId, disciplineId, teams, message }: Propos
 export const startProject = (project: Project) => {
   const stage = transition(project.stage, 'accept', 'organization');
   if (!stage) throw new RuleError('Esta proposta já mudou. Atualize a página.');
+  if (!hasSlot(classLimitOf(project.organization.id), projectsOfOrganization(project.organization.id), project.demandId)) {
+    throw new RuleError('O limite de turmas de vocês já foi atingido. Um lugar volta quando um projeto termina ou uma turma desiste.');
+  }
   const plan = generatePlan(project.demandId);
   Object.assign(project, {
     stage,
@@ -107,7 +110,6 @@ export const startProject = (project: Project) => {
     plan,
     workload: generateWorkload(project.demandId),
   });
-  syncDemandStatus(project.demandId);
 };
 
 export const withdrawProject = (id: string, reason?: string) => endProposal(getProject(id), 'withdraw', 'teacher', reason);
@@ -169,6 +171,5 @@ export const completeMilestone = ({ projectId, milestoneId, doneAt = db.calendar
 
   next.doneAt = doneAt;
   if (note?.trim()) next.note = note.trim();
-  if (milestoneId === 'closing') syncDemandStatus(project.demandId);
   return project;
 };

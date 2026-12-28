@@ -1,11 +1,11 @@
-import type { Demand } from '@/domain/types';
+import type { DemandRecord } from '../db';
 
 /**
- * Demandas reais já triadas pelo L.E.I. Na demonstração, a da Várzea está em
- * projeto de um colega e as duas últimas já viraram projetos da docente, por
- * isso estão fora do cardápio.
+ * Demandas reais já triadas pelo L.E.I. Na demonstração, a da Várzea está com a
+ * turma de um colega e as duas últimas com turmas da docente. Essas
+ * organizações não definiram limite, então cada demanda comporta uma turma.
  */
-export const DEMANDS: Demand[] = [
+export const DEMANDS: DemandRecord[] = [
   {
     id: 'nase',
     organization: { id: 'nase', name: 'NASE', type: 'Unidade da UFPE' },
@@ -22,7 +22,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião semanal de 30 minutos, no campus',
     offers: ['As três planilhas anonimizadas na primeira reunião', 'Acesso da turma ao núcleo, no mesmo campus'],
     publishedAt: '2026-08-22',
-    status: 'open',
     watching: false,
     references: [
       { name: 'Baserow', description: 'Base colaborativa que substitui planilha dispersa.', url: 'https://baserow.io' },
@@ -53,7 +52,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal de 1 hora, por vídeo',
     offers: ['Dados de 2024 e 2025 já anonimizados', 'Recorte de três meses da fila para a turma trabalhar', 'Visita à central de regulação'],
     publishedAt: '2026-08-18',
-    status: 'open',
     watching: false,
     references: [
       { name: 'SISREG', description: 'Sistema nacional de regulação já usado por parte da rede pública.', url: 'https://sisregiii.saude.gov.br' },
@@ -138,7 +136,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião semanal de 30 minutos, por vídeo',
     offers: ['Planilha de estoque de 2025, anonimizada', 'Acompanhamento de um dia de atendimento na farmácia'],
     publishedAt: '2026-08-10',
-    status: 'open',
     watching: false,
     references: [{ name: 'Hórus', description: 'Sistema público de gestão da assistência farmacêutica.', url: 'https://www.gov.br/saude' }],
     questions: [
@@ -193,7 +190,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal de 1 hora, por vídeo',
     offers: ['Agenda de retornos sem dados de pacientes', 'Acompanhamento de um turno da central'],
     publishedAt: '2025-07-15',
-    status: 'in-project',
     watching: false,
     references: [],
     questions: [],
@@ -214,7 +210,7 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal na comunidade, à noite ou no fim de semana',
     offers: ['Caderno de registros desde 2023', 'Encontro com moradores na sede do coletivo'],
     publishedAt: '2026-08-21',
-    status: 'in-project',
+    takenByColleague: true,
     watching: false,
     references: [
       { name: 'uMap', description: 'Mapas colaborativos sobre o OpenStreetMap, sem servidor próprio.', url: 'https://umap.openstreetmap.fr' },
@@ -239,7 +235,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião mensal presencial na secretaria',
     offers: ['Acompanhamento de uma equipe em campo', 'Formulário atual, com 22 campos'],
     publishedAt: '2026-08-12',
-    status: 'open',
     watching: false,
     references: [
       { name: 'KoboToolbox', description: 'Coleta de dados em campo que funciona sem conexão.', url: 'https://www.kobotoolbox.org' },
@@ -281,7 +276,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal por vídeo',
     offers: ['Caderno de entrada e saída de doações', 'Visita ao centro de distribuição'],
     publishedAt: '2026-07-10',
-    status: 'in-project',
     watching: false,
     references: [
       { name: 'Sahana Eden', description: 'Gestão de estoque para organizações humanitárias.', url: 'https://sahanafoundation.org' },
@@ -305,7 +299,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal presencial ou por vídeo',
     offers: ['Modelo de ficha atual, sem dados reais', 'Orientação da equipe sobre sigilo antes da primeira visita'],
     publishedAt: '2026-08-05',
-    status: 'in-project',
     watching: false,
     references: [{ name: 'OpenMRS', description: 'Registro de atendimento com controle de acesso por perfil.', url: 'https://openmrs.org' }],
     questions: [],

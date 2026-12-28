@@ -36,8 +36,8 @@ const PROPOSAL_PANEL = {
 };
 
 /**
- * A coluna da decisão. Demanda livre recebe a proposta; a que já está com outra
- * turma só permite pedir aviso. Cada estado tem uma única ação primária.
+ * A coluna da decisão. Demanda no cardápio recebe a proposta; a que está fora
+ * só permite pedir aviso. Cada estado tem uma única ação primária.
  */
 export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calendar, hasDisciplines, onPropose }: DecisionPanelProps) => {
   const watch = useToggleWatch();
@@ -64,6 +64,9 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
       <Panel>
         <p className="text-h4">{mine.title}</p>
         <p className="mt-1 text-small text-ink-2">{mine.text}</p>
+        {proposal.stage === 'sent' && demand.status === 'full' && (
+          <p className="mt-2 text-small text-caution">A organização está no limite de turmas. Ela só consegue aceitar quando um lugar voltar.</p>
+        )}
         <Link to={paths.project(proposal.id)} className={cn(buttonClassName({ variant: 'primary', fullWidth: true }), 'mt-4')}>
           <FolderIcon size={16} />
           {mine.action}
@@ -78,12 +81,12 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
     );
   }
 
-  if (demand.status === 'in-project') {
+  if (demand.status === 'full') {
     return (
       <Panel>
-        <Tag tone="neutral">Em projeto</Tag>
-        <p className="mt-2.5 text-h4">Outra turma está com esta demanda</p>
-        <p className="mt-1 text-small text-ink-2">Ela volta para o cardápio quando o projeto encerrar, ou se a turma ou a organização desistir antes do registro no SIGAA.</p>
+        <Tag tone="neutral">Fora do cardápio</Tag>
+        <p className="mt-2.5 text-h4">A organização está no limite de turmas</p>
+        <p className="mt-1 text-small text-ink-2">Ela volta para o cardápio quando um projeto dela encerrar ou uma turma desistir.</p>
         <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={watch.isPending} onClick={() => watch.mutate(demand.id)}>
           {demand.watching ? (
             <>
@@ -106,7 +109,7 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
 
   return (
     <Panel>
-      <Tag tone="positive">Livre no cardápio</Tag>
+      <Tag tone="positive">No cardápio</Tag>
       <p className="mt-2.5 text-h4">
         {!hasDisciplines
           ? 'Nenhuma turma cadastrada ainda'

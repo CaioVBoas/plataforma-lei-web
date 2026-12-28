@@ -29,7 +29,7 @@ const TAB_HELP: Record<OrgDemandsTab, string> = {
   vez: 'O que espera por vocês: turma, rascunho, ajuste ou pergunta.',
   todas: 'Todas, da mais nova para a mais antiga.',
   preparo: 'Rascunhos, em leitura no L.E.I. e com ajuste pedido.',
-  cardapio: 'Aprovadas, ainda sem turma aceita. Os docentes já podem ver e propor.',
+  cardapio: 'Aprovadas, ainda sem turma aceita. No limite de turmas, ficam fora do cardápio até um lugar voltar.',
   projeto: 'Vocês aceitaram uma turma para elas.',
   concluidas: 'Já terminaram. Veja o que ficou com vocês.',
 };

@@ -1,10 +1,11 @@
 import type { OrganizationDetail, OrganizationSummary } from '@/features/organizations/types';
 import { db, findOrThrow } from '../db';
+import { isOnMenu } from './demandView';
 import { isAccepted } from '@/domain/projectLifecycle';
 
 /** Demandas no cardápio. */
 const openDemandsOf = (organizationId: string) =>
-  db.demands.filter((demand) => demand.organization.id === organizationId && demand.status !== 'in-project');
+  db.demands.filter((demand) => demand.organization.id === organizationId && isOnMenu(demand));
 
 export const listOrganizations = (): OrganizationSummary[] =>
   db.organizations.map(({ contact: _contact, ...organization }) => ({ ...organization, openDemands: openDemandsOf(organization.id).length }));

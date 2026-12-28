@@ -72,6 +72,7 @@ const RULE_GROUPS: RuleGroup[] = [
     rules: [
       'Docentes perguntam pela própria demanda. A resposta de vocês fica visível para todos.',
       'Vários docentes podem pedir a mesma demanda. Vocês respondem um por um.',
+      'Cada turma aceita ocupa um lugar. No limite de turmas, as demandas saem do cardápio até um lugar voltar.',
       'Recusando, aquela turma não pede a mesma demanda de novo. Outras podem.',
     ],
   },

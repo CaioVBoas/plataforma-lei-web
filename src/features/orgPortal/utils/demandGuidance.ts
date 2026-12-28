@@ -53,6 +53,13 @@ export const demandGuidance = (demand: OrgDemandSummary): DemandGuidance => {
         action: { label: 'Ver a demanda', to: detail, icon: 'see' },
       };
     case 'open': {
+      if (demand.onMenu === false) {
+        return {
+          now: 'Fora do cardápio: vocês estão no limite de turmas. Ela volta quando um projeto terminar ou uma turma desistir.',
+          yourTurn: false,
+          action: { label: 'Ver a demanda', to: detail, icon: 'see' },
+        };
+      }
       const waiting = 'Os docentes do CIn já podem ver e propor.';
       if (questions > 0) {
         return {

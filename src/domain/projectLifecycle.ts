@@ -1,5 +1,5 @@
 import { addDays, daysBetween, earliest } from './calendar';
-import type { DemandStatus, IsoDate, Milestone, MilestoneId, Party, Project, ProposalStage, SemesterCalendar } from './types';
+import type { IsoDate, Milestone, MilestoneId, Party, Project, ProposalStage, SemesterCalendar } from './types';
 
 /** As seis etapas, sempre nesta ordem (seção 3 do docs/fluxos.md). */
 export const MILESTONE_ORDER: MilestoneId[] = ['plan', 'kickoff', 'sigaa', 'midterm', 'final', 'closing'];
@@ -82,10 +82,3 @@ export const canWithdraw = ({ stage }: Pick<Project, 'stage'>, by: Party) => Boo
 export const isPlanLocked = (project: Pick<Project, 'milestones'>) => isDone(project.milestones, 'sigaa');
 
 export const emptyPlanSections = (project: Pick<Project, 'plan'>) => project.plan.filter((section) => !section.text.trim());
-
-/**
- * Só aqui se decide se a demanda está disponível: com uma turma aceita e em
- * curso ela sai do cardápio, e volta quando o projeto encerra. Proposta sem
- * resposta não prende a demanda.
- */
-export const demandStatus = (projects: Lifecycle[]): DemandStatus => (projects.some(isOngoing) ? 'in-project' : 'open');
