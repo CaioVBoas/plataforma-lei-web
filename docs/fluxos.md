@@ -193,7 +193,7 @@ As perguntas que os docentes fazem na demanda (regra 12) chegam no portal da org
 
 ### F10. A organização acompanha o projeto
 
-Uma demanda pode acumular projetos. Com um só, o cartão e o detalhe da demanda levam direto a ele; com mais de um, o detalhe lista todos em "Projetos desta demanda". Quando a organização aceita uma proposta, a turma aparece em Projetos: disciplina, docente, semestre, equipes, o próximo passo contado do lado da organização e as seis etapas com a data feita ou prevista. O contato do docente (e-mail, telefone se ele informou, colegas que dividem a disciplina) fica na coluna lateral. As anotações das etapas e o plano do SIGAA são do docente e não aparecem. No encerramento, o resultado e se a organização usa a entrega aparecem em "O que ficou com vocês".
+Uma demanda pode acumular projetos. Com um só, o cartão e o detalhe da demanda levam direto a ele; com mais de um, o detalhe compara as turmas em cartões lado a lado (estado, etapa atual, próximo prazo, equipes, entrega combinada e resultado), um embaixo do outro no celular. Quando a organização aceita uma proposta, a turma aparece em Projetos: disciplina, docente, semestre, equipes, o próximo passo contado do lado da organização e as seis etapas com a data feita ou prevista. O contato do docente (e-mail, telefone se ele informou, colegas que dividem a disciplina) fica na coluna lateral. As anotações das etapas e o plano do SIGAA são do docente e não aparecem. No encerramento, o resultado e se a organização usa a entrega aparecem em "O que ficou com vocês".
 
 ### F11. O perfil da organização
 

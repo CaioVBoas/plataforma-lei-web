@@ -116,6 +116,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF43 | Lista de demandas com abas Em preparo, No cardápio, Com turma e Concluídas, estado em tag e a data que importa em cada estado | Pronto |
 | RF44 | Detalhe com o caminho em cinco passos, a situação e a única ação que cabe agora, a demanda como o docente lê e o cartão do cardápio | Pronto |
 | RF45 | Responder as perguntas dos docentes; a resposta aparece na hora para todos os docentes | Pronto |
+| RF46a | Demanda com mais de uma turma aceita: cartões lado a lado com estado, etapa, próximo prazo, equipes, entrega combinada e resultado | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF46 | Projetos da organização com as seis etapas contadas do lado dela, próximo passo, contato do docente e o resultado no encerramento, sem o plano nem as anotações do docente | Pronto |
 | RF47 | Perfil da organização editável (o mesmo que os docentes veem) e dados de quem usa a conta | Parcial: integrado à API (PLEI-40), falta conferir no navegador contra o backend real; o histórico com o CIn ainda vem vazio |
 | RF47a | Logo e capa enviadas pela organização, reduzidas no navegador; a logo aparece para os docentes na lista, no perfil e no cardápio | Parcial: gravadas pela API (PLEI-40) como imagem em texto; a lista dos docentes ainda é simulada |

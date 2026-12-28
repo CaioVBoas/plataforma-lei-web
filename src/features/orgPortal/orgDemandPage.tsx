@@ -22,12 +22,12 @@ import { paths } from '@/routes/paths';
 import { DemandContent, DemandFacts } from './components/demandContent';
 import { DemandPreviewCard } from './components/demandPreviewCard';
 import { JourneyTrack } from './components/journeyTrack';
-import { OrgProjectCard } from './components/orgProjectCard';
+import { ClassComparison } from './components/classComparison';
 import { ProposalSection } from './components/proposalSection';
 import { StageTag } from './components/orgDemandCard';
 import { QuestionsInbox } from './components/questionsInbox';
 import { ReviewNote } from './components/reviewNote';
-import type { OrgDemandDetail, OrgProjectSummary } from './types';
+import type { OrgDemandDetail } from './types';
 import { useDeleteDraft, useOrgDemand, useOrgProfile } from './useOrgPortal';
 
 const TABS = ['demanda', 'perguntas', 'cardapio'] as const;
@@ -113,7 +113,9 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
         </>
       );
     }
-    return projects.length > 1 ? 'Uma turma está trabalhando nesta demanda. Os projetos dela estão nesta página.' : 'Uma turma está trabalhando nesta demanda.';
+    const ongoing = projects.filter(isOngoing).length;
+    const who = ongoing > 1 ? `${ongoing} turmas estão trabalhando` : 'Uma turma está trabalhando';
+    return `${who} nesta demanda.${projects.length > 1 ? ' Comparem as turmas nesta página.' : ''}`;
   }
   if (!detail.onMenu) {
     return (
@@ -130,26 +132,6 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
       {where && !isOngoing(single) && <> Já houve um projeto concluído, {where}.</>}
       {projects.length > 1 && <> {projects.length} projetos já foram concluídos e estão nesta página.</>}
     </>
-  );
-};
-
-/** Só quando há mais de um: com um só, a coluna ao lado já conta e leva a ele. */
-const DemandProjects = ({ projects }: { projects: OrgProjectSummary[] }) => {
-  const { data: calendar } = useCalendar();
-  if (!calendar) return null;
-  return (
-    <section aria-labelledby="demand-projects" className="mb-10">
-      <h2 id="demand-projects" className="mb-4 text-h3 text-ink">
-        Projetos desta demanda
-      </h2>
-      <ul className="flex flex-col gap-5">
-        {projects.map((project) => (
-          <li key={project.id}>
-            <OrgProjectCard project={project} today={calendar.today} />
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 };
 
@@ -243,6 +225,7 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
 const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
   const [tab, setTab] = useTabParam(TABS);
   useScrollToHash();
+  const { data: calendar } = useCalendar();
   const isSubmission = detail.kind === 'submission';
   const title = isSubmission ? detail.submission.title || 'Demanda sem nome' : detail.demand.title;
   const problem = isSubmission ? detail.submission.problem : detail.demand.problem;
@@ -266,7 +249,7 @@ const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
           {!isSubmission && detail.proposals.length > 0 && (
             <ProposalSection className="mb-10 scroll-mt-20" items={detail.proposals.map((proposal) => ({ proposal, demandTitle: detail.demand.title }))} />
           )}
-          {!isSubmission && detail.projects.length > 1 && <DemandProjects projects={detail.projects} />}
+          {!isSubmission && detail.projects.length > 1 && calendar && <ClassComparison projects={detail.projects} today={calendar.today} />}
           <DemandFacts affectedPublic={draft.affectedPublic} meetingCadence={draft.meetingCadence} />
           <UnderlineTabs
             label="Sobre a demanda"
