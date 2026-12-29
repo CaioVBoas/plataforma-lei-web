@@ -3,7 +3,7 @@ import { buttonClassName } from '@/components/ui/buttonStyles';
 import { FolderIcon } from '@/components/ui/icons';
 import { Tag } from '@/components/ui/tag';
 import { formatRelativeDays, formatShortDate } from '@/domain/calendar';
-import { isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
+import { isOverdue, nextStep, projectStage } from '@/domain/projectLifecycle';
 import type { IsoDate } from '@/domain/types';
 import { useProjectPanel } from '@/features/projects/shared/hooks/useProjectPanel';
 import { ADOPTION_COPY, STAGE_COPY } from '@/features/projects/shared/utils/projectPresentation';
@@ -20,12 +20,13 @@ import { ORG_MILESTONE_COPY } from '../utils/orgPresentation';
  */
 const ClassCard = ({ project, today }: { project: OrgProjectSummary; today: IsoDate }) => {
   const stage = STAGE_COPY[projectStage(project)];
-  const next = nextMilestone(project.milestones);
+  const next = nextStep(project);
+  const paused = projectStage(project) === 'paused';
   const panel = useProjectPanel('organization', project.id);
   const deliverables = panel.data ? panel.data.deliverables || 'Ainda não combinada' : panel.isPending ? 'Carregando' : 'Não deu para carregar';
 
   const rows = [
-    { label: 'Etapa atual', value: next ? ORG_MILESTONE_COPY[next.id].title : 'Todas feitas' },
+    { label: 'Etapa atual', value: next ? ORG_MILESTONE_COPY[next.id].title : paused ? 'Pausado' : 'Todas feitas' },
     {
       label: 'Próximo prazo',
       value: next ? (

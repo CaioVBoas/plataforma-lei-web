@@ -76,6 +76,8 @@ export const ORG_MILESTONE_COPY: Record<MilestoneId, { title: string; descriptio
 /** Etapas em que a organização participa: entram nos avisos e no Início quando se aproximam. */
 export const ORG_FACING_MILESTONES: MilestoneId[] = ['kickoff', 'midterm', 'final'];
 
+export const ORG_PAUSED_COPY = 'O docente saiu da plataforma e o projeto foi pausado. A demanda voltou ao cardápio para outra turma continuar.';
+
 export const ORGANIZATION_TYPES = ['Órgão público', 'Organização social', 'Coletivo', 'Unidade da UFPE'];
 
 /** Sugestões de ritmo de reunião: um clique preenche, e o campo continua livre. */

@@ -9,7 +9,7 @@ import { Page } from '@/components/ui/page';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { Tag } from '@/components/ui/tag';
 import { hasLeft } from '@/domain/deletedAccount';
-import { canWithdraw, isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
+import { canWithdraw, isOverdue, nextStep, projectStage } from '@/domain/projectLifecycle';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { MilestoneTimeline } from '@/features/projects/shared/components/milestoneTimeline';
 import { MilestoneTrack } from '@/features/projects/shared/components/milestoneTrack';
@@ -23,7 +23,7 @@ import { DeliveryConfirmation } from './components/deliveryConfirmation';
 import { WithdrawProject } from './components/withdrawProject';
 import type { OrgProjectDetail } from './types';
 import { useOrgProfile, useOrgProject } from './useOrgPortal';
-import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from './utils/orgPresentation';
+import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY, ORG_PAUSED_COPY } from './utils/orgPresentation';
 
 /**
  * O projeto visto pela organização: em que etapa a turma está, o que vem a
@@ -31,7 +31,8 @@ import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from './utils/orgPresentati
  */
 const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: string }) => {
   const stage = STAGE_COPY[projectStage(project)];
-  const next = nextMilestone(project.milestones);
+  const paused = projectStage(project) === 'paused';
+  const next = nextStep(project);
   const { data: profile } = useOrgProfile();
   const cover = profile && demandCover(project.demandId, profile.organization.id, profile.organization.cover);
 
@@ -55,7 +56,11 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
       <MilestoneTrack milestones={project.milestones} className="mb-5" />
 
       {/* A mesma faixa do topo do projeto do docente, sem a ação: quem registra cada etapa é ele. */}
-      {next ? (
+      {paused ? (
+        <section className="rounded-lg border border-line bg-canvas p-5 sm:p-6">
+          <p className="text-h4">{ORG_PAUSED_COPY}</p>
+        </section>
+      ) : next ? (
         <section className="rounded-lg border border-line bg-canvas p-5 sm:p-6">
           <p className={cn('text-small font-medium', overdue ? 'text-caution' : 'text-ink-3')}>Próximo passo · {milestoneDateLine(next, today, true)}</p>
           <p className="mt-1.5 text-h4">{ORG_MILESTONE_COPY[next.id].title}</p>

@@ -11,7 +11,7 @@ import { Page } from '@/components/ui/page';
 import { SideCard } from '@/components/ui/sideCard';
 import { UnderlineTabs } from '@/components/ui/underlineTabs';
 import { formatShortDate } from '@/domain/calendar';
-import { isOngoing } from '@/domain/projectLifecycle';
+import { isOngoing, projectStage } from '@/domain/projectLifecycle';
 import { canDeleteSubmission, canEditSubmission, isTriageQuestion, submissionTitle, unansweredQuestions } from '@/domain/submission';
 import type { DemandSubmission } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
@@ -28,6 +28,7 @@ import { StageTag } from './components/orgDemandCard';
 import { QuestionsInbox } from './components/questionsInbox';
 import { ReviewNote } from './components/reviewNote';
 import { TriageQuestion } from './components/triageQuestion';
+import { ORG_PAUSED_COPY } from './utils/orgPresentation';
 import type { OrgDemandDetail } from './types';
 import { useDeleteDraft, useOrgDemand, useOrgProfile } from './useOrgPortal';
 
@@ -134,7 +135,13 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
     <>
       No cardápio desde {formatShortDate(demand.publishedAt)}. Os docentes do CIn já podem ver, perguntar e propor.
       {waiting > 0 && <> {waiting === 1 ? 'Uma turma espera' : `${waiting} turmas esperam`} a resposta de vocês.</>}
-      {where && !isOngoing(single) && <> Já houve um projeto concluído, {where}.</>}
+      {where && !isOngoing(single) && projectStage(single) === 'paused' && (
+        <>
+          {' '}
+          {ORG_PAUSED_COPY} Já houve um projeto pausado, {where}.
+        </>
+      )}
+      {where && !isOngoing(single) && projectStage(single) !== 'paused' && <> Já houve um projeto concluído, {where}.</>}
       {projects.length > 1 && <> {projects.length} projetos já foram concluídos e estão nesta página.</>}
     </>
   );
@@ -193,7 +200,7 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
   // Fica junto da ação principal: responder uma pergunta não esconde o projeto.
   const projectLink = single && (
     <Link to={paths.orgProject(single.id)} className={buttonClassName({ variant: 'secondary', fullWidth: true })}>
-      {isOngoing(single) ? 'Acompanhar a turma' : 'Ver o resultado'}
+      {isOngoing(single) ? 'Acompanhar a turma' : projectStage(single) === 'paused' ? 'Ver o projeto pausado' : 'Ver o resultado'}
       <ArrowRightIcon size={16} />
     </Link>
   );

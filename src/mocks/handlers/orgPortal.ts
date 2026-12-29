@@ -203,6 +203,7 @@ const toProjectSummary = (project: Project): OrgProjectSummary => ({
   stage: project.stage,
   endedBy: project.endedBy,
   endReason: project.endReason,
+  pausedAt: project.pausedAt,
   milestones: project.milestones.map(({ note: _note, ...milestone }) => milestone),
   outcome: project.outcome,
   deliveryConfirmedAt: project.deliveryConfirmedAt,

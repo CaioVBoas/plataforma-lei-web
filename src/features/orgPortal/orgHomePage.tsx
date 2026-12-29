@@ -9,7 +9,7 @@ import { StepCard } from '@/components/ui/stepCard';
 import { TutorialInvite } from '@/components/ui/tutorialInvite';
 import { WelcomeHero } from '@/components/ui/welcomeHero';
 import { daysBetween } from '@/domain/calendar';
-import { isOverdue, nextMilestone, shouldRemindDelivery } from '@/domain/projectLifecycle';
+import { isOverdue, nextStep, shouldRemindDelivery } from '@/domain/projectLifecycle';
 import type { IsoDate, OrgAccount } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { milestoneDateLine } from '@/features/projects/shared/utils/projectPresentation';
@@ -65,7 +65,7 @@ const OrgHomeContent = ({ account, organizationName, today, semester }: OrgHomeC
   const draft = demands.find((demand) => demand.stage === 'draft');
   const waiting = demands.filter((demand) => demandGuidance(demand).yourTurn && demand.stage !== 'draft');
   const milestones = projects.flatMap((project) => {
-    const next = nextMilestone(project.milestones);
+    const next = nextStep(project);
     return next && ORG_FACING_MILESTONES.includes(next.id) && daysBetween(today, next.dueAt) <= MILESTONE_AHEAD_DAYS ? [{ project, milestone: next }] : [];
   });
 

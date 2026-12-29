@@ -3,19 +3,20 @@ import { buttonClassName } from '@/components/ui/buttonStyles';
 import { CheckIcon, FolderIcon } from '@/components/ui/icons';
 import { Tag } from '@/components/ui/tag';
 import { formatRelativeDays, formatShortDate } from '@/domain/calendar';
-import { canConfirmDelivery, isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
+import { canConfirmDelivery, isOverdue, nextStep, projectStage } from '@/domain/projectLifecycle';
 import type { IsoDate } from '@/domain/types';
 import { MilestoneTrack } from '@/features/projects/shared/components/milestoneTrack';
 import { STAGE_COPY } from '@/features/projects/shared/utils/projectPresentation';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 import type { OrgProjectSummary } from '../types';
-import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from '../utils/orgPresentation';
+import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY, ORG_PAUSED_COPY } from '../utils/orgPresentation';
 
 /** Um projeto em cartão: estado, quem faz, o andamento em seis traços e o próximo passo em palavras simples. */
 export const OrgProjectCard = ({ project, today }: { project: OrgProjectSummary; today: IsoDate }) => {
   const stage = STAGE_COPY[projectStage(project)];
-  const next = nextMilestone(project.milestones);
+  const paused = projectStage(project) === 'paused';
+  const next = nextStep(project);
   const overdue = next ? isOverdue(next, today) : false;
   const toConfirm = canConfirmDelivery(project);
   const withYou = next ? ORG_FACING_MILESTONES.includes(next.id) : false;
@@ -36,18 +37,24 @@ export const OrgProjectCard = ({ project, today }: { project: OrgProjectSummary;
 
       <div className="mt-auto pt-6">
         <p className="rounded-md bg-canvas px-4 py-3.5 text-small text-ink">
-          <span className="font-semibold">{next ? 'Próximo passo: ' : 'Resultado: '}</span>
-          {next ? (
-            <>
-              {ORG_MILESTONE_COPY[next.id].title},{' '}
-              <span className={cn(overdue && 'font-semibold text-caution')}>
-                {overdue ? 'atrasado, era para ' : 'até '}
-                {formatShortDate(next.dueAt)} ({formatRelativeDays(today, next.dueAt)})
-              </span>
-              .
-            </>
+          {paused ? (
+            ORG_PAUSED_COPY
           ) : (
-            (project.outcome?.summary ?? 'Projeto concluído.')
+            <>
+              <span className="font-semibold">{next ? 'Próximo passo: ' : 'Resultado: '}</span>
+              {next ? (
+                <>
+                  {ORG_MILESTONE_COPY[next.id].title},{' '}
+                  <span className={cn(overdue && 'font-semibold text-caution')}>
+                    {overdue ? 'atrasado, era para ' : 'até '}
+                    {formatShortDate(next.dueAt)} ({formatRelativeDays(today, next.dueAt)})
+                  </span>
+                  .
+                </>
+              ) : (
+                (project.outcome?.summary ?? (projectStage(project) === 'done' ? 'Projeto concluído.' : 'Nenhuma etapa a cumprir.'))
+              )}
+            </>
           )}
         </p>
         <Link

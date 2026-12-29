@@ -1,5 +1,5 @@
 import { daysBetween, formatShortDate } from '@/domain/calendar';
-import { nextMilestone } from '@/domain/projectLifecycle';
+import { nextStep } from '@/domain/projectLifecycle';
 import { isTriageQuestion } from '@/domain/submission';
 import type { IsoDate } from '@/domain/types';
 import type { PortalNotification } from '@/features/notifications/buildNotifications';
@@ -58,7 +58,7 @@ export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: Org
     }));
 
   const milestones = projects.flatMap((project) => {
-    const next = nextMilestone(project.milestones);
+    const next = nextStep(project);
     if (!next || !ORG_FACING_MILESTONES.includes(next.id) || daysBetween(today, next.dueAt) > MILESTONE_NOTICE_DAYS) return [];
     return [
       {

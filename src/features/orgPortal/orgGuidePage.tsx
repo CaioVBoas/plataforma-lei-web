@@ -83,6 +83,7 @@ const RULE_GROUPS: RuleGroup[] = [
       'O contato de vocês só aparece para o docente cuja turma vocês aceitaram.',
       'Vocês participam da reunião de abertura, da entrega parcial e da entrega final.',
       'Vocês e o docente podem desistir até o registro do projeto na UFPE.',
+      'Se o docente sair da plataforma e a turma ficar sem outro docente, o projeto fica pausado e a demanda volta ao cardápio para outra turma.',
       'O plano e as anotações da turma são do docente. Vocês acompanham as etapas.',
     ],
   },
