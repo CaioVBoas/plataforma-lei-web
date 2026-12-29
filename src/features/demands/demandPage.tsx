@@ -36,6 +36,17 @@ const SubBlock = ({ title, children }: { title: string; children: ReactNode }) =
   </section>
 );
 
+const BulletList = ({ items }: { items: string[] }) => (
+  <ul className="space-y-2 text-body text-ink-2">
+    {items.map((item) => (
+      <li key={item} className="flex gap-2.5">
+        <span aria-hidden="true" className="mt-2.5 size-1 shrink-0 rounded-full bg-ink-3" />
+        {item}
+      </li>
+    ))}
+  </ul>
+);
+
 interface DemandViewProps {
   detail: DemandDetail;
   disciplines: DisciplineWithUsage[];
@@ -108,14 +119,7 @@ const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps
               )}
 
               <SubBlock title="O que a organização oferece">
-                <ul className="space-y-2 text-body text-ink-2">
-                  {demand.offers.map((offer) => (
-                    <li key={offer} className="flex gap-2.5">
-                      <span aria-hidden="true" className="mt-2.5 size-1 shrink-0 rounded-full bg-ink-3" />
-                      {offer}
-                    </li>
-                  ))}
-                </ul>
+                <BulletList items={demand.offers} />
               </SubBlock>
 
               {demand.expectedOutcome && (
@@ -130,6 +134,18 @@ const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps
                   <p>{SEMESTER_DELIVERY}</p>
                 </div>
               </SubBlock>
+
+              {demand.limitations && demand.limitations.length > 0 && (
+                <SubBlock title="Limites que a organização contou">
+                  <BulletList items={demand.limitations} />
+                </SubBlock>
+              )}
+
+              {demand.risks && demand.risks.length > 0 && (
+                <SubBlock title="Riscos apontados pela análise">
+                  <BulletList items={demand.risks} />
+                </SubBlock>
+              )}
 
               {demand.constraints.length > 0 && (
                 <SubBlock title="Antes de aceitar">

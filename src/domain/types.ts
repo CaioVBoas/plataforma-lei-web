@@ -150,6 +150,10 @@ export interface Demand {
   references: Reference[];
   questions: DemandQuestion[];
   clarifications?: Clarification[];
+  /** O que a análise acha que pode atrapalhar a turma, inclusive o que ficou sem resposta. */
+  risks?: string[];
+  /** Condições que a organização contou no texto, como "só aos sábados". */
+  limitations?: string[];
   /** Só vem para o docente indicado. */
   invitation?: DemandInvitation;
   /** A proposta em aberto do docente que está lendo. Proposta de colega não aparece. */
