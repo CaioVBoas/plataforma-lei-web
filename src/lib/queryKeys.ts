@@ -11,6 +11,7 @@ export const queryKeys = {
   project: (id: string) => ['projects', id],
   disciplines: ['disciplines'],
   skillCatalog: ['skill-catalog'],
+  courseOptions: ['course-catalog', 'options'],
   discipline: (id: string) => ['disciplines', id],
   organizations: ['organizations'],
   organization: (id: string) => ['organizations', id],

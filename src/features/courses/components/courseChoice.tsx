@@ -1,0 +1,109 @@
+import type { UseQueryResult } from '@tanstack/react-query';
+import { useState } from 'react';
+import { QueryView } from '@/components/feedback/queryStates';
+import { Button } from '@/components/ui/button';
+import { FilterDropdown, type FilterOption } from '@/components/ui/filterDropdown';
+import { Field, SearchInput } from '@/components/ui/formControls';
+import { CheckIcon } from '@/components/ui/icons';
+import { COURSE_PROGRAMS, MAX_COURSES_PER_TEACHER, PROGRAM_LABELS, courseDetails, filterCourses, type CourseOption, type CourseProgram } from '@/domain/courses';
+import { cn } from '@/utils/cn';
+import { CourseLine } from './courseLine';
+
+const PROGRAM_OPTIONS: FilterOption<'todos' | CourseProgram>[] = [
+  { value: 'todos', label: 'Todos os cursos' },
+  ...COURSE_PROGRAMS.map((program) => ({ value: program, label: PROGRAM_LABELS[program] })),
+];
+
+interface CourseChoiceProps {
+  /** O id do campo de busca: a fase abre com o cursor nele. */
+  id: string;
+  courses: Pick<UseQueryResult<CourseOption[]>, 'isPending' | 'isError' | 'error' | 'data' | 'refetch'>;
+  value: string[];
+  onChange: (keys: string[]) => void;
+  error?: string;
+}
+
+/**
+ * Escolha de cadeiras do catálogo: as escolhidas ficam sempre à vista, com
+ * "Tirar"; abaixo, a busca por nome ou código e o filtro por curso.
+ */
+export const CourseChoice = ({ id, courses, value, onChange, error }: CourseChoiceProps) => {
+  const [query, setQuery] = useState('');
+  const [program, setProgram] = useState<'todos' | CourseProgram>('todos');
+  const full = value.length >= MAX_COURSES_PER_TEACHER;
+  const chosen = courses.data?.filter((course) => value.includes(course.key)) ?? [];
+
+  const toggle = (key: string) => onChange(value.includes(key) ? value.filter((item) => item !== key) : [...value, key]);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="rounded-lg border border-line bg-surface p-4">
+        <p className="text-small font-semibold text-ink">Escolhidas: {value.length}</p>
+        {value.length === 0 ? (
+          <p className="mt-1 text-small text-ink-3">Nenhuma ainda. Busque abaixo e toque na cadeira que você ensina.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line">
+            {chosen.map((course) => (
+              <li key={course.key} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                <CourseLine course={course} />
+                <Button variant="destructive" size="sm" onClick={() => toggle(course.key)} aria-label={`Tirar ${course.name}, ${courseDetails(course)}`}>
+                  Tirar
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Field
+        label="Buscar cadeira"
+        htmlFor={id}
+        required
+        hint="Pelo nome ou pelo código. Cadeira com o mesmo nome em mais de um curso se distingue pelo código e pelos cursos."
+        error={error}
+      >
+        <SearchInput id={id} type="search" autoComplete="off" placeholder="Ex.: Banco de Dados ou IF1011" value={query} onChange={(event) => setQuery(event.target.value)} containerClassName="w-full flex-none" />
+      </Field>
+
+      <FilterDropdown label="Curso" value={program} options={PROGRAM_OPTIONS} defaultValue="todos" onChange={setProgram} />
+
+      <QueryView query={courses} loadingLabel="Carregando as cadeiras">
+        {(options) => {
+          const found = filterCourses(options, query, program === 'todos' ? null : program);
+          if (found.length === 0) {
+            return <p className="py-6 text-center text-small text-ink-2">Nenhuma cadeira com essa busca. Tente só uma parte do nome ou do código.</p>;
+          }
+          return (
+            <div>
+              <p aria-live="polite" className="mb-2 text-small text-ink-2">
+                {found.length === 1 ? '1 cadeira' : `${found.length} cadeiras`}
+                {full && ` · máximo de ${MAX_COURSES_PER_TEACHER} escolhidas`}
+              </p>
+              <ul aria-label="Cadeiras do catálogo" className="max-h-[24rem] divide-y divide-line overflow-y-auto rounded-lg border border-line-strong">
+                {found.map((course) => {
+                  const selected = value.includes(course.key);
+                  return (
+                    <li key={course.key}>
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        disabled={!selected && full}
+                        onClick={() => toggle(course.key)}
+                        className={cn('flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40', selected && 'bg-accent-soft')}
+                      >
+                        <CourseLine course={course} />
+                        <span aria-hidden="true" className={cn('flex size-6 shrink-0 items-center justify-center rounded-full border', selected ? 'border-accent bg-accent text-white' : 'border-line-strong bg-surface')}>
+                          {selected && <CheckIcon size={14} strokeWidth={2.2} />}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        }}
+      </QueryView>
+    </div>
+  );
+};

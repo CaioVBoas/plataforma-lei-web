@@ -2,6 +2,7 @@
  * Entidades do produto, compartilhadas pelo backend simulado e pelas telas.
  * O modelo completo e as regras estão em docs/fluxos.md.
  */
+import type { CourseOption } from './courses';
 
 /** Data no formato do input date, "2026-09-12". Fica em ISO para ordenar e comparar sem conversão. */
 export type IsoDate = string;
@@ -269,6 +270,9 @@ export interface Project {
   deliveryComment?: string;
 }
 
+/** Situação do cadastro do docente: enquanto não for APPROVED, o portal fica fechado. */
+export type SignupStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
 export interface Account {
   name: string;
   email: string;
@@ -278,6 +282,9 @@ export interface Account {
   photo?: string;
   /** Enquanto for falso, o Início convida para o tutorial. */
   tutorialSeen: boolean;
+  signupStatus?: SignupStatus;
+  /** As cadeiras que o docente escolheu no cadastro. Só para leitura no perfil. */
+  courses?: CourseOption[];
 }
 
 /** Quem usa o portal em nome de uma organização parceira. */
