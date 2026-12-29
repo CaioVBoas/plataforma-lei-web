@@ -58,15 +58,17 @@ export const STAGE_COPY: Record<ProjectStage, { label: string; tone: StatusTone 
   sent: { label: 'Aguardando resposta', tone: 'caution' },
   planning: { label: 'Em negociação', tone: 'accent' },
   running: { label: 'Em andamento', tone: 'positive' },
+  paused: { label: 'Pausado', tone: 'caution' },
   done: { label: 'Concluído', tone: 'neutral' },
   refused: { label: 'Recusada', tone: 'neutral' },
   withdrawn: { label: 'Desistência', tone: 'neutral' },
 };
 
 /** O que dizer numa linha quando a proposta não tem etapas: esperando ou encerrada. */
-export const proposalLine = ({ stage, endedBy, organizationDeparted }: Pick<Project, 'stage' | 'endedBy' | 'organizationDeparted'>) => {
+export const proposalLine = ({ stage, endedBy, organizationDeparted, pausedAt }: Pick<Project, 'stage' | 'endedBy' | 'organizationDeparted' | 'pausedAt'>) => {
   if (stage === 'sent') return 'Esperando a resposta da organização';
   if (stage === 'refused') return 'A organização recusou a proposta';
+  if (stage === 'registered' && pausedAt) return 'Pausado: o docente saiu da plataforma';
   if (stage === 'withdrawn' && endedBy === 'organization') return organizationDeparted ? ORGANIZATION_LEFT : 'A organização desistiu';
   if (stage === 'withdrawn') return 'Você desistiu';
   return undefined;

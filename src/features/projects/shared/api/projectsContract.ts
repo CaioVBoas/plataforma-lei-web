@@ -31,6 +31,7 @@ interface ApiProposalState {
   message?: string | null;
   endedBy?: Party | null;
   endReason?: string | null;
+  pausedAt?: string | null;
   deliveryConfirmedAt?: string | null;
   deliveryComment?: string | null;
 }
@@ -93,11 +94,12 @@ export const outcomeToApi = (outcome: ProjectOutcome) => ({
   adoption: ADOPTION_TO_API[outcome.adoption],
 });
 
-const proposalState = ({ stage, message, endedBy, endReason, deliveryConfirmedAt, deliveryComment }: ApiProposalState) => ({
+const proposalState = ({ stage, message, endedBy, endReason, pausedAt, deliveryConfirmedAt, deliveryComment }: ApiProposalState) => ({
   stage,
   ...(message && { message }),
   ...(endedBy && { endedBy }),
   ...(endReason && { endReason }),
+  ...(pausedAt && { pausedAt }),
   ...(deliveryConfirmedAt && { deliveryConfirmedAt: recifeDay(deliveryConfirmedAt) }),
   ...(deliveryComment && { deliveryComment }),
 });

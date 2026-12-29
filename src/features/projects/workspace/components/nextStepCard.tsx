@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { CheckIcon, CopyIcon } from '@/components/ui/icons';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { formatShortDate } from '@/domain/calendar';
-import { isOverdue, nextMilestone } from '@/domain/projectLifecycle';
+import { isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
 import type { IsoDate, Milestone, Project } from '@/domain/types';
 import { cn } from '@/utils/cn';
 import { ADOPTION_COPY, MILESTONE_COPY, milestoneDateLine } from '../../shared/utils/projectPresentation';
@@ -49,6 +49,8 @@ const FinalReportCard = ({ project }: { project: Project }) => {
 
 /** Topo do projeto: responde "o que eu faço agora" com uma única ação. */
 export const NextStepCard = ({ project, today, onAct }: NextStepCardProps) => {
+  // Pausado não tem próximo passo nem relatório a enviar: a turma saiu da demanda.
+  if (projectStage(project) === 'paused') return null;
   const milestone = nextMilestone(project.milestones);
 
   if (!milestone) return <FinalReportCard project={project} />;

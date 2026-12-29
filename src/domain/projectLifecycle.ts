@@ -4,8 +4,8 @@ import type { IsoDate, Milestone, MilestoneId, Party, Project, ProposalStage, Se
 /** As seis etapas, sempre nesta ordem (seção 3 do docs/fluxos.md). */
 export const MILESTONE_ORDER: MilestoneId[] = ['plan', 'kickoff', 'sigaa', 'midterm', 'final', 'closing'];
 
-/** O estado que aparece na tela: o da proposta, mais o encerramento, que sai das etapas. */
-export type ProjectStage = 'sent' | 'planning' | 'running' | 'done' | 'refused' | 'withdrawn';
+/** O estado que aparece na tela: o da proposta, mais o encerramento e a pausa, que saem das etapas. */
+export type ProjectStage = 'sent' | 'planning' | 'running' | 'paused' | 'done' | 'refused' | 'withdrawn';
 
 export const PROPOSAL_LIMITS = { message: 600, reason: 500 } as const;
 
@@ -41,11 +41,12 @@ export const buildMilestones = (calendar: SemesterCalendar): Milestone[] => {
 
 const isDone = (milestones: Milestone[], id: MilestoneId) => Boolean(milestones.find((milestone) => milestone.id === id)?.doneAt);
 
-type Lifecycle = Pick<Project, 'stage' | 'milestones'>;
+type Lifecycle = Pick<Project, 'stage' | 'milestones' | 'pausedAt'>;
 
-export const projectStage = ({ stage, milestones }: Lifecycle): ProjectStage => {
+export const projectStage = ({ stage, milestones, pausedAt }: Lifecycle): ProjectStage => {
   if (stage === 'sent' || stage === 'refused' || stage === 'withdrawn') return stage;
   if (isDone(milestones, 'closing')) return 'done';
+  if (pausedAt) return 'paused';
   return stage === 'registered' ? 'running' : 'planning';
 };
 
@@ -71,8 +72,8 @@ export const proposalBlock = (
 
 export const nextMilestone = (milestones: Milestone[]) => milestones.find((milestone) => !milestone.doneAt);
 
-/** Só turma aceita tem etapa a cumprir: quem desistiu depois do aceite guarda as etapas, mas não deve prazo. */
-export const nextStep = (project: Pick<Project, 'stage' | 'milestones'>) => (isAccepted(project) ? nextMilestone(project.milestones) : undefined);
+/** Só turma aceita e em andamento tem etapa a cumprir: quem desistiu ou pausou guarda as etapas, mas não deve prazo. */
+export const nextStep = (project: Lifecycle) => (isOngoing(project) ? nextMilestone(project.milestones) : undefined);
 
 export const completedCount = (milestones: Milestone[]) => milestones.filter((milestone) => milestone.doneAt).length;
 

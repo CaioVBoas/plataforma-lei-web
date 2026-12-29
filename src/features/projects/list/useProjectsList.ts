@@ -14,7 +14,7 @@ export interface ProjectListItem {
   date?: IsoDate;
 }
 
-const STAGE_ORDER: Record<ProjectStage, number> = { sent: 0, planning: 1, running: 2, done: 3, refused: 4, withdrawn: 4 };
+const STAGE_ORDER: Record<ProjectStage, number> = { sent: 0, planning: 1, running: 2, paused: 3, done: 4, refused: 5, withdrawn: 5 };
 
 /** Os projetos com o estado calculado das etapas, na ordem em que passam por eles. */
 export const useProjectsList = () => {
