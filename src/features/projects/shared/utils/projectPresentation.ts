@@ -29,7 +29,7 @@ export const MILESTONE_COPY: Record<MilestoneId, MilestoneCopy> = {
   },
   sigaa: {
     title: 'Registro no SIGAA',
-    description: 'Copie as seções do plano para o cadastro de ação de extensão no SIGAA e informe a data do registro.',
+    description: 'Copie as seções do plano para o cadastro de ação de extensão no SIGAA e informe o código do registro.',
     action: 'Informar registro',
     doneMessage: 'Registro no SIGAA informado. A proposta agora é um projeto.',
   },
