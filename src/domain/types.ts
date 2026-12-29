@@ -77,6 +77,8 @@ export interface QuestionReply {
   time: ClockTime;
   /** "Nome, Organização". */
   by: string;
+  /** A resposta reescrita por IA em linguagem técnica. Só para o docente, e só quando muda algo de fato. */
+  technicalText?: string;
 }
 
 /**

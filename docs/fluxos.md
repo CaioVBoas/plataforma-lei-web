@@ -102,6 +102,8 @@ Avisos não fica na barra lateral: o sino da barra superior abre os mais recente
 4. **Proposta enviada.** O docente cai na proposta, que diz o estado e o que acontece agora, com a opção de desistir.
 5. **Resposta da organização.** A proposta aparece no Início dela, nos avisos, na demanda e em Projetos. **Aceitar turma** pede confirmação e avisa que a turma passa a ocupar um lugar; **Recusar** pede confirmação e aceita um motivo. Aceita, o docente encontra o plano pronto, a etapa 1 e o contato.
 
+**Versão técnica das respostas.** Quando muda algo de fato, a resposta da organização ganha, depois de um tempo, uma versão em linguagem técnica feita por IA, abaixo do original e identificada como tal. Só o docente a vê; sem ela, a conversa é a de sempre.
+
 ### F1b. Match Maker: da turma à demanda
 
 O caminho inverso do F1. Em vez de abrir uma demanda e ver qual turma serve, o docente parte da turma. Usa a mesma compatibilidade da regra 9 e as mesmas ações do cardápio; não existe regra nova.

@@ -32,6 +32,13 @@ const Exchange = ({ question }: { question: DemandQuestion }) => (
               {reply.by} · {formatShortDate(reply.at)}, {reply.time}
             </p>
             <p className="rounded-lg rounded-tr-sm bg-accent-soft px-3.5 py-2.5 text-small text-ink">{reply.text}</p>
+            {/* O original vem primeiro e completo; a versão técnica só acompanha. */}
+            {reply.technicalText && (
+              <div className="mt-1.5 rounded-lg border border-line bg-surface px-3.5 py-2.5">
+                <p className="text-caption font-medium text-ink-3">Em linguagem técnica, escrito por IA. A organização não vê esta versão.</p>
+                <p className="mt-1 text-small text-ink-2">{reply.technicalText}</p>
+              </div>
+            )}
           </li>
         ))}
       </ul>

@@ -303,6 +303,8 @@ const forOrganization = ({ invitation: _invitation, takenByColleague, ...demand 
   status: isOnMenu({ ...demand, takenByColleague }) ? 'open' : 'full',
   organization: { ...demand.organization, logo: myOrganization().logo },
   watching: false,
+  // A versão técnica das respostas é só do docente.
+  questions: demand.questions.map((question) => ({ ...question, replies: question.replies.map(({ technicalText: _technicalText, ...reply }) => reply) })),
 });
 
 export const getDemand = (id: string): OrgDemandDetail => {

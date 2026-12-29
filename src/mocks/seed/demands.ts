@@ -73,6 +73,7 @@ export const DEMANDS: DemandRecord[] = [
             at: '2026-08-20',
             time: '09:05',
             by: 'Renata Vasconcelos, Hospital das Clínicas',
+            technicalText: 'A regra de distribuição depende de perfil e agenda por médico (parte atende só retorno, parte só primeira consulta). Essa regra não está em sistema: precisa ser levantada com a equipe.',
           },
           {
             id: 'hc-q1-r2',
