@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import { Link } from 'react-router-dom';
 import cinPhoto from '@/assets/portal/inicio/cin.webp';
 import { LoadingState } from '@/components/feedback/queryStates';
@@ -129,7 +130,7 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
           line={semesterLine(calendar, disciplines)}
           stats={[
             { value: running, label: running === 1 ? 'projeto em curso' : 'projetos em curso' },
-            { value: disciplines.length, label: disciplines.length === 1 ? 'disciplina ativa' : 'disciplinas ativas' },
+            { value: disciplines.length, label: rotulos.turmaAtiva(disciplines.length) },
           ]}
         />
       }
@@ -157,12 +158,12 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
 
       {disciplines.length === 0 ? (
         <EmptyState
-          title="Cadastre as disciplinas deste semestre"
+          title="Cadastre as turmas deste semestre"
           description="É o que a turma trabalha que decide quais demandas combinam com ela. Leva um minuto."
           action={
             <Link to={paths.newDiscipline} className={buttonClassName({ variant: 'primary' })}>
               <PlusIcon size={16} />
-              Cadastrar disciplina
+              {rotulos.cadastrarTurma}
             </Link>
           }
         />

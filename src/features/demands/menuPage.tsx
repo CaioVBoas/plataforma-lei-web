@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import { useMemo } from 'react';
 import { PlusIcon, TrayIcon } from '@/components/ui/icons';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -77,12 +78,12 @@ export const MenuPage = () => {
     if (disciplines.length === 0) {
       return (
         <EmptyState
-          title="Cadastre suas disciplinas primeiro"
+          title="Cadastre suas turmas primeiro"
           description="O cardápio mostra as demandas que combinam com o que suas turmas trabalham."
           action={
             <Link to={paths.newDiscipline} className={buttonClassName({ variant: 'primary' })}>
               <PlusIcon size={16} />
-              Cadastrar disciplina
+              {rotulos.cadastrarTurma}
             </Link>
           }
         />
@@ -91,7 +92,7 @@ export const MenuPage = () => {
     return (
       <EmptyState
         title="Nenhuma demanda combina agora"
-        description="Novas demandas chegam toda semana. Você também pode ver o cardápio inteiro e revisar as competências das suas disciplinas."
+        description="Novas demandas chegam toda semana. Você também pode ver o cardápio inteiro e revisar as competências das suas turmas."
         action={
           <Button variant="secondary" onClick={() => updateParams({ ver: 'todas' })}>
             <TrayIcon size={16} />

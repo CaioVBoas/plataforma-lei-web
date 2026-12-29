@@ -46,7 +46,7 @@ export const SkillsCoverage = ({ skills, matches }: SkillsCoverageProps) => {
             <Tag key={skill}>{skill}</Tag>
           ))}
         </div>
-        <p className="mt-4 text-small text-ink-3">Cadastre uma disciplina deste semestre para ver quanto a turma já cobre.</p>
+        <p className="mt-4 text-small text-ink-3">Cadastre uma turma deste semestre para ver quanto ela já cobre.</p>
       </>
     );
   }

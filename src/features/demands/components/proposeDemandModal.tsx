@@ -133,7 +133,7 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
   if (creating) {
     return (
       <Modal
-        title="Cadastre a disciplina"
+        title="Cadastre a turma"
         description={`Para propor "${demand.title}", primeiro diga qual turma é essa e o que ela trabalha.`}
         size="lg"
         onClose={onClose}
@@ -173,7 +173,7 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
 
   return (
     <Modal
-      title="Propor para uma disciplina"
+      title="Propor para uma turma"
       description={`${demand.title}, de ${demand.organization.name}. Nada fica reservado: outra turma também pode propor.`}
       onClose={onClose}
       footer={
@@ -208,11 +208,11 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
           ))}
         </div>
         {!firstAvailable && (
-          <p className="mt-2.5 text-small text-caution">Nenhuma turma pode propor esta demanda: já propuseram, foram recusadas ou estão abaixo do nível pedido. Cadastre outra disciplina.</p>
+          <p className="mt-2.5 text-small text-caution">Nenhuma turma pode propor esta demanda: já propuseram, foram recusadas ou estão abaixo do nível pedido. Cadastre outra turma.</p>
         )}
         <Button size="sm" className="mt-3" onClick={() => setCreating(true)}>
           <PlusIcon size={16} />
-          Cadastrar outra disciplina
+          Cadastrar outra turma
         </Button>
       </fieldset>
 

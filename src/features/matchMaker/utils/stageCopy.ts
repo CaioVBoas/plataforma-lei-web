@@ -22,7 +22,7 @@ export const NO_DISCIPLINE_STAGE: StageState = {
   pose: 'think',
   variant: 'empty',
   title: 'Antes, uma turma',
-  text: 'Cadastre as disciplinas que você leciona neste semestre para comparar com as demandas.',
+  text: 'Cadastre as turmas que você leciona neste semestre para comparar com as demandas.',
 };
 
 export const chooseStage = (discipline: DisciplineWithUsage | undefined, fits: number): StageState =>
@@ -50,7 +50,7 @@ export interface SearchFacts {
 export const searchStage = (step: number, discipline: DisciplineWithUsage, facts: SearchFacts): StageState => {
   const titles = [`Lendo o que ${discipline.name} trabalha`, 'Comparando com o cardápio', 'Contando o que combina', 'Pronto'];
   const texts = [
-    `${pluralize(facts.skills, 'competência registrada', 'competências registradas')} por você na disciplina.`,
+    `${pluralize(facts.skills, 'competência registrada', 'competências registradas')} por você na turma.`,
     `${pluralize(facts.menu, 'demanda', 'demandas')} no cardápio, cada uma com as competências que pede.`,
     facts.suggested > 0
       ? 'Entram as que a sugestão automática aponta e as em que a turma cobre metade das competências, na altura do curso.'

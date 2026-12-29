@@ -145,7 +145,7 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
         </p>
       )}
       <Button variant="primary" size="lg" fullWidth className="mt-5" disabled={!windowOpen} onClick={onPropose}>
-        Propor para uma disciplina
+        Propor para uma turma
         <ArrowRightIcon size={16} />
       </Button>
       {previousProject}

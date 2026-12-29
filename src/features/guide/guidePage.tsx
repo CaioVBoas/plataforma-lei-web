@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClassName } from '@/components/ui/buttonStyles';
@@ -28,14 +29,14 @@ const useJourney = (): GuideStep[] => {
   const hasProposal = projects.length > 0;
   return [
     {
-      title: 'Cadastre as disciplinas',
+      title: 'Cadastre as turmas',
       text: 'Diga quantos estudantes cada turma tem e o que ela trabalha. É isso que decide quais demandas combinam com ela.',
-      aside: goTo(paths.disciplines, 'Disciplinas'),
+      aside: goTo(paths.disciplines, rotulos.turmas),
       done: disciplines.length > 0,
     },
     {
       title: 'Proponha uma demanda para a turma',
-      text: 'Achou no cardápio um problema que serve? Pergunte à organização o que precisar, escolha a disciplina e quantas equipes e envie a proposta. Se ela aceitar, o plano vem escrito e o contato é liberado.',
+      text: 'Achou no cardápio um problema que serve? Pergunte à organização o que precisar, escolha a turma e quantas equipes e envie a proposta. Se ela aceitar, o plano vem escrito e o contato é liberado.',
       aside: goTo(paths.menu, 'Cardápio'),
       done: hasProposal,
     },
@@ -93,7 +94,7 @@ const FAQ: FaqItem[] = [
   {
     question: 'Isso é um projeto de extensão?',
     answer:
-      'É extensão dentro da disciplina: a turma resolve um problema real de uma organização de fora da universidade, com ela, durante o semestre. O projeto começa e termina com a turma, sem edital nem bolsa. O registro no SIGAA continua necessário para a carga horária de extensão contar.',
+      'É extensão dentro da turma: ela resolve um problema real de uma organização de fora da universidade, com a organização, durante o semestre. O projeto começa e termina com a turma, sem edital nem bolsa. O registro no SIGAA continua necessário para a carga horária de extensão contar.',
   },
   {
     question: 'Como os estudantes recebem as horas?',
@@ -106,8 +107,8 @@ const FAQ: FaqItem[] = [
       'O que cabe num semestre: pesquisa com usuários, protótipo ou prova de conceito. Um sistema pronto para uso costuma ficar fora. Combine isso na reunião de abertura para ninguém se frustrar.',
   },
   {
-    question: 'Divido a disciplina com outro professor. Como fica?',
-    answer: 'Convide o colega pelo e-mail institucional na página da disciplina. Vocês dois veem e editam os mesmos projetos.',
+    question: 'Divido a turma com outro docente. Como fica?',
+    answer: 'Convide o colega pelo e-mail institucional na página da turma. Vocês dois veem e editam os mesmos projetos.',
   },
   {
     question: 'A plataforma registra no SIGAA por mim?',

@@ -187,7 +187,7 @@ const Welcome = () => (
 
 const FEATURES: SpotlightItem[] = [
   { icon: <TrayIcon size={32} variant="duotone" />, title: 'Cardápio de demandas', body: 'Problemas reais de organizações parceiras, conferidos antes de entrar.' },
-  { icon: <UsersIcon size={32} variant="duotone" />, title: 'Projetos na disciplina', body: 'O docente propõe a turma que já trabalha o que a demanda pede, e a organização aceita ou recusa.' },
+  { icon: <UsersIcon size={32} variant="duotone" />, title: 'Projetos na turma', body: 'O docente propõe a turma que já trabalha o que a demanda pede, e a organização aceita ou recusa.' },
   { icon: <CopyIcon size={32} variant="duotone" />, title: 'Plano pronto para o SIGAA', body: 'Aceita a proposta, o plano vem escrito, no formato do sistema.' },
   { icon: <FolderIcon size={32} variant="duotone" />, title: 'Acompanhamento em etapas', body: 'Da reunião de abertura ao encerramento, com os prazos do semestre.' },
   { icon: <BellIcon size={32} variant="duotone" />, title: 'Avisos no tempo certo', body: 'Prazos chegando, demandas que liberaram e respostas das organizações.' },

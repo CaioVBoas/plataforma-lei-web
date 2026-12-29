@@ -34,7 +34,7 @@ interface SuggestionsStepProps {
 }
 
 const EMPTY_COPY: Record<MatchMakerView, { title: string; description: string }> = {
-  combinam: { title: 'Nenhuma demanda combina agora', description: 'Revise as competências da turma na página da disciplina, se ela trabalha mais coisas, ou veja as que combinam em parte.' },
+  combinam: { title: 'Nenhuma demanda combina agora', description: 'Revise as competências na página da turma, se ela trabalha mais coisas, ou veja as que combinam em parte.' },
   parte: { title: 'Nada combina em parte', description: 'Todas as demandas que têm algo em comum com a turma já estão em "Combinam".' },
 };
 

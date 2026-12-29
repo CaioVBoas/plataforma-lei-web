@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { buttonClassName } from '@/components/ui/buttonStyles';
@@ -22,12 +23,12 @@ interface DisciplineStepProps {
 export const DisciplineStep = ({ disciplines, fitCounts, selectedId, onSelect, onContinue }: DisciplineStepProps) =>
   disciplines.length === 0 ? (
     <EmptyState
-      title="Nenhuma disciplina neste semestre"
+      title={rotulos.semTurmaNoSemestre}
       description="Cadastre as turmas que você leciona agora. Sem elas, não dá para saber quais demandas combinam."
       action={
         <Link to={paths.newDiscipline} className={buttonClassName({ variant: 'primary', size: 'lg' })}>
           <PlusIcon size={16} />
-          Cadastrar disciplina
+          {rotulos.cadastrarTurma}
         </Link>
       }
     />
