@@ -61,7 +61,8 @@ const STRENGTH_ORDER: Record<MatchStrength, number> = { strong: 2, good: 1, weak
 const suggestedOrder = ({ suggestion, fits }: DisciplineMatch) => (suggestion && fits ? STRENGTH_ORDER[suggestion.strength] : 0);
 
 /**
- * A turma da sugestão automática primeiro. Depois, as que combinam, da que mais cobre para a que menos cobre, e a que pode receber antes da que
+ * A turma da sugestão forte ou boa primeiro. A fraca nunca passa à frente de outra que combina pela
+ * contagem. Depois, as que combinam, da que mais cobre para a que menos cobre, e a que pode receber antes da que
  * está abaixo da altura pedida. Em empate, mantém a ordem das disciplinas.
  */
 export const rankDisciplines = <D extends Discipline>(demand: Pick<Demand, 'skills' | 'level' | 'match'>, disciplines: D[]) =>
@@ -69,8 +70,10 @@ export const rankDisciplines = <D extends Discipline>(demand: Pick<Demand, 'skil
     .map((discipline) => matchDiscipline(demand, discipline))
     .sort(
       (a, b) =>
-        Number(Boolean(b.suggestion && !b.aboveLevel)) - Number(Boolean(a.suggestion && !a.aboveLevel)) ||
+        Number(Boolean(b.suggestion && b.fits)) - Number(Boolean(a.suggestion && a.fits)) ||
         Number(b.fits) - Number(a.fits) ||
+        // Entre as que não combinam, a sugerida vem antes, para o veredito dela aparecer.
+        Number(Boolean(b.suggestion && !b.aboveLevel)) - Number(Boolean(a.suggestion && !a.aboveLevel)) ||
         b.covered.length - a.covered.length ||
         Number(a.aboveLevel) - Number(b.aboveLevel),
     );
