@@ -1,6 +1,6 @@
 # PLEI · Portal público, portal do docente e portal da organização
 
-Organizações de fora da UFPE submetem problemas reais. O pedido passa por uma análise e as demandas aprovadas entram no cardápio. O docente do CIn propõe uma disciplina que está lecionando para uma delas; aceita a proposta, a turma resolve o problema com a organização dentro do semestre.
+Organizações de fora da UFPE submetem problemas reais. O pedido passa por uma análise e as demandas aprovadas entram no cardápio. O docente do CIn propõe uma turma sua para uma delas; aceita a proposta, ela resolve o problema com a organização dentro do semestre.
 
 **Antes de mudar qualquer tela, leia [`docs/fluxos.md`](docs/fluxos.md).** O inventário do que está pronto e do que falta está em [`docs/requisitos.md`](docs/requisitos.md). Ele é a especificação do produto: os três objetos, as seis etapas do projeto, as regras de negócio e as regras de design.
 
@@ -61,7 +61,7 @@ O front não envia e-mail: o envio (nodemailer) fica na API, em `plataforma-lei-
 | Projetos | Que turma está trabalhando no meu problema e em que etapa? |
 | Perfil da organização | O que os docentes leem sobre nós e quem é o ponto focal? |
 
-No cardápio, o docente escolhe uma demanda e propõe uma disciplina; a organização aceita ou recusa, até o limite de turmas que ela definiu. Toda turma aceita passa pelas mesmas seis etapas: revisar o plano, reunião de abertura, registro no SIGAA, entrega parcial, entrega final e encerramento. O registro no SIGAA transforma a proposta em projeto.
+No cardápio, o docente escolhe uma demanda e propõe uma turma; a organização aceita ou recusa, até o limite de turmas que ela definiu. Toda turma aceita passa pelas mesmas seis etapas: revisar o plano, reunião de abertura, registro no SIGAA, entrega parcial, entrega final e encerramento. O registro no SIGAA transforma a proposta em projeto.
 
 ## Stack
 
@@ -82,7 +82,7 @@ src/
 │   └── <feature>/
 │       ├── *Page.tsx    # Telas ligadas às rotas, na raiz
 │       ├── use*.ts      # Hook primário: queries e mutations do React Query
-│       ├── *Api.ts      # Contrato com o backend (hoje responde pelo mock)
+│       ├── *Api.ts      # Contrato com o backend (cada função tem o caminho da API e o do mock)
 │       ├── types.ts
 │       ├── components/  # Componentes da feature
 │       └── utils/       # Apresentação: textos, rótulos e agrupamentos
@@ -96,7 +96,7 @@ src/
 | Feature | Telas |
 | --- | --- |
 | `home` | Início: próximos passos e demandas sugeridas |
-| `demands` | Cardápio, detalhe da demanda e a janela "Propor para uma disciplina" |
+| `demands` | Cardápio, detalhe da demanda e a janela "Propor para uma turma" |
 | `projects` | `list/` (lista de projetos), `workspace/` (próximo passo, etapas, plano e organização) e `shared/` (o que outras telas usam) |
 | `disciplines` | Disciplinas, cadastro e detalhe com as demandas que combinam |
 | `matchMaker` | Match Maker: escolher a turma, ver as demandas que combinam e propor para a turma, com o mascote guiando |
@@ -110,7 +110,7 @@ src/
 ### Regras que valem para o projeto todo
 
 - **Regra de negócio mora em `src/domain`.** O backend simulado e as telas usam as mesmas funções, então a regra não se repete nem diverge.
-- **Páginas só falam com hooks.** Uma página nunca importa `mocks/` nem `lib/api-client` diretamente.
+- **Páginas só falam com hooks.** Uma página nunca importa `mocks/` nem `lib/apiClient.ts` diretamente.
 - **Features podem usar hooks e componentes de outra feature**, mas nunca os handlers do mock. Em `projects`, o que é usado de fora fica em `projects/shared/`.
 - **Padrão de pastas:** página, hook primário, API e tipos na raiz da feature; subpasta só para `components/`, `utils/` e hooks auxiliares. Detalhes em [`docs/plano-reestruturacao-frontend.md`](docs/plano-reestruturacao-frontend.md).
 - **Taxonomia de elementos:** rótulo estático e estado (no cardápio, com turma, combina, cabe no semestre) são `Tag`, com `tone` suave dos tokens, link de texto usa `textLinkClassName`, ação é `Button` (ou `buttonClassName` num `Link`) e menu de ações é `ActionMenu`. Contagem é texto puro, nunca pílula. Detalhes na seção 7 do [`docs/fluxos.md`](docs/fluxos.md).
@@ -123,26 +123,29 @@ src/
 - **URLs só em `routes/paths.ts`, chaves de cache só em `lib/queryKeys.ts`.**
 - **Arquivos em camelCase** (`projectPage.tsx`, `useProjects.ts`, `demandPresentation.ts`).
 - **Comentários explicam o porquê**, não o que o código já diz.
-- **Texto de interface sem travessão e sem emoji**, na linguagem da sala de aula ("propor para a disciplina", não "vincular demanda").
+- **Texto de interface sem travessão e sem emoji**, na linguagem da sala de aula ("propor para a turma", não "vincular demanda").
 
 ## Backend simulado e integração com a API
 
-Ainda não existe backend, então `src/mocks` faz esse papel. O `db.ts` guarda o estado em memória, semeado com as demandas reais do L.E.I. Os `handlers/` aplicam as regras de negócio e o `mockRequest` simula a latência de uma chamada HTTP. Recarregar a página volta ao cenário de demonstração, com a data fixa em 24 de agosto de 2026. Como os dois portais leem o mesmo banco em memória, dá para responder uma pergunta como organização, sair e entrar como docente (sem recarregar) para ver a resposta na demanda.
+Por padrão o site chama a API real, em `VITE_API_URL` (no desenvolvimento, `http://localhost:3000`). Com `VITE_USE_MOCKS=true`, tudo responde pelos mocks, para demonstrar sem backend. Cada função dos `*Api.ts` tem os dois caminhos, então hooks, páginas e componentes não sabem de onde vem o dado.
 
-Para integrar a API real, basta trocar o corpo das funções nos arquivos `*Api.ts` de cada feature. Hooks, páginas e componentes não mudam:
+No modo de demonstração, `src/mocks` faz o papel do backend. O `db.ts` guarda o estado em memória, semeado com as demandas reais do L.E.I. Os `handlers/` aplicam as regras de negócio e o `mockRequest` simula a latência de uma chamada HTTP. Recarregar a página volta ao cenário de demonstração, com a data fixa em 24 de agosto de 2026. Como os dois portais leem o mesmo banco em memória, dá para responder uma pergunta como organização, sair e entrar como docente (sem recarregar) para ver a resposta na demanda.
+
+Trecho real de `src/features/demands/demandsApi.ts`:
 
 ```ts
-// antes
-export const getMenu = () => mockRequest(() => server.listMenu());
-// depois
-export const getMenu = () => api.get<Demand[]>('/menu').then((response) => response.data);
+export const getMenu = async (): Promise<Demand[]> => {
+  if (mocksEnabled) return mockRequest(() => server.listMenu());
+  const response = await apiClient.get<Demand[]>('/demands/menu');
+  return response.data;
+};
 ```
 
 ## O que ainda depende de decisão
 
 - **Propor um projeto a uma organização**, sem partir de uma demanda do cardápio, ainda não tem fluxo. Por isso a página da organização não tem esse botão.
 - **Ementa, carga horária e nível da disciplina**, e as ações de duplicar, pausar e arquivar disciplina, dependem do modelo `Course` da API (seção 5 do plano de reestruturação).
-- A **análise da demanda** é simulada na demonstração: ela publica a demanda alguns segundos depois do envio. A análise por IA é da API. O Match Maker do docente usa só a compatibilidade contada de `src/domain/matching.ts`; o matchmaking por IA entre demandas, docentes e disciplinas fica de fora deste repositório.
+- A **análise da demanda** é simulada na demonstração: ela publica a demanda alguns segundos depois do envio. A análise por IA é da API. O match por IA também é da API e chega pronto em cada demanda. Sem ele, o Match Maker usa a compatibilidade contada de `src/domain/matching.ts`.
 - O **portal dos estudantes** (participar da turma, contar horas) ainda não foi desenhado; entrada e cadastro mostram esse perfil como "em breve".
-- O **plano gerado** vem pronto do seed. Na versão real ele sai de um modelo de linguagem alimentado pela demanda e pela disciplina.
-- O **prazo de vinculação** e o calendário do semestre precisam vir do calendário acadêmico oficial.
+- O **plano gerado** vem do seed no modo de demonstração. Com a API, ele vem no próprio projeto, e as edições vão para `PATCH /projects/:id/plan`.
+- O **calendário do semestre** vem da API, em `/calendar/current`. Falta cadastrar lá as datas de 2027.1.
