@@ -1,5 +1,5 @@
 import heroPhoto from '@/assets/portal/capa/ponte-capibaribe.webp';
-import { LoadingState } from '@/components/feedback/queryStates';
+import { PendingState } from '@/components/feedback/queryStates';
 import { ActionTile } from '@/components/ui/actionTile';
 import { cardGridClassName, tileGridClassName } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/emptyState';
@@ -46,15 +46,17 @@ interface OrgHomeContentProps {
 }
 
 const OrgHomeContent = ({ account, organizationName, today, semester }: OrgHomeContentProps) => {
-  const { data: demands } = useOrgDemands();
-  const { data: projects } = useOrgProjects();
+  const demandsQuery = useOrgDemands();
+  const projectsQuery = useOrgProjects();
+  const demands = demandsQuery.data;
+  const projects = projectsQuery.data;
   const firstName = account.name.split(' ')[0];
   const markSeen = useMarkOrgTutorialSeen();
 
   if (!demands || !projects) {
     return (
       <Page title={`Olá, ${firstName}`}>
-        <LoadingState />
+        <PendingState queries={[demandsQuery, projectsQuery]} />
       </Page>
     );
   }
@@ -180,9 +182,12 @@ const OrgHomeContent = ({ account, organizationName, today, semester }: OrgHomeC
 };
 
 export const OrgHomePage = () => {
-  const { data: account } = useOrgAccount();
-  const { data: profile } = useOrgProfile();
-  const { data: calendar } = useCalendar();
-  if (!account || !profile || !calendar) return <LoadingState />;
+  const accountQuery = useOrgAccount();
+  const profileQuery = useOrgProfile();
+  const calendarQuery = useCalendar();
+  const account = accountQuery.data;
+  const profile = profileQuery.data;
+  const calendar = calendarQuery.data;
+  if (!account || !profile || !calendar) return <PendingState queries={[accountQuery, profileQuery, calendarQuery]} />;
   return <OrgHomeContent account={account} organizationName={profile.organization.name} today={calendar.today} semester={calendar.id} />;
 };

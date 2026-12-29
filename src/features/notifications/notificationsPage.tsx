@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { LoadingState } from '@/components/feedback/queryStates';
+import { PendingState } from '@/components/feedback/queryStates';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { EmptyState } from '@/components/ui/emptyState';
 import { TrayIcon } from '@/components/ui/icons';
@@ -22,9 +22,15 @@ const NotificationGroup = ({ title, items }: { title: string; items: PortalNotif
   </Section>
 );
 
+interface NotificationsViewProps {
+  notifications?: PortalNotification[];
+  queries: ComponentProps<typeof PendingState>['queries'];
+  empty: ReactNode;
+}
+
 /** Página de avisos de qualquer perfil: primeiro o que pede decisão, depois as novidades. */
-export const NotificationsView = ({ notifications, empty }: { notifications?: PortalNotification[]; empty: ReactNode }) => {
-  if (!notifications) return <LoadingState />;
+export const NotificationsView = ({ notifications, queries, empty }: NotificationsViewProps) => {
+  if (!notifications) return <PendingState queries={queries} />;
 
   const actionable = notifications.filter((item) => item.actionable);
   const news = notifications.filter((item) => !item.actionable);
@@ -44,10 +50,11 @@ export const NotificationsView = ({ notifications, empty }: { notifications?: Po
 };
 
 export const NotificationsPage = () => {
-  const { notifications } = useNotifications();
+  const { notifications, queries } = useNotifications();
   return (
     <NotificationsView
       notifications={notifications}
+      queries={queries}
       empty={
         <EmptyState
           title="Nenhum aviso"

@@ -12,5 +12,5 @@ export const useAgenda = () => {
 
   const agenda = useMemo(() => (projects && calendar ? buildAgenda(projects, calendar.today) : undefined), [projects, calendar]);
 
-  return { agenda, isPending: projectsQuery.isPending || calendarQuery.isPending };
+  return { agenda, isPending: projectsQuery.isPending || calendarQuery.isPending, queries: [projectsQuery, calendarQuery] };
 };

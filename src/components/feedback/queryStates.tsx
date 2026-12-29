@@ -30,6 +30,17 @@ export const ErrorState = ({ error, onRetry }: ErrorStateProps) => (
   </div>
 );
 
+interface PendingStateProps {
+  queries: Pick<UseQueryResult, 'isLoadingError' | 'error' | 'refetch'>[];
+}
+
+/** Para a página que espera várias queries: enquanto faltam dados, mostra o carregamento ou o erro de quem falhou. */
+export const PendingState = ({ queries }: PendingStateProps) => {
+  const failed = queries.filter((query) => query.isLoadingError);
+  if (failed.length === 0) return <LoadingState />;
+  return <ErrorState error={failed[0].error} onRetry={() => failed.forEach((query) => void query.refetch())} />;
+};
+
 interface QueryViewProps<Data> {
   query: Pick<UseQueryResult<Data>, 'isPending' | 'isError' | 'error' | 'data' | 'refetch'>;
   loadingLabel?: string;
