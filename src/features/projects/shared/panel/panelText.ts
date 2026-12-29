@@ -1,13 +1,12 @@
-import { formatShortDate } from '@/domain/calendar';
+import { dueDay, formatShortDate, recifeDay } from '@/domain/calendar';
 import { isDateField } from '@/domain/projectPanel';
 import type { IsoDate, PanelField, Party } from '@/domain/types';
 
-/** A API pode mandar data e hora: o dia que vale é o do relógio de quem lê. */
-export const panelDay = (at: IsoDate) => formatShortDate(at.length > 10 ? new Date(at).toLocaleDateString('en-CA') : at);
+export const panelDay = (at: IsoDate) => formatShortDate(recifeDay(at));
 
 export const panelValueText = (field: PanelField, value: string) => {
   if (!value) return 'Ainda não preenchido';
-  return isDateField(field) ? formatShortDate(value.slice(0, 10)) : value;
+  return isDateField(field) ? formatShortDate(dueDay(value)) : value;
 };
 
 /** Quem mudou, dito para quem lê. A organização é sempre "vocês" no portal dela. */
