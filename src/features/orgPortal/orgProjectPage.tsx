@@ -1,4 +1,4 @@
-import { rotulos } from '@/content/glossary';
+import { CLASS_LABELS } from '@/content/glossary';
 import { Link, useParams } from 'react-router-dom';
 import { QueryView } from '@/components/feedback/queryStates';
 import { buttonClassName } from '@/components/ui/buttonStyles';
@@ -90,7 +90,7 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
         <aside className="flex flex-col gap-5 lg:sticky lg:top-20 lg:self-start">
           <SideCard title={project.stage === 'registered' ? 'Turma no projeto' : 'Turma aceita'}>
             <dl>
-              <SideFact label={rotulos.turma}>{project.disciplineName}</SideFact>
+              <SideFact label={CLASS_LABELS.class}>{project.disciplineName}</SideFact>
               <SideFact label="Equipes">{pluralize(project.teams, 'equipe', 'equipes')}</SideFact>
             </dl>
           </SideCard>

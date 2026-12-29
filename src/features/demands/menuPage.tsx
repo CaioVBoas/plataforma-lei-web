@@ -1,4 +1,4 @@
-import { rotulos } from '@/content/glossary';
+import { CLASS_LABELS } from '@/content/glossary';
 import { useMemo } from 'react';
 import { PlusIcon, TrayIcon } from '@/components/ui/icons';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -83,7 +83,7 @@ export const MenuPage = () => {
           action={
             <Link to={paths.newDiscipline} className={buttonClassName({ variant: 'primary' })}>
               <PlusIcon size={16} />
-              {rotulos.cadastrarTurma}
+              {CLASS_LABELS.registerClass}
             </Link>
           }
         />

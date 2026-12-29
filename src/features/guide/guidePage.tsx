@@ -1,4 +1,4 @@
-import { rotulos } from '@/content/glossary';
+import { CLASS_LABELS } from '@/content/glossary';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClassName } from '@/components/ui/buttonStyles';
@@ -31,7 +31,7 @@ const useJourney = (): GuideStep[] => {
     {
       title: 'Cadastre as turmas',
       text: 'Diga quantos estudantes cada turma tem e o que ela trabalha. É isso que decide quais demandas combinam com ela.',
-      aside: goTo(paths.disciplines, rotulos.turmas),
+      aside: goTo(paths.disciplines, CLASS_LABELS.classes),
       done: disciplines.length > 0,
     },
     {
@@ -94,7 +94,7 @@ const FAQ: FaqItem[] = [
   {
     question: 'Isso é um projeto de extensão?',
     answer:
-      'É extensão dentro da turma: ela resolve um problema real de uma organização de fora da universidade, com a organização, durante o semestre. O projeto começa e termina com a turma, sem edital nem bolsa. O registro no SIGAA continua necessário para a carga horária de extensão contar.',
+      'É extensão dentro da sala de aula: durante o semestre, a turma resolve um problema real junto com uma organização de fora da universidade. O projeto começa e termina com a turma, sem edital nem bolsa. O registro no SIGAA continua necessário para a carga horária de extensão contar.',
   },
   {
     question: 'Como os estudantes recebem as horas?',

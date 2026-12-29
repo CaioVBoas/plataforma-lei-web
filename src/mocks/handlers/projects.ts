@@ -1,4 +1,4 @@
-import { rotulos } from '@/content/glossary';
+import { CLASS_LABELS } from '@/content/glossary';
 import { daysBetween, isLinkWindowOpen } from '@/domain/calendar';
 import { hasSlot } from '@/domain/classLimit';
 import { maxTeams } from '@/domain/disciplineRules';
@@ -54,7 +54,7 @@ export const endProposal = (project: Project, action: 'refuse' | 'withdraw', by:
 /** Propor uma demanda para a turma: as regras 1, 3, 4 e 5 do docs/fluxos.md são checadas aqui. */
 export const proposeDemand = ({ demandId, disciplineId, teams, message }: ProposalInput): Project => {
   const demand = findOrThrow(db.demands, demandId, 'Demanda não encontrada.');
-  const discipline = withUsage(findOrThrow(db.disciplines, disciplineId, rotulos.turmaNaoEncontrada));
+  const discipline = withUsage(findOrThrow(db.disciplines, disciplineId, CLASS_LABELS.classNotFound));
   const note = message?.trim();
 
   if (!isOnMenu(demand)) throw new RuleError('Esta demanda não está recebendo propostas agora.');
@@ -137,7 +137,7 @@ export const updatePlanSection = ({ projectId, sectionIndex, text }: UpdatePlanS
 
 export const updateTeams = (projectId: string, teams: number): Project => {
   const project = getAccepted(projectId);
-  const discipline = findOrThrow(db.disciplines, project.disciplineId, rotulos.turmaNaoEncontrada);
+  const discipline = findOrThrow(db.disciplines, project.disciplineId, CLASS_LABELS.classNotFound);
   if (teams < 1 || teams > maxTeams(discipline)) throw new RuleError('O número de equipes precisa caber na turma.');
   project.teams = teams;
   return project;

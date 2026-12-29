@@ -1,4 +1,4 @@
-import { rotulos } from '@/content/glossary';
+import { CLASS_LABELS } from '@/content/glossary';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { QueryView } from '@/components/feedback/queryStates';
@@ -126,12 +126,12 @@ const DisciplineList = ({ disciplines, menu, projects, tab, onCreate }: GroupsPr
   if (visible.length === 0) {
     return tab === 'atual' ? (
       <EmptyState
-        title={rotulos.semTurmaNoSemestre}
+        title={CLASS_LABELS.noClassThisSemester}
         description="Cadastre as turmas que você leciona agora. Sem elas, não dá para saber quais demandas combinam com você."
         action={
           <Button variant="primary" onClick={onCreate}>
             <PlusIcon size={16} />
-            {rotulos.cadastrarTurma}
+            {CLASS_LABELS.registerClass}
           </Button>
         }
       />
@@ -167,7 +167,7 @@ const SemesterSummary = ({ disciplines, menu }: { disciplines: DisciplineWithUsa
     <div className="mb-8">
       <StatTiles
         items={[
-          { value: current.length, label: rotulos.turmaAtiva(current.length) },
+          { value: current.length, label: CLASS_LABELS.activeClasses(current.length) },
           { value: running, label: running === 1 ? 'projeto em curso' : 'projetos em curso' },
           { value: demands.size, label: demands.size === 1 ? 'demanda compatível' : 'demandas compatíveis' },
         ]}
@@ -203,12 +203,12 @@ export const DisciplinesPage = () => {
 
   return (
     <Page
-      title={rotulos.turmas}
+      title={CLASS_LABELS.classes}
       subtitle="Suas turmas e as demandas que combinam com cada uma."
       actions={
         <Button variant="primary" onClick={() => setCreating(true)}>
           <PlusIcon size={16} />
-          {rotulos.novaTurma}
+          {CLASS_LABELS.newClass}
         </Button>
       }
     >

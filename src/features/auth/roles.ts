@@ -30,7 +30,7 @@ export const ROLE_COPY: Record<UserRole, RoleCopy> = {
   estudante: {
     label: 'Estudante',
     short: 'Estudante',
-    pitch: 'Trabalhe num problema de verdade durante a turma e conte as horas de extensão.',
+    pitch: 'Trabalhe num problema de verdade com a sua turma e conte as horas de extensão.',
     available: false,
     soon: 'O portal dos estudantes está em construção. Por enquanto, quem organiza a turma no projeto é o docente dela.',
   },

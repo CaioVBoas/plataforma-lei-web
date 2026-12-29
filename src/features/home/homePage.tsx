@@ -1,4 +1,4 @@
-import { rotulos } from '@/content/glossary';
+import { CLASS_LABELS } from '@/content/glossary';
 import { Link } from 'react-router-dom';
 import cinPhoto from '@/assets/portal/inicio/cin.webp';
 import { LoadingState } from '@/components/feedback/queryStates';
@@ -130,7 +130,7 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
           line={semesterLine(calendar, disciplines)}
           stats={[
             { value: running, label: running === 1 ? 'projeto em curso' : 'projetos em curso' },
-            { value: disciplines.length, label: rotulos.turmaAtiva(disciplines.length) },
+            { value: disciplines.length, label: CLASS_LABELS.activeClasses(disciplines.length) },
           ]}
         />
       }
@@ -163,7 +163,7 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
           action={
             <Link to={paths.newDiscipline} className={buttonClassName({ variant: 'primary' })}>
               <PlusIcon size={16} />
-              {rotulos.cadastrarTurma}
+              {CLASS_LABELS.registerClass}
             </Link>
           }
         />

@@ -1,4 +1,4 @@
-import { rotulos } from '@/content/glossary';
+import { CLASS_LABELS } from '@/content/glossary';
 import type { MouseEvent } from 'react';
 import { FolderIcon, TrayIcon } from '@/components/ui/icons';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -121,7 +121,7 @@ const ProjectTable = ({ items, today }: { items: ProjectListItem[]; today: IsoDa
             Projeto
           </th>
           <th scope="col" className={HEADER_CELL}>
-            {rotulos.turma}
+            {CLASS_LABELS.class}
           </th>
           <th scope="col" className={HEADER_CELL}>
             Próxima etapa

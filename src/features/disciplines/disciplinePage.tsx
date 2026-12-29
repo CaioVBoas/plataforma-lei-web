@@ -1,4 +1,4 @@
-import { rotulos } from '@/content/glossary';
+import { CLASS_LABELS } from '@/content/glossary';
 import { useId, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { QueryView } from '@/components/feedback/queryStates';
@@ -144,7 +144,7 @@ const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => 
   return (
     <Page
       title={discipline.name}
-      back={{ to: paths.disciplines, label: rotulos.turmas }}
+      back={{ to: paths.disciplines, label: CLASS_LABELS.classes }}
       hero={
         <ProfileHeader
           avatar={

@@ -1,4 +1,4 @@
-import { rotulos } from '@/content/glossary';
+import { CLASS_LABELS } from '@/content/glossary';
 import { isOngoing } from '@/domain/projectLifecycle';
 import type { Discipline } from '@/domain/types';
 import type { DisciplineInput, DisciplineWithUsage } from '@/features/disciplines/types';
@@ -6,7 +6,7 @@ import { normalizeText } from '@/utils/format';
 import { db, findOrThrow, RuleError } from '../db';
 import { SKILL_CATALOG } from '../seed/disciplines';
 
-const NOT_FOUND = rotulos.turmaNaoEncontrada;
+const NOT_FOUND = CLASS_LABELS.classNotFound;
 
 export const withUsage = (discipline: Discipline): DisciplineWithUsage => ({
   ...discipline,

@@ -1,4 +1,4 @@
-import { rotulos } from '@/content/glossary';
+import { CLASS_LABELS } from '@/content/glossary';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { LoadingState } from '@/components/feedback/queryStates';
@@ -118,7 +118,7 @@ export const OrgProjectsPage = () => {
           options={FILTERS.map((value) => ({ value, label: LABELS[value], count: count(value) }))}
         />
         <FilterDropdown
-          label={rotulos.turma}
+          label={CLASS_LABELS.class}
           value={discipline}
           onChange={(value) => setParam('disciplina', value)}
           options={[{ value: 'todos', label: 'Todas' }, ...uniq(projects.map((project) => project.disciplineName)).map((name) => ({ value: name, label: name }))]}
