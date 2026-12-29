@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Field, FormGroup, Input } from '@/components/ui/formControls';
 import { Page, Section } from '@/components/ui/page';
 import { ProfileHeader } from '@/components/ui/profileHeader';
+import { CourseList } from '@/features/courses/components/courseLine';
 import { resizeToSquare } from '@/utils/resizeImage';
 import type { Account } from '@/domain/types';
 import { AccountAccess } from './components/accountAccess';
@@ -78,6 +79,9 @@ const AccountView = ({ account }: { account: Account }) => (
           { label: 'Telefone', value: account.phone },
         ]}
       />
+    </FormGroup>
+    <FormGroup title="Cadeiras" hint="As que você escolheu no cadastro. Só para leitura.">
+      {account.courses && account.courses.length > 0 ? <CourseList courses={account.courses} /> : <p className="text-body text-ink-3">Nenhuma cadeira escolhida.</p>}
     </FormGroup>
   </div>
 );
@@ -212,7 +216,7 @@ export const AccountPage = () => {
               role="docente"
               email={account.email}
               emailHint="Vem do seu e-mail institucional e não muda aqui."
-              deleteConsequence="Seu nome, foto, telefone, e-mail e senha são apagados, e você sai na hora. Os projetos que ainda não estão no SIGAA, em turmas só suas, são apagados. Projeto em andamento numa turma só sua é pausado, e a demanda volta ao cardápio para outra turma. Turmas com co-docente, projetos encerrados e perguntas respondidas ficam, sem o seu nome."
+              deleteConsequence="Seu nome, foto, telefone, e-mail, senha e as cadeiras escolhidas são apagados, e você sai na hora. Os projetos que ainda não estão no SIGAA, em turmas só suas, são apagados. Projeto em andamento numa turma só sua é pausado, e a demanda volta ao cardápio para outra turma. Turmas com co-docente, projetos encerrados e perguntas respondidas ficam, sem o seu nome."
             />
           )}
         </QueryView>
