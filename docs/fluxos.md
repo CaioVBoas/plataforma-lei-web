@@ -159,7 +159,7 @@ As regras ficam em `src/domain/projectPanel.ts`.
 
 Entrega parcial, entrega final e encerramento. O encerramento pede o resultado e se a organização usa a entrega. O projeto vai para Concluídos e o resultado entra no histórico da organização.
 
-Depois do encerramento, a organização pode **confirmar a entrega**, uma vez só, com um recado opcional de até 1000 caracteres. O pedido aparece no Início dela, no cartão e na página da turma. Confirmar não trava nada: o lugar da turma já volta no encerramento. O docente da turma vê a confirmação e o recado no projeto; o histórico em Organizações mostra o que foi entregue, se a organização usa e se confirmou, sem o recado e sem dizer quem confirmou. A regra é `canConfirmDelivery` (`src/domain/projectLifecycle.ts`).
+Depois do encerramento, a organização pode **confirmar a entrega**, uma vez só, com um recado opcional de até 1000 caracteres. O pedido aparece no Início dela (só de projetos do semestre atual ou do anterior), no cartão e na página da turma. Se o docente saiu da plataforma, não há campo de recado. Confirmar não trava nada: o lugar da turma já volta no encerramento. Quem dá aula na turma vê a confirmação e o recado no projeto; o histórico em Organizações mostra o que foi entregue, se a organização usa e se confirmou, sem o recado e sem dizer quem confirmou. A regra é `canConfirmDelivery` (`src/domain/projectLifecycle.ts`).
 
 ### F4. Primeiro acesso
 

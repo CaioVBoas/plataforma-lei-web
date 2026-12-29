@@ -87,6 +87,16 @@ export const DELIVERY_COMMENT_LIMIT = 1000;
 export const canConfirmDelivery = (project: Lifecycle & Pick<Project, 'deliveryConfirmedAt'>) =>
   project.stage === 'registered' && projectStage(project) === 'done' && !project.deliveryConfirmedAt;
 
+/** "2026.1" vem antes de "2026.2"; o anterior a "2026.1" é "2025.2". */
+const previousSemester = (semester: string) => {
+  const [year, term] = semester.split('.').map(Number);
+  return term === 1 ? `${year - 1}.2` : `${year}.1`;
+};
+
+/** O lembrete no Início vale para o semestre atual e o anterior. Os mais antigos continuam confirmáveis na página do projeto. */
+export const shouldRemindDelivery = (project: Parameters<typeof canConfirmDelivery>[0] & Pick<Project, 'semester'>, currentSemester: string) =>
+  canConfirmDelivery(project) && [currentSemester, previousSemester(currentSemester)].includes(project.semester);
+
 /** Regra 8: o plano registrado é o texto oficial. */
 export const isPlanLocked = ({ stage }: Pick<Project, 'stage'>) => stage === 'registered';
 
