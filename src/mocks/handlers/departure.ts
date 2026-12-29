@@ -58,6 +58,8 @@ export const eraseTeacher = () => {
   const dropped = db.projects.filter((project) => !shared.has(project.disciplineId) && project.stage !== 'registered');
 
   db.projects = db.projects.filter((project) => !dropped.includes(project));
+  // O combinado vai junto: um projeto novo com o mesmo id não pode herdar o histórico.
+  dropped.forEach((project) => delete db.panels[project.id]);
   dropped.forEach((project) => dropAbandonedDemand(project.demandId));
   db.disciplines = db.disciplines.filter((discipline) => shared.has(discipline.id) || db.projects.some((project) => project.disciplineId === discipline.id));
 

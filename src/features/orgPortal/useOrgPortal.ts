@@ -138,15 +138,16 @@ export const useOrgProjects = () => useQuery({ queryKey: queryKeys.orgProjects, 
 export const useOrgProject = (id: string) => useQuery({ queryKey: queryKeys.orgProject(id), queryFn: () => orgPortalApi.getOrgProject(id) });
 
 /**
- * A resposta a uma proposta muda o portal inteiro e o que o docente vê. A lista
- * é relida também na recusa do servidor: a proposta pode já ter mudado.
+ * Responder uma proposta, desistir e confirmar a entrega mudam o portal inteiro
+ * e o que o docente vê. A lista é relida também na recusa do servidor: o
+ * projeto pode já ter mudado.
  */
-const useProposalAnswer = <Payload,>(mutationFn: (payload: Payload) => Promise<void>) => {
+const useProjectAnswer = <Payload,>(mutationFn: (payload: Payload) => Promise<void>) => {
   const invalidate = useInvalidateQueries();
   const toast = useToast();
   return useMutation({
     mutationFn,
-    // Aqui, e não no cartão: se a proposta mudou do outro lado, ele some na releitura e levaria o erro.
+    // Aqui, e não no cartão: se o projeto mudou do outro lado, ele some na releitura e levaria o erro.
     onError: (error) => toast.show(error.message),
     // Sem esperar a releitura: o cartão sai da tela com ela, e levaria junto o aviso e a navegação.
     onSettled: () => {
@@ -155,8 +156,10 @@ const useProposalAnswer = <Payload,>(mutationFn: (payload: Payload) => Promise<v
   });
 };
 
-export const useAcceptProposal = () => useProposalAnswer(orgPortalApi.acceptProposal);
+export const useAcceptProposal = () => useProjectAnswer(orgPortalApi.acceptProposal);
 
-export const useRefuseProposal = () => useProposalAnswer(orgPortalApi.refuseProposal);
+export const useRefuseProposal = () => useProjectAnswer(orgPortalApi.refuseProposal);
 
-export const useWithdrawFromProject = () => useProposalAnswer(orgPortalApi.withdrawFromProject);
+export const useWithdrawFromProject = () => useProjectAnswer(orgPortalApi.withdrawFromProject);
+
+export const useConfirmDelivery = () => useProjectAnswer(orgPortalApi.confirmDelivery);

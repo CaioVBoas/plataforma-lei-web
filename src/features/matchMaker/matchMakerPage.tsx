@@ -47,7 +47,7 @@ export const MatchMakerPage = () => {
 
   const jump = useCallback(() => setBurst((value) => value + 1), []);
   const requested = searchParams.get('turma');
-  const failed = [disciplines, menu, calendar].find((query) => query.isError);
+  const failed = [disciplines, menu, calendar].find((query) => query.isError && query.data === undefined);
   const current = disciplines.data ?? [];
   const demands = menu.data ?? [];
   const semester = calendar.data;

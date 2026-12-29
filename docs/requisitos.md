@@ -85,6 +85,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF24 | Plano editável com limite de caracteres do SIGAA, salvo ao sair do campo, copiável por seção ou inteiro | Pronto |
 | RF25 | Encerramento pede o resultado e se a organização usa a entrega, e lembra do relatório final no SIGAA com o resultado pronto para copiar | Pronto |
 | RF26 | Ajustar equipes, com quantos estudantes da turma isso soma, e desistir (só antes do registro), na coluna lateral do projeto | Pronto |
+| RF26b | Combinado da turma aceita (escopo, entregas e datas), editado pelos dois lados até o registro, com histórico e pedidos de ajuste (F2b) | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF27 | Contato do ponto focal na coluna lateral e aba Demanda com o combinado (problema, oferta, escopo, competências, condições) | Pronto |
 | RF28 | Lista de projetos em tabela, com abas por estado, "Com atraso", ações sempre visíveis e linha clicável | Pronto |
 
@@ -117,7 +118,9 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF43 | Lista de demandas com abas Em preparo, No cardápio, Com turma e Concluídas, estado em tag e a data que importa em cada estado | Pronto |
 | RF44 | Detalhe com o caminho em cinco passos, a situação e a única ação que cabe agora, a demanda como o docente lê e o cartão do cardápio | Pronto |
 | RF45 | Responder as perguntas dos docentes; a resposta aparece na hora para todos os docentes | Pronto |
+| RF46a | Demanda com mais de uma turma aceita: cartões lado a lado com estado, etapa, próximo prazo, equipes, entrega combinada e resultado | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF46 | Projetos da organização com as seis etapas contadas do lado dela, próximo passo, contato do docente e o resultado no encerramento, sem o plano nem as anotações do docente | Pronto |
+| RF46b | A organização confirma a entrega de um projeto encerrado, com recado opcional ao docente; o histórico mostra o resultado e a confirmação | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF47 | Perfil da organização editável (o mesmo que os docentes veem) e dados de quem usa a conta | Parcial: integrado à API (PLEI-40), falta conferir no navegador contra o backend real; o histórico com o CIn ainda vem vazio |
 | RF47a | Logo e capa enviadas pela organização, reduzidas no navegador; a logo aparece para os docentes na lista, no perfil e no cardápio | Parcial: gravadas pela API (PLEI-40) como imagem em texto; a lista dos docentes ainda é simulada |
 | RF49 | Como funciona da organização: caminho da demanda, seis etapas, regras e perguntas frequentes, interativo como o do docente | Pronto |

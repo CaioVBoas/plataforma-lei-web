@@ -13,10 +13,12 @@ import { useCalendar } from '@/features/calendar/useCalendar';
 import { MilestoneTimeline } from '@/features/projects/shared/components/milestoneTimeline';
 import { MilestoneTrack } from '@/features/projects/shared/components/milestoneTrack';
 import { ADOPTION_COPY, milestoneDateLine, STAGE_COPY } from '@/features/projects/shared/utils/projectPresentation';
+import { AgreementPanel } from '@/features/projects/shared/panel/agreementPanel';
 import { demandCover } from '@/lib/covers';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 import { pluralize } from '@/utils/format';
+import { DeliveryConfirmation } from './components/deliveryConfirmation';
 import { WithdrawProject } from './components/withdrawProject';
 import type { OrgProjectDetail } from './types';
 import { useOrgProfile, useOrgProject } from './useOrgPortal';
@@ -71,12 +73,15 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
             <p className="text-small font-medium text-ink-3">O que ficou com vocês</p>
             <p className="mt-1.5 text-h4">{project.outcome.summary}</p>
             <p className="mt-1 text-small text-ink-2">{ADOPTION_COPY[project.outcome.adoption]}.</p>
+            <DeliveryConfirmation project={project} />
           </section>
         )
       )}
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
+          <AgreementPanel side="organization" project={project} className="mb-10 scroll-mt-20" />
+          <h2 className="mb-1 text-h3 text-ink">Etapas</h2>
           <p className="mb-6 text-small text-ink-2">São sempre seis etapas. O docente registra cada uma; vocês acompanham por aqui.</p>
           <MilestoneTimeline milestones={project.milestones} today={today} copy={ORG_MILESTONE_COPY} />
         </div>

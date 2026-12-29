@@ -141,9 +141,23 @@ Não existe "pular" ou "não tenho interesse": a decisão da equipe é que a dem
 
 Depois do aceite: plano confirmado, reunião de abertura registrada e registro no SIGAA com a data. O registro transforma a proposta em projeto, e a tela avisa antes que dali em diante ninguém desiste pela plataforma. Cada etapa é um botão no card "Próximo passo" do projeto e também aparece no Início.
 
+### F2b. O combinado
+
+Existe a partir do aceite e é o mesmo para os dois lados: o docente o vê na aba **Combinado** do projeto; a organização, na própria página da turma. Traz **o que entra neste semestre** (nasce do recorte da demanda), **o que a turma vai entregar** (até 2000 caracteres cada) e as datas da reunião de abertura, da entrega parcial e da entrega final, que são os prazos das etapas.
+
+- **Quem muda e quando.** Os dois lados mudam enquanto a turma está em negociação. O registro no SIGAA trava o combinado, que vira leitura com o histórico. O texto do SIGAA (aba Plano) é só do docente.
+- **Datas.** Dentro do semestre da turma e em ordem (de turma de outro semestre, quem confere o limite é a API). Etapa já feita não muda de data, e o prazo do SIGAA não se edita.
+- **Mudança dos dois lados ao mesmo tempo.** Quem salva sobre uma versão antiga não grava nada: a tela mostra o que o outro lado mudou e mantém o que a pessoa digitou, para salvar de novo ou ficar com o texto novo.
+- **Histórico.** Uma linha por campo alterado, com o antes, o depois, o dia e o lado (nunca o nome da pessoa).
+- **Pedido de ajuste.** A organização escreve o que precisa mudar (até 1000 caracteres), quantas vezes for preciso; o docente marca como resolvido. Pedido em aberto aparece no projeto do docente e não impede o registro, mas a janela de registro avisa antes. Depois do registro, ou se a organização sair da plataforma, o que ficou em aberto aparece como "Ficou sem resolver".
+
+As regras ficam em `src/domain/projectPanel.ts`.
+
 ### F3. Executar e encerrar
 
 Entrega parcial, entrega final e encerramento. O encerramento pede o resultado e se a organização usa a entrega. O projeto vai para Concluídos e o resultado entra no histórico da organização.
+
+Depois do encerramento, a organização pode **confirmar a entrega**, uma vez só, com um recado opcional de até 1000 caracteres. O pedido aparece no Início dela, no cartão e na página da turma. Confirmar não trava nada: o lugar da turma já volta no encerramento. O docente da turma vê a confirmação e o recado no projeto; o histórico em Organizações mostra o que foi entregue, se a organização usa e se confirmou, sem o recado e sem dizer quem confirmou. A regra é `canConfirmDelivery` (`src/domain/projectLifecycle.ts`).
 
 ### F4. Primeiro acesso
 
@@ -184,7 +198,7 @@ As perguntas que os docentes fazem na demanda (regra 12) chegam no portal da org
 
 ### F10. A organização acompanha o projeto
 
-Uma demanda pode acumular projetos. Com um só, o cartão e o detalhe da demanda levam direto a ele; com mais de um, o detalhe lista todos em "Projetos desta demanda". Quando a organização aceita uma proposta, a turma aparece em Projetos: disciplina, docente, semestre, equipes, o próximo passo contado do lado da organização e as seis etapas com a data feita ou prevista. O contato do docente (e-mail, telefone se ele informou, colegas que dividem a disciplina) fica na coluna lateral. As anotações das etapas e o plano do SIGAA são do docente e não aparecem. No encerramento, o resultado e se a organização usa a entrega aparecem em "O que ficou com vocês".
+Uma demanda pode acumular projetos. Com um só, o cartão e o detalhe da demanda levam direto a ele; com mais de um, o detalhe compara as turmas em cartões lado a lado (estado, etapa atual, próximo prazo, equipes, entrega combinada e resultado), um embaixo do outro no celular. Quando a organização aceita uma proposta, a turma aparece em Projetos: disciplina, docente, semestre, equipes, o próximo passo contado do lado da organização e as seis etapas com a data feita ou prevista. O contato do docente (e-mail, telefone se ele informou, colegas que dividem a disciplina) fica na coluna lateral. As anotações das etapas e o plano do SIGAA são do docente e não aparecem. No encerramento, o resultado e se a organização usa a entrega aparecem em "O que ficou com vocês".
 
 ### F11. O perfil da organização
 
