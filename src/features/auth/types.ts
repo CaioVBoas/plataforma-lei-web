@@ -1,3 +1,5 @@
+import type { SignupStatus } from '@/domain/types';
+
 export interface LoginPayload {
   email: string;
   password: string;
@@ -10,6 +12,8 @@ export interface SignupPayload {
   name: string;
   email: string;
   department: string;
+  /** As cadeiras que o docente ensina, pela chave do catálogo. */
+  courseKeys: string[];
   password: string;
 }
 
@@ -21,6 +25,8 @@ export interface ApiUserResponse {
   email: string;
   role: ApiRole;
   name?: string;
+  /** Só para docente. */
+  signupStatus?: SignupStatus;
 }
 
 export interface ApiAuthResponse {

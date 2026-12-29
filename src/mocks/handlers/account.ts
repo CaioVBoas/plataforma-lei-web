@@ -1,7 +1,9 @@
+import { MAX_COURSES_PER_TEACHER } from '@/domain/courses';
 import type { Account } from '@/domain/types';
-import type { LoginPayload, SignupPayload } from '@/features/auth/types';
+import type { ApiUserResponse, LoginPayload, SignupPayload } from '@/features/auth/types';
 import { db, RuleError } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
+import { findCourses } from './courseCatalog';
 
 const INSTITUTIONAL_EMAIL = /@(cin\.)?ufpe\.br$/i;
 
@@ -16,14 +18,31 @@ export const login = ({ email, password }: LoginPayload) => {
 
 const isInstitutional = (email: string) => INSTITUTIONAL_EMAIL.test(email.trim());
 
+const checkCourseKeys = (courseKeys: string[]) => {
+  if (courseKeys.length === 0) throw new RuleError('Escolha pelo menos uma cadeira.');
+  if (courseKeys.length > MAX_COURSES_PER_TEACHER) throw new RuleError(`Escolha no máximo ${MAX_COURSES_PER_TEACHER} cadeiras.`);
+  if (new Set(courseKeys).size !== courseKeys.length) throw new RuleError('Uma cadeira aparece mais de uma vez na escolha.');
+  findCourses(courseKeys);
+};
+
 /** As regras do cadastro do docente, conferidas antes de mandar o código e de novo ao criar a conta. */
-const checkSignup = ({ name, email, department, password }: SignupPayload) => {
+const checkSignup = ({ name, email, department, courseKeys, password }: SignupPayload) => {
   if (!name.trim()) throw new RuleError('Informe seu nome.');
   if (!isInstitutional(email)) throw new RuleError('Use seu e-mail @ufpe.br ou @cin.ufpe.br.');
   if (isRegistered('docente', email)) throw new RuleError('Este e-mail já tem conta. Entre com ele ou use "Esqueci minha senha".');
   if (!department.trim()) throw new RuleError('Informe seu departamento.');
+  checkCourseKeys(courseKeys);
   checkPasswordRules(password);
 };
+
+/** Quem está entrando, como o `/auth/me` da API. Na demonstração, a conta nova já entra aprovada. */
+export const getMe = (): ApiUserResponse => ({
+  id: 'demo-docente',
+  email: db.account.email,
+  role: 'PROFESSOR',
+  name: db.account.name,
+  signupStatus: db.account.signupStatus,
+});
 
 /** Etapa 1 do cadastro: confere os dados e manda o código para o e-mail institucional. */
 export const requestSignupCode = (payload: SignupPayload): CodeSent => {
@@ -37,20 +56,28 @@ export const requestPasswordReset = (email: string): CodeSent => {
   return sendCode('senha', 'docente', email);
 };
 
-/** Etapa 2 do cadastro: com o código certo, guarda nome, e-mail e departamento e já entra no portal. */
+/** Etapa 2 do cadastro: com o código certo, guarda nome, e-mail, departamento e cadeiras e já entra no portal. */
 export const signup = (payload: SignupPayload, code: string) => {
   checkSignup(payload);
   verifyCode('cadastro', 'docente', payload.email, code);
-  const { name, email, department, password } = payload;
-  // Conta nova: nada da conta anterior (foto, telefone) passa para ela.
-  db.account = { name: name.trim(), email: email.trim().toLowerCase(), department: department.trim(), phone: '', tutorialSeen: false };
+  const { name, email, department, courseKeys, password } = payload;
+  // Conta nova: nada da conta anterior (foto, telefone) passa para ela. Não há quem valide na demonstração, então entra aprovada.
+  db.account = {
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    department: department.trim(),
+    phone: '',
+    tutorialSeen: false,
+    signupStatus: 'APPROVED',
+    courses: findCourses(courseKeys),
+  };
   resetAccess('docente', email, password);
   return DEMO_TOKEN;
 };
 
 export const getAccount = (): Account => db.account;
 
-export const updateAccount = (patch: Partial<Omit<Account, 'email'>>): Account => {
+export const updateAccount = (patch: Partial<Omit<Account, 'email' | 'signupStatus' | 'courses'>>): Account => {
   if (patch.name !== undefined && !patch.name.trim()) throw new RuleError('Informe seu nome.');
   if (patch.photo && !patch.photo.startsWith('data:image/')) throw new RuleError('A foto precisa ser uma imagem.');
   Object.assign(db.account, patch);

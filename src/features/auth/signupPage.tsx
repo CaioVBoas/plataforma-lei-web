@@ -14,6 +14,9 @@ import { problemsFrom, visibleError } from '@/utils/formProblems';
 import { ClassLimitField } from '@/features/orgPortal/components/classLimitField';
 import { OrgTypePicker } from '@/features/orgPortal/components/orgTypePicker';
 import { ORGANIZATION_TYPES } from '@/features/orgPortal/utils/orgPresentation';
+import { CourseChoice } from '@/features/courses/components/courseChoice';
+import { MAX_COURSES_PER_TEACHER } from '@/domain/courses';
+import { useCourseOptions } from '@/features/courses/useCourseCatalog';
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/ui/icons';
 import type { CodeSent } from '@/mocks/handlers/access';
 import { paths } from '@/routes/paths';
@@ -43,6 +46,10 @@ const signupSchema = z
       .min(1, 'Escreva seu e-mail da UFPE.')
       .regex(INSTITUTIONAL_EMAIL, 'Use seu e-mail @ufpe.br ou @cin.ufpe.br. Se você é de uma organização, escolha Organização acima.'),
     department: z.string().trim().min(1, 'Escreva seu departamento. Ex.: Centro de Informática.'),
+    courseKeys: z
+      .array(z.string())
+      .min(1, 'Escolha pelo menos uma cadeira.')
+      .max(MAX_COURSES_PER_TEACHER, `Escolha no máximo ${MAX_COURSES_PER_TEACHER} cadeiras.`),
     password,
     confirm: z.string(),
   })
@@ -51,9 +58,15 @@ const signupSchema = z
 type SignupValues = z.infer<typeof signupSchema>;
 
 /** O erro do servidor vai para o campo de que ele fala; o resto fica acima do botão. */
-const serverErrorFor = (message: string | undefined, field: 'email' | 'organizationName' | 'general') => {
+const serverErrorFor = (message: string | undefined, field: 'email' | 'organizationName' | 'courseKeys' | 'general') => {
   if (!message) return undefined;
-  const about = /e-mail/i.test(message) ? 'email' : /organização já tem cadastro/i.test(message) ? 'organizationName' : 'general';
+  const about = /e-mail/i.test(message)
+    ? 'email'
+    : /organização já tem cadastro/i.test(message)
+      ? 'organizationName'
+      : /cadeira/i.test(message)
+        ? 'courseKeys'
+        : 'general';
   return about === field ? message : undefined;
 };
 
@@ -77,7 +90,16 @@ interface Phase<Values extends FieldValues> {
   label: string;
   intro: string;
   fields: Path<Values>[];
+  /** Quando o campo da fase não é um input do formulário, o id do elemento que recebe o cursor. */
+  focusId?: string;
 }
+
+/** Leva o cursor ao campo; uma fase cujo campo não é input leva ao elemento que o representa. */
+const focusPhaseField = <Values extends FieldValues>(phases: Phase<Values>[], setFocus: UseFormReturn<Values>['setFocus'], field: Path<Values>) => {
+  const owner = phases.find((item) => item.focusId && item.fields.includes(field));
+  if (owner?.focusId) document.getElementById(owner.focusId)?.focus();
+  else setFocus(field);
+};
 
 /**
  * Avança fase a fase: "Continuar" confere só os campos da fase atual e, se
@@ -90,10 +112,11 @@ const usePhases = <Values extends FieldValues>(form: UseFormReturn<Values>, phas
   const { trigger, getFieldState, setFocus } = form;
   const first = phases[phase].fields[0];
 
-  // Cada fase abre com o cursor no primeiro campo.
+  // Cada fase abre com o cursor no primeiro campo (ou no elemento que o representa).
+  const focusField = (field: Path<Values>) => focusPhaseField(phases, setFocus, field);
   useEffect(() => {
-    setFocus(first);
-  }, [first, setFocus]);
+    focusPhaseField(phases, setFocus, first);
+  }, [first, phases, setFocus]);
 
   const next = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -101,7 +124,7 @@ const usePhases = <Values extends FieldValues>(form: UseFormReturn<Values>, phas
     setTried((current) => (current.includes(phase) ? current : [...current, phase]));
     if (!(await trigger(fields))) {
       const errors = Object.fromEntries(fields.map((field) => [field, getFieldState(field).error])) as FieldErrors<Values>;
-      setProblems(problemsFrom(errors, labels, setFocus));
+      setProblems(problemsFrom(errors, labels, focusField));
       return;
     }
     if (phase < phases.length - 1) setPhase(phase + 1);
@@ -192,39 +215,47 @@ const ConfirmEmailStep = ({
 /** Os campos de uma fase, com espaço de sobra entre um e outro. */
 const PhaseFields = ({ children }: { children: ReactNode }) => <div className="flex flex-col gap-6">{children}</div>;
 
+const COURSE_SEARCH_ID = 'signup-course-search';
+
 const TEACHER_PHASES: Phase<SignupValues>[] = [
   { label: 'Seus dados', intro: 'Comece por quem você é na UFPE.', fields: ['name', 'email', 'department'] },
+  { label: 'Suas cadeiras', intro: 'Escolha as cadeiras que você ensina. Elas entram no seu cadastro.', fields: ['courseKeys'], focusId: COURSE_SEARCH_ID },
   { label: 'Sua senha', intro: 'Crie a senha que você vai usar para entrar, junto com o e-mail.', fields: ['password', 'confirm'] },
 ];
-const TEACHER_LABELS = { name: 'Nome', email: 'E-mail institucional', department: 'Departamento', password: 'Senha', confirm: 'Repita a senha' };
+const TEACHER_LABELS = { name: 'Nome', email: 'E-mail institucional', department: 'Departamento', courseKeys: 'Cadeiras', password: 'Senha', confirm: 'Repita a senha' };
 
 const TeacherSignup = () => {
   const navigate = useNavigate();
   const toast = useToast();
   const sendCode = useSignupCode();
   const signup = useSignup();
+  const courses = useCourseOptions();
   const [sent, setSent] = useState<CodeSent | null>(null);
   const form = useForm<SignupValues>({
     mode: 'onChange',
     resolver: zodResolver(signupSchema),
-    defaultValues: { name: '', email: '', department: 'Centro de Informática', password: '', confirm: '' },
+    defaultValues: { name: '', email: '', department: 'Centro de Informática', courseKeys: [], password: '', confirm: '' },
   });
   const {
     register,
     watch,
+    setValue,
     getValues,
     formState: { errors },
   } = form;
 
   const payload = () => {
-    const { name, email, department, password: secret } = getValues();
-    return { name, email, department, password: secret };
+    const { name, email, department, courseKeys, password: secret } = getValues();
+    return { name, email, department, courseKeys, password: secret };
   };
-  // Se o servidor recusar o e-mail, a pessoa volta para a fase dele, com o erro no campo.
+  // Se o servidor recusar o e-mail ou as cadeiras, a pessoa volta para a fase delas, com o erro no campo.
   const requestCode = () =>
     sendCode.mutate(payload(), {
       onSuccess: setSent,
-      onError: (error) => serverErrorFor(error.message, 'email') && phases.setPhase(0),
+      onError: (error) => {
+        if (serverErrorFor(error.message, 'email')) phases.setPhase(0);
+        else if (serverErrorFor(error.message, 'courseKeys')) phases.setPhase(1);
+      },
     });
   const phases = usePhases(form, TEACHER_PHASES, TEACHER_LABELS, requestCode);
   const total = TEACHER_PHASES.length + 1;
@@ -241,8 +272,14 @@ const TeacherSignup = () => {
             { payload: payload(), code },
             {
               onSuccess: () => {
-                toast.show('Conta criada. Boas-vindas ao PLEI!');
+                toast.show('Cadastro enviado. Boas-vindas ao PLEI!');
                 navigate(paths.home, { replace: true });
+              },
+              onError: (error) => {
+                if (!serverErrorFor(error.message, 'courseKeys')) return;
+                sendCode.reset();
+                setSent(null);
+                phases.setPhase(1);
               },
             },
           )
@@ -262,7 +299,7 @@ const TeacherSignup = () => {
     <form onSubmit={phases.next} noValidate>
       <PhaseIntro step={phase + 1} total={total} label={current.label} intro={current.intro} />
       <PhaseFields>
-        {phase === 0 ? (
+        {phase === 0 && (
           <>
             <Field label="Nome" htmlFor="signup-name" required error={visibleError(errors.name?.message, watch('name'), attempted)}>
               <Input id="signup-name" autoComplete="name" {...register('name')} />
@@ -274,7 +311,21 @@ const TeacherSignup = () => {
               <Input id="signup-department" {...register('department')} />
             </Field>
           </>
-        ) : (
+        )}
+        {phase === 1 && (
+          <CourseChoice
+            id={COURSE_SEARCH_ID}
+            courses={courses}
+            value={watch('courseKeys')}
+            onChange={(keys) => {
+              sendCode.reset();
+              signup.reset();
+              setValue('courseKeys', keys, { shouldValidate: true });
+            }}
+            error={visibleError(errors.courseKeys?.message, watch('courseKeys'), attempted) ?? serverErrorFor(sendCode.error?.message, 'courseKeys') ?? serverErrorFor(signup.error?.message, 'courseKeys')}
+          />
+        )}
+        {phase === 2 && (
           <PasswordFields idPrefix="signup" register={register} value={watch('password')} confirm={watch('confirm')} attempted={attempted} invalid={{ password: Boolean(errors.password), confirm: Boolean(errors.confirm) }} />
         )}
       </PhaseFields>

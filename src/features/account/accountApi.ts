@@ -8,7 +8,7 @@ export const getAccount = () =>
     ? mockRequest(() => server.getAccount())
     : api.get<Account>('/account/me').then((response) => response.data);
 
-export const updateAccount = (patch: Partial<Omit<Account, 'email'>>) =>
+export const updateAccount = (patch: Partial<Omit<Account, 'email' | 'signupStatus' | 'courses'>>) =>
   mocksEnabled
     ? mockRequest(() => server.updateAccount(patch))
     : api.patch<Account>('/account/me', patch).then((response) => response.data);

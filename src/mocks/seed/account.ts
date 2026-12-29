@@ -1,4 +1,5 @@
 import type { Account } from '@/domain/types';
+import { COURSE_CATALOG } from './courseCatalog';
 
 export const ACCOUNT: Account = {
   name: 'Paola Accioly',
@@ -6,4 +7,6 @@ export const ACCOUNT: Account = {
   department: 'Centro de Informática',
   phone: '(81) 99876-1234',
   tutorialSeen: false,
+  signupStatus: 'APPROVED',
+  courses: COURSE_CATALOG.filter((course) => ['banco-dados', 'redes-computadores'].includes(course.key)),
 };
