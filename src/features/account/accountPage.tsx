@@ -212,7 +212,7 @@ export const AccountPage = () => {
               role="docente"
               email={account.email}
               emailHint="Vem do seu e-mail institucional e não muda aqui."
-              deleteConsequence="Seu nome, foto, telefone, e-mail e senha são apagados, e você sai na hora. Disciplinas só suas e os projetos delas que ainda não estão no SIGAA são apagados. Projetos no SIGAA, disciplinas com co-docente e perguntas respondidas ficam, sem o seu nome."
+              deleteConsequence="Seu nome, foto, telefone, e-mail e senha são apagados, e você sai na hora. Turmas só suas e os projetos delas que ainda não estão no SIGAA são apagados. Projetos no SIGAA, turmas com co-docente e perguntas respondidas ficam, sem o seu nome."
             />
           )}
         </QueryView>

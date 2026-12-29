@@ -105,7 +105,7 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
   const single = projects.length === 1 ? projects[0] : undefined;
   const where = single && (
     <>
-      na disciplina <span className="font-semibold">{single.disciplineName}</span>, com {single.teacherName}, em {single.semester}
+      na turma <span className="font-semibold">{single.disciplineName}</span>, com {single.teacherName}, em {single.semester}
     </>
   );
   const waiting = detail.proposals.length;

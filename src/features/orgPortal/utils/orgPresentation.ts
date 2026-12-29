@@ -49,7 +49,7 @@ export const journeyIndex = (stage: OrgDemandStage) => JOURNEY.findIndex((step) 
 export const ORG_MILESTONE_COPY: Record<MilestoneId, { title: string; description: string }> = {
   plan: {
     title: 'O docente revisa o plano',
-    description: 'O docente ajusta o plano à disciplina antes de falar com vocês.',
+    description: 'O docente ajusta o plano à turma antes de falar com vocês.',
   },
   kickoff: {
     title: 'Reunião de abertura',

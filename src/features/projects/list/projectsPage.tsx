@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import type { MouseEvent } from 'react';
 import { FolderIcon, TrayIcon } from '@/components/ui/icons';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -120,7 +121,7 @@ const ProjectTable = ({ items, today }: { items: ProjectListItem[]; today: IsoDa
             Projeto
           </th>
           <th scope="col" className={HEADER_CELL}>
-            Disciplina
+            {rotulos.turma}
           </th>
           <th scope="col" className={HEADER_CELL}>
             Próxima etapa
@@ -159,7 +160,7 @@ const ProjectsView = () => {
     return (
       <EmptyState
         title="Nenhuma proposta ainda"
-        description="Escolha uma demanda no cardápio e proponha para uma das suas disciplinas. A resposta da organização aparece aqui."
+        description="Escolha uma demanda no cardápio e proponha para uma das suas turmas. A resposta da organização aparece aqui."
         action={
           <Link to={paths.menu} className={buttonClassName({ variant: 'primary' })}>
             <TrayIcon size={16} />

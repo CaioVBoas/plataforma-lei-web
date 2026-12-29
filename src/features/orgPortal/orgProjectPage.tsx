@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import { Link, useParams } from 'react-router-dom';
 import { QueryView } from '@/components/feedback/queryStates';
 import { buttonClassName } from '@/components/ui/buttonStyles';
@@ -89,7 +90,7 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
         <aside className="flex flex-col gap-5 lg:sticky lg:top-20 lg:self-start">
           <SideCard title={project.stage === 'registered' ? 'Turma no projeto' : 'Turma aceita'}>
             <dl>
-              <SideFact label="Disciplina">{project.disciplineName}</SideFact>
+              <SideFact label={rotulos.turma}>{project.disciplineName}</SideFact>
               <SideFact label="Equipes">{pluralize(project.teams, 'equipe', 'equipes')}</SideFact>
             </dl>
           </SideCard>
@@ -100,7 +101,7 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
                 <ContactEmail email={project.teacherEmail} name={project.teacherName} />
               </SideFact>
               {project.teacherPhone && <SideFact label="Telefone">{project.teacherPhone}</SideFact>}
-              {project.coTeachers.length > 0 && <SideFact label="Divide a disciplina com">{project.coTeachers.join(', ')}</SideFact>}
+              {project.coTeachers.length > 0 && <SideFact label="Divide a turma com">{project.coTeachers.join(', ')}</SideFact>}
             </dl>
             {project.teacherEmail && (
               <a href={`mailto:${project.teacherEmail}`} className={cn(buttonClassName({ variant: 'primary', size: 'xl', fullWidth: true }), 'mt-4')}>

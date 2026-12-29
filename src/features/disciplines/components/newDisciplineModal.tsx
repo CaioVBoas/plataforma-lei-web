@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import { useId } from 'react';
 import { useToast } from '@/components/feedback/toastContext';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,7 @@ export const NewDisciplineModal = ({ onClose, onCreated }: NewDisciplineModalPro
 
   return (
     <Modal
-      title="Nova disciplina"
+      title={rotulos.novaTurma}
       description={calendar && `Turma do semestre ${calendar.id}. Ela passa a receber demandas assim que for cadastrada.`}
       size="lg"
       onClose={onClose}

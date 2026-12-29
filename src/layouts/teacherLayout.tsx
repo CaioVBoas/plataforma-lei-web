@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import { ArrowUpRightIcon, BookIcon, BuildingIcon, FolderIcon, HomeIcon, LayersIcon, QuestionIcon, TrayIcon, UserIcon } from '@/components/ui/icons';
 import { useAccount } from '@/features/account/useAccount';
 import { useNotifications } from '@/features/notifications/useNotifications';
@@ -24,7 +25,7 @@ const SIDEBAR: SidebarConfig = {
     {
       title: 'Turmas e parceiros',
       items: [
-        { to: paths.disciplines, label: 'Disciplinas', icon: <BookIcon /> },
+        { to: paths.disciplines, label: rotulos.turmas, icon: <BookIcon /> },
         { to: paths.organizations, label: 'Organizações', icon: <BuildingIcon /> },
       ],
     },

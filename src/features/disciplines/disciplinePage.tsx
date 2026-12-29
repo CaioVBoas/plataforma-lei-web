@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import { useId, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { QueryView } from '@/components/feedback/queryStates';
@@ -91,7 +92,7 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
           key={discipline.id}
           formId={formId}
           defaultValues={discipline}
-          onSubmit={(input) => update.mutate({ id: discipline.id, input }, { onSuccess: () => toast.show('Disciplina atualizada.') })}
+          onSubmit={(input) => update.mutate({ id: discipline.id, input }, { onSuccess: () => toast.show('Turma atualizada.') })}
         />
         {update.isError && (
           <p role="alert" className="mt-4 text-small text-critical">
@@ -103,7 +104,7 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
         {!hasRecords ? (
           <Button variant="destructive" size="sm" onClick={() => setConfirmingRemove(true)}>
             <TrashIcon size={16} />
-            Remover disciplina
+            Remover turma
           </Button>
         ) : (
           <span className="text-small text-ink-3">Turma com proposta ou projeto não pode ser removida: o histórico fica guardado.</span>
@@ -117,7 +118,7 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
         <ConfirmDialog
           icon={<TrashIcon size={26} />}
           title={`Remover ${discipline.name}?`}
-          description="A disciplina sai da sua lista e deixa de receber indicações."
+          description="A turma sai da sua lista e deixa de receber indicações."
           confirmLabel="Sim, remover"
           confirmIcon={<TrashIcon size={20} />}
           cancelLabel="Não, manter"
@@ -143,7 +144,7 @@ const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => 
   return (
     <Page
       title={discipline.name}
-      back={{ to: paths.disciplines, label: 'Disciplinas' }}
+      back={{ to: paths.disciplines, label: rotulos.turmas }}
       hero={
         <ProfileHeader
           avatar={

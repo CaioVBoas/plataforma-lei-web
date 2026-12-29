@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { QueryView } from '@/components/feedback/queryStates';
@@ -91,7 +92,7 @@ const DisciplineItem = ({ discipline, matches, projects, hasRecords }: Disciplin
       <ConfirmDialog
         icon={<TrashIcon size={26} />}
         title={`Remover ${discipline.name}?`}
-        description="A disciplina sai da sua lista e deixa de receber indicações."
+        description="A turma sai da sua lista e deixa de receber indicações."
         confirmLabel="Sim, remover"
         confirmIcon={<TrashIcon size={20} />}
         cancelLabel="Não, manter"
@@ -125,17 +126,17 @@ const DisciplineList = ({ disciplines, menu, projects, tab, onCreate }: GroupsPr
   if (visible.length === 0) {
     return tab === 'atual' ? (
       <EmptyState
-        title="Nenhuma disciplina neste semestre"
+        title={rotulos.semTurmaNoSemestre}
         description="Cadastre as turmas que você leciona agora. Sem elas, não dá para saber quais demandas combinam com você."
         action={
           <Button variant="primary" onClick={onCreate}>
             <PlusIcon size={16} />
-            Cadastrar disciplina
+            {rotulos.cadastrarTurma}
           </Button>
         }
       />
     ) : (
-      <p className="py-6 text-small text-ink-3">Nenhuma disciplina de semestres anteriores.</p>
+      <p className="py-6 text-small text-ink-3">Nenhuma turma de semestres anteriores.</p>
     );
   }
 
@@ -166,7 +167,7 @@ const SemesterSummary = ({ disciplines, menu }: { disciplines: DisciplineWithUsa
     <div className="mb-8">
       <StatTiles
         items={[
-          { value: current.length, label: current.length === 1 ? 'disciplina ativa' : 'disciplinas ativas' },
+          { value: current.length, label: rotulos.turmaAtiva(current.length) },
           { value: running, label: running === 1 ? 'projeto em curso' : 'projetos em curso' },
           { value: demands.size, label: demands.size === 1 ? 'demanda compatível' : 'demandas compatíveis' },
         ]}
@@ -202,18 +203,18 @@ export const DisciplinesPage = () => {
 
   return (
     <Page
-      title="Disciplinas"
+      title={rotulos.turmas}
       subtitle="Suas turmas e as demandas que combinam com cada uma."
       actions={
         <Button variant="primary" onClick={() => setCreating(true)}>
           <PlusIcon size={16} />
-          Nova disciplina
+          {rotulos.novaTurma}
         </Button>
       }
     >
       <SemesterSummary disciplines={disciplines} menu={menu} />
       <FilterBar
-        label="Filtrar disciplinas"
+        label="Filtrar turmas"
         onClear={tab !== 'atual' ? () => updateParams({ semestre: null }) : undefined}
         className="mb-4"
       >
