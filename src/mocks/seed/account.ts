@@ -8,5 +8,5 @@ export const ACCOUNT: Account = {
   phone: '(81) 99876-1234',
   tutorialSeen: false,
   signupStatus: 'APPROVED',
-  courses: COURSE_CATALOG.filter((course) => ['banco-dados', 'redes-computadores'].includes(course.key)),
+  courses: COURSE_CATALOG.filter((course) => ['banco-dados', 'redes-computadores'].includes(course.key)).map((course) => ({ ...course, status: 'APPROVED' as const })),
 };

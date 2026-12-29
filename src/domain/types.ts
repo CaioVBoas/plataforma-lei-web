@@ -273,6 +273,11 @@ export interface Project {
 /** Situação do cadastro do docente: enquanto não for APPROVED, o portal fica fechado. */
 export type SignupStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
+/** Uma cadeira escolhida pelo docente, com a situação dela: cada cadeira é conferida por separado. */
+export interface AccountCourse extends CourseOption {
+  status: SignupStatus;
+}
+
 export interface Account {
   name: string;
   email: string;
@@ -283,8 +288,8 @@ export interface Account {
   /** Enquanto for falso, o Início convida para o tutorial. */
   tutorialSeen: boolean;
   signupStatus?: SignupStatus;
-  /** As cadeiras que o docente escolheu no cadastro. Só para leitura no perfil. */
-  courses?: CourseOption[];
+  /** As cadeiras que o docente escolheu, cada uma com a situação dela. */
+  courses?: AccountCourse[];
 }
 
 /** Quem usa o portal em nome de uma organização parceira. */

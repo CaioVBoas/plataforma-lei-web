@@ -1,5 +1,5 @@
 import { MAX_COURSES_PER_TEACHER } from '@/domain/courses';
-import type { Account } from '@/domain/types';
+import type { Account, AccountCourse } from '@/domain/types';
 import type { ApiUserResponse, LoginPayload, SignupPayload } from '@/features/auth/types';
 import { db, RuleError } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
@@ -69,13 +69,29 @@ export const signup = (payload: SignupPayload, code: string) => {
     phone: '',
     tutorialSeen: false,
     signupStatus: 'APPROVED',
-    courses: findCourses(courseKeys),
+    courses: findCourses(courseKeys).map((course) => ({ ...course, status: 'APPROVED' as const })),
   };
   resetAccess('docente', email, password);
   return DEMO_TOKEN;
 };
 
 export const getAccount = (): Account => db.account;
+
+/**
+ * A lista é a escolha completa, como na API: cadeira aprovada não sai. Na demonstração
+ * não há quem valide, então a cadeira que entra já entra aprovada.
+ */
+export const updateCourses = (courseKeys: string[]): Account => {
+  checkCourseKeys(courseKeys);
+  const approved = (db.account.courses ?? []).filter((course) => course.status === 'APPROVED');
+  const added: AccountCourse[] = findCourses(courseKeys)
+    .filter((course) => !approved.some((kept) => kept.key === course.key))
+    .map((course) => ({ ...course, status: 'APPROVED' as const }));
+  const courses = [...approved, ...added];
+  if (courses.length > MAX_COURSES_PER_TEACHER) throw new RuleError(`Escolha no máximo ${MAX_COURSES_PER_TEACHER} cadeiras.`);
+  db.account = { ...db.account, courses, signupStatus: db.account.signupStatus === 'REJECTED' ? 'PENDING' : db.account.signupStatus };
+  return db.account;
+};
 
 export const updateAccount = (patch: Partial<Omit<Account, 'email' | 'signupStatus' | 'courses'>>): Account => {
   if (patch.name !== undefined && !patch.name.trim()) throw new RuleError('Informe seu nome.');

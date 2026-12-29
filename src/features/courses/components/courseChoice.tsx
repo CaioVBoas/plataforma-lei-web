@@ -7,7 +7,7 @@ import { Field, SearchInput } from '@/components/ui/formControls';
 import { CheckIcon } from '@/components/ui/icons';
 import { COURSE_PROGRAMS, MAX_COURSES_PER_TEACHER, PROGRAM_LABELS, courseDetails, filterCourses, type CourseOption, type CourseProgram } from '@/domain/courses';
 import { cn } from '@/utils/cn';
-import { CourseLine } from './courseLine';
+import { CourseLine, CourseSituation } from './courseLine';
 
 const PROGRAM_OPTIONS: FilterOption<'todos' | CourseProgram>[] = [
   { value: 'todos', label: 'Todos os cursos' },
@@ -18,22 +18,33 @@ interface CourseChoiceProps {
   /** O id do campo de busca: a fase abre com o cursor nele. */
   id: string;
   courses: Pick<UseQueryResult<CourseOption[]>, 'isPending' | 'isError' | 'error' | 'data' | 'refetch'>;
+  /** As chaves escolhidas, na ordem em que foram escolhidas. */
   value: string[];
   onChange: (keys: string[]) => void;
+  /** Cadeiras já aprovadas: ficam escolhidas, sem "Tirar". */
+  fixed?: string[];
+  /** Cadeiras que o docente já tem, para mostrar as que saíram do catálogo. */
+  known?: CourseOption[];
   error?: string;
 }
 
 /**
- * Escolha de cadeiras do catálogo: as escolhidas ficam sempre à vista, com
- * "Tirar"; abaixo, a busca por nome ou código e o filtro por curso.
+ * Escolha de cadeiras do catálogo, usada no cadastro, na correção e no perfil:
+ * as escolhidas ficam sempre à vista, com "Tirar"; abaixo, a busca por nome ou
+ * código e o filtro por curso. Chave que saiu do catálogo continua na lista,
+ * para poder ser tirada.
  */
-export const CourseChoice = ({ id, courses, value, onChange, error }: CourseChoiceProps) => {
+export const CourseChoice = ({ id, courses, value, onChange, fixed = [], known = [], error }: CourseChoiceProps) => {
   const [query, setQuery] = useState('');
   const [program, setProgram] = useState<'todos' | CourseProgram>('todos');
   const full = value.length >= MAX_COURSES_PER_TEACHER;
-  const chosen = courses.data?.filter((course) => value.includes(course.key)) ?? [];
 
-  const toggle = (key: string) => onChange(value.includes(key) ? value.filter((item) => item !== key) : [...value, key]);
+  const toggle = (key: string) => {
+    if (fixed.includes(key)) return;
+    onChange(value.includes(key) ? value.filter((item) => item !== key) : [...value, key]);
+  };
+
+  const lookup = (key: string) => courses.data?.find((course) => course.key === key) ?? known.find((course) => course.key === key);
 
   return (
     <div className="flex flex-col gap-5">
@@ -43,14 +54,25 @@ export const CourseChoice = ({ id, courses, value, onChange, error }: CourseChoi
           <p className="mt-1 text-small text-ink-3">Nenhuma ainda. Busque abaixo e toque na cadeira que você ensina.</p>
         ) : (
           <ul className="mt-3 divide-y divide-line">
-            {chosen.map((course) => (
-              <li key={course.key} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-                <CourseLine course={course} />
-                <Button variant="destructive" size="sm" onClick={() => toggle(course.key)} aria-label={`Tirar ${course.name}, ${courseDetails(course)}`}>
-                  Tirar
-                </Button>
-              </li>
-            ))}
+            {value.map((key) => {
+              const course = lookup(key);
+              const isFixed = fixed.includes(key);
+              return (
+                <li key={key} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                  {course ? (
+                    <CourseLine course={course} />
+                  ) : (
+                    <span className="min-w-0 flex-1 text-small text-ink-2">{courses.isPending ? 'Carregando a cadeira' : 'Esta cadeira não está mais no catálogo.'}</span>
+                  )}
+                  {isFixed && <CourseSituation status="APPROVED" />}
+                  {!isFixed && (
+                    <Button variant="destructive" size="sm" onClick={() => toggle(key)} aria-label={course ? `Tirar ${course.name}, ${courseDetails(course)}` : 'Tirar cadeira que não está mais no catálogo'}>
+                      Tirar
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -82,14 +104,15 @@ export const CourseChoice = ({ id, courses, value, onChange, error }: CourseChoi
               <ul aria-label="Cadeiras do catálogo" className="max-h-[24rem] divide-y divide-line overflow-y-auto rounded-lg border border-line-strong">
                 {found.map((course) => {
                   const selected = value.includes(course.key);
+                  const isFixed = fixed.includes(course.key);
                   return (
                     <li key={course.key}>
                       <button
                         type="button"
                         aria-pressed={selected}
-                        disabled={!selected && full}
+                        disabled={isFixed || (!selected && full)}
                         onClick={() => toggle(course.key)}
-                        className={cn('flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40', selected && 'bg-accent-soft')}
+                        className={cn('flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-canvas disabled:cursor-not-allowed', selected && 'bg-accent-soft', !selected && full && 'opacity-40')}
                       >
                         <CourseLine course={course} />
                         <span aria-hidden="true" className={cn('flex size-6 shrink-0 items-center justify-center rounded-full border', selected ? 'border-accent bg-accent text-white' : 'border-line-strong bg-surface')}>
