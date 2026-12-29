@@ -9,7 +9,7 @@ import { StepCard } from '@/components/ui/stepCard';
 import { TutorialInvite } from '@/components/ui/tutorialInvite';
 import { WelcomeHero } from '@/components/ui/welcomeHero';
 import { daysBetween } from '@/domain/calendar';
-import { canConfirmDelivery, isOverdue, nextMilestone } from '@/domain/projectLifecycle';
+import { isOverdue, nextMilestone, shouldRemindDelivery } from '@/domain/projectLifecycle';
 import type { IsoDate, OrgAccount } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { milestoneDateLine } from '@/features/projects/shared/utils/projectPresentation';
@@ -37,7 +37,15 @@ const heroLine = (organizationName: string, demands: OrgDemandSummary[]) => {
   return `${base} Acompanhe aqui cada pedido, do envio ao fim do projeto.`;
 };
 
-const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAccount; organizationName: string; today: IsoDate }) => {
+interface OrgHomeContentProps {
+  account: OrgAccount;
+  organizationName: string;
+  today: IsoDate;
+  /** O semestre vigente. */
+  semester: string;
+}
+
+const OrgHomeContent = ({ account, organizationName, today, semester }: OrgHomeContentProps) => {
   const { data: demands } = useOrgDemands();
   const { data: projects } = useOrgProjects();
   const firstName = account.name.split(' ')[0];
@@ -61,7 +69,7 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
     return next && ORG_FACING_MILESTONES.includes(next.id) && daysBetween(today, next.dueAt) <= MILESTONE_AHEAD_DAYS ? [{ project, milestone: next }] : [];
   });
 
-  const deliveries = projects.filter(canConfirmDelivery);
+  const deliveries = projects.filter((project) => shouldRemindDelivery(project, semester));
 
   return (
     <Page
@@ -176,5 +184,5 @@ export const OrgHomePage = () => {
   const { data: profile } = useOrgProfile();
   const { data: calendar } = useCalendar();
   if (!account || !profile || !calendar) return <LoadingState />;
-  return <OrgHomeContent account={account} organizationName={profile.organization.name} today={calendar.today} />;
+  return <OrgHomeContent account={account} organizationName={profile.organization.name} today={calendar.today} semester={calendar.id} />;
 };
