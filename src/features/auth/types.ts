@@ -15,6 +15,8 @@ export interface SignupPayload {
   /** As cadeiras que o docente ensina, pela chave do catálogo. */
   courseKeys: string[];
   password: string;
+  /** A versão dos termos que a pessoa aceitou ao marcar a caixa. */
+  acceptedTermsVersion: string;
 }
 
 /** Papéis suportados no backend (plataforma-lei-api). */

@@ -4,6 +4,7 @@ import type { ApiUserResponse, LoginPayload, SignupPayload } from '@/features/au
 import { db, RuleError } from '../db';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
 import { findCourses } from './courseCatalog';
+import { checkTermsAcceptance } from './terms';
 
 const INSTITUTIONAL_EMAIL = /@(cin\.)?ufpe\.br$/i;
 
@@ -26,13 +27,14 @@ const checkCourseKeys = (courseKeys: string[]) => {
 };
 
 /** As regras do cadastro do docente, conferidas antes de mandar o código e de novo ao criar a conta. */
-const checkSignup = ({ name, email, department, courseKeys, password }: SignupPayload) => {
+const checkSignup = ({ name, email, department, courseKeys, password, acceptedTermsVersion }: SignupPayload) => {
   if (!name.trim()) throw new RuleError('Informe seu nome.');
   if (!isInstitutional(email)) throw new RuleError('Use seu e-mail @ufpe.br ou @cin.ufpe.br.');
   if (isRegistered('docente', email)) throw new RuleError('Este e-mail já tem conta. Entre com ele ou use "Esqueci minha senha".');
   if (!department.trim()) throw new RuleError('Informe seu departamento.');
   checkCourseKeys(courseKeys);
   checkPasswordRules(password);
+  checkTermsAcceptance(acceptedTermsVersion);
 };
 
 /** Quem está entrando, como o `/auth/me` da API. Na demonstração, a conta nova já entra aprovada. */

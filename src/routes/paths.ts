@@ -14,6 +14,8 @@ export type OrgDemandsView = 'preparo' | 'cardapio' | 'projeto' | 'concluidas';
 export const paths = {
   /** Portal público: apresenta o L.E.I. e leva cada perfil para a entrada ou o cadastro. */
   landing: '/',
+  terms: '/termos',
+  privacy: '/privacidade',
   login: '/entrar',
   /** Sem perfil, a entrada pergunta primeiro como a pessoa participa. */
   loginAs: (role: UserRole) => `/entrar?perfil=${role}`,

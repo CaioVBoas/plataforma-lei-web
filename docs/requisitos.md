@@ -40,6 +40,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF05d | Foto no painel da entrada e do cadastro, com o crédito que a licença CC BY-SA 4.0 exige | Pronto |
 | RF05b | Entrada e cadastro com escolha de perfil; estudante aparece como "em breve" | Pronto |
 | RF05c | Cadastro do docente com nome, e-mail institucional, departamento e senha, entrando direto no Início | Parcial: integrado à API (PLEI-40), que exige @ufpe.br ou @cin.ufpe.br; o código de confirmação ainda é simulado |
+| RF05f | Aceite dos termos de uso e da política de privacidade no cadastro de docente e organização, com as páginas `/termos` e `/privacidade` | Parcial: mecanismo pronto na interface e no backend simulado, falta conferir no navegador e contra a API; o texto é do PLEI-93 |
 
 ### 2.2. Início
 
