@@ -102,7 +102,7 @@ export interface DemandQuestion {
   replies: QuestionReply[];
 }
 
-/** Indicação de uma demanda a um docente, pelo L.E.I. ou pela sugestão automática forte: ele chega pelo e-mail direto nela. */
+/** Indicação de uma demanda a um docente, pelo L.E.I. ou pela sugestão automática forte ou boa: ele chega pelo e-mail direto nela. */
 export interface DemandInvitation {
   /** E-mail do docente indicado: só ele vê a indicação. */
   to: string;
