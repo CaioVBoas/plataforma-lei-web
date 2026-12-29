@@ -4,9 +4,13 @@ Instruções para quem programa com IA neste repositório (Claude Code, Codex, C
 
 ## O que é
 
-Frontend da Plataforma LEI (L.E.I., CIn/UFPE). Tem o portal público, o portal do docente e o portal da organização. O backend é o [plataforma-lei-api](https://github.com/CaioVBoas/plataforma-lei-api), em NestJS e Prisma.
+Frontend da Plataforma LEI (L.E.I., CIn/UFPE). Tem o portal público, o portal do docente e o portal da organização. O backend é o [plataforma-lei-api](https://github.com/CaioVBoas/plataforma-lei-api), em NestJS e Prisma. Feito em React 19, TypeScript e Vite 8, com Tailwind 4, React Router, TanStack Query, React Hook Form, Zod e Axios.
 
-**O fluxo do LEI em um parágrafo.** Uma organização de fora da UFPE escreve uma **demanda**, que é um problema real. O L.E.I. faz a **triagem** e, se aprovar, a demanda entra no **cardápio**. Um docente reserva a demanda por 7 dias e a leva para uma **disciplina** (a turma) que leciona no semestre. Isso cria o **projeto**, que passa por seis etapas fixas. A antiga proposta hoje é o **plano do projeto**, que já nasce escrito e é revisado dentro do projeto. O glossário completo, com o nome de cada termo no código, está no README da API.
+**O fluxo do LEI em um parágrafo.** Uma organização (ONG, órgão público, coletivo ou unidade da UFPE) conta um problema real em linguagem leiga: é a **demanda**. A IA faz a **triagem** e compara a demanda com as ementas, para ordenar o **cardápio** de cada docente e indicar as que mais combinam. O docente envia uma **proposta** com uma **turma**. A organização aceita ou recusa, e cada aceite conta no limite de turmas dela. Depois do aceite, os dois combinam escopo, entregas e datas no **painel**. O registro no SIGAA transforma a proposta em **projeto** e trava o plano. Depois vêm a entrega parcial, a entrega final e a confirmação da organização.
+
+Este é o fluxo decidido. Enquanto os PRs dele não entrarem, a `develop` ainda tem a reserva de 7 dias e publica a demanda sem triagem.
+
+O glossário está no `AGENTS.md` da API. Aqui no código, a turma se chama `discipline`. Nos textos da interface, use "turma".
 
 ## Como trabalhar
 
@@ -49,7 +53,7 @@ O mapa completo está na seção "Arquitetura" do README.
 
 - Por padrão o front chama a API real em `VITE_API_URL`. Com `VITE_USE_MOCKS=true`, tudo responde pelos mocks. A demonstração sem backend depende disso.
 - Os `*Api.ts` são a única fronteira com o backend. Cada função tem o caminho da API e o do mock. Ao mudar uma chamada, mude os dois.
-- O contrato de cada endpoint é o Swagger da API, em `http://localhost:3000/docs`. Os ids trafegam como string.
+- O contrato de cada endpoint é o Swagger da API, em `http://localhost:3000/docs`. Os ids trafegam como string, exceto em `projects`: lá a API usa números, e a conversão fica em `src/features/projects/shared/api`.
 - Páginas falam só com hooks. Nunca importe `mocks/` nem `lib/apiClient` numa página.
 
 ## Regras de código
@@ -60,10 +64,10 @@ As regras que valem para o projeto todo estão no README, em "Regras que valem p
 - Arquivos em camelCase (`projectPage.tsx`, `useProjects.ts`).
 - Cor, fonte, raio e movimento vêm dos tokens de `src/index.css`. Nada de hex solto em componente.
 - Datas só com `formatShortDate`.
-- Texto de interface sem travessão e sem emoji, na linguagem da sala de aula ("levar para a disciplina", não "vincular demanda").
+- Texto de interface sem travessão e sem emoji, na linguagem da sala de aula ("propor para a turma", não "vincular demanda").
 - Comentário explica o porquê, não o que o código já diz.
 
-Antes de mudar uma tela, leia `docs/fluxos.md`. As regras de design estão na seção 7. O que está pronto e o que falta está em `docs/requisitos.md`.
+Antes de mudar uma tela, leia `docs/fluxos.md`. As regras de design estão na seção 7. O que está pronto e o que falta está em `docs/requisitos.md`. Se os docs divergirem do código ou do Swagger, valem o código e o Swagger. Avise sobre a divergência.
 
 ## Git e PRs
 
@@ -71,3 +75,4 @@ Antes de mudar uma tela, leia `docs/fluxos.md`. As regras de design estão na se
 - Commits no padrão `tipo(escopo): descrição (PLEI-XX)`, em português. Exemplo: `feat(demands): filtrar por nível (PLEI-42)`.
 - PR pequeno, para a `develop`, com uma tarefa por PR.
 - Nunca faça commit de `.env.development`, `.env.production` ou qualquer segredo. Só os arquivos `*.example` vão para o repositório.
+- A IA só faz commit ou push com autorização explícita de quem está conduzindo a tarefa.
