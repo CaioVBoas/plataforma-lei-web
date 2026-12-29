@@ -39,7 +39,7 @@ export const SuggestionCard = ({ item, today, selected, name, onSelect }: Sugges
           <span className="truncate text-small font-semibold text-ink-2">{demand.organization.name}</span>
         </span>
         {demand.invitation ? (
-          <Tag tone="accent">Indicada para você</Tag>
+          <Tag tone="accent">{demand.invitation.automatic ? 'Indicação automática' : 'Indicada para você'}</Tag>
         ) : (
           isNew(demand, today) && <Tag tone="accent">Nova</Tag>
         )}

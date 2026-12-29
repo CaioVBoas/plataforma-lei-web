@@ -74,7 +74,7 @@ Só a próxima etapa pendente tem ação. As outras mostram a data prevista ou a
 
 | Item | Para quê | Pergunta que responde |
 | --- | --- | --- |
-| **Início** | O que fazer agora: o convite do mascote para o Match Maker, indicações do L.E.I. e etapas dos projetos | "O que eu preciso fazer hoje?" |
+| **Início** | O que fazer agora: o convite do mascote para o Match Maker, indicações e etapas dos projetos | "O que eu preciso fazer hoje?" |
 | **Cardápio** | Escolher uma demanda e propor para a turma | "Que problema a minha turma pode resolver?" |
 | **Match Maker** | Partir da turma e ver as demandas que combinam com ela | "Que demanda serve para esta turma?" |
 | **Projetos** | Acompanhar as etapas | "Em que pé estão os meus projetos?" |
@@ -83,7 +83,7 @@ Só a próxima etapa pendente tem ação. As outras mostram a data prevista ou a
 | **Como funciona** | Tutorial | "Como isso funciona?" |
 | **Minha conta** | Dados do docente | "Meus dados estão certos?" |
 
-Avisos não fica na barra lateral: o sino da barra superior abre os mais recentes e leva à página Avisos. A barra lateral recolhe para só ícones (a escolha fica no navegador). A barra superior tem o sino de avisos e a conta, com Minha conta e Sair. O único contador do portal fica no sino e soma o que pede decisão: indicações do L.E.I., demandas que liberaram para quem pediu aviso e etapas com prazo nos próximos 14 dias. Respostas das organizações aparecem como novidade, sem contar.
+Avisos não fica na barra lateral: o sino da barra superior abre os mais recentes e leva à página Avisos. A barra lateral recolhe para só ícones (a escolha fica no navegador). A barra superior tem o sino de avisos e a conta, com Minha conta e Sair. O único contador do portal fica no sino e soma o que pede decisão: indicações, demandas que liberaram para quem pediu aviso e etapas com prazo nos próximos 14 dias. Respostas das organizações aparecem como novidade, sem contar.
 
 **Portal da organização.** Segue o desenho do portal do docente, tela a tela, pensado para quem tem pouca prática com computador: nada fica escondido em lista suspensa ou bloco que abre e fecha. Demandas abre na aba **Sua vez**, só com o que espera algo da organização (proposta de turma, rascunho, pergunta da análise, demanda não publicada, pergunta de docente); as outras abas ficam à vista, com contagem, e uma frase embaixo explica o que aparece em cada uma. A busca procura em todas as demandas. Cada demanda é um cartão com o estado, um quadro "Agora:" em palavras simples e um botão grande com a ação (Continuar escrevendo, Ver o que mudar, Responder a pergunta, Ver a turma e responder, Ver a demanda, Acompanhar a turma); em vermelho cheio quando a vez é da organização. No detalhe, o caminho da demanda vira cinco passos numerados com "Agora" no atual, e a coluna lateral "O que acontece agora" diz o momento, se é a vez de vocês, o que vem depois e o botão. Projetos também são cartões, com as seis etapas em traços e o próximo passo escrito; o detalhe diz se a etapa conta com a organização e traz o botão Escrever ao docente. Início (convite para o Como funciona até abrir ou dispensar, Próximos passos, a faixa de Submeter demanda e as demandas mais recentes), Demandas (abas Em preparo, No cardápio, Com turma e Concluídas; projeto antigo cuja demanda saiu da plataforma aparece em Concluídas e abre o projeto) com busca, e Projetos (números de resumo, abas por estado e a mesma tabela do docente, com o docente no lugar da organização), com Como funciona e Perfil da organização no pé da barra. O detalhe da demanda abre como o do docente: organização em cima, capa, o caminho em cinco passos, mini cards acima das abas e a situação com o estado em tag na coluna ao lado. O detalhe do projeto também: estado e turma no subtítulo, capa, as seis etapas em segmentos, a faixa do próximo passo (ou do que ficou com vocês) e, ao lado, a turma e o docente. O Como funciona usa os mesmos blocos do docente, com o texto do lado da organização: o caminho da demanda em cinco passos (marcados pelo que as demandas dela já alcançaram), as seis etapas clicáveis, as regras em três colunas e as perguntas frequentes. Detalhe da demanda e do projeto abrem com a foto de capa, como no portal do docente. A ação principal é **Submeter demanda**. O sino soma o que pede decisão da organização: propostas de turma, demandas devolvidas pela análise e perguntas de docentes sem resposta; etapa com a organização chegando é novidade.
 
@@ -156,6 +156,8 @@ Quando o docente pediu aviso e abre um lugar na organização (um projeto encerr
 ### F6. Chegar por indicação do L.E.I.
 
 O L.E.I. escreve para o docente que tem perfil para uma demanda, com um link direto para ela. Sem sessão, o docente entra e volta para a demanda. O topo da demanda diz quem indicou, a mensagem e, em três linhas, o que é extensão na disciplina. A indicação também aparece no Início como "Avaliar a indicação do L.E.I." e no cartão do cardápio, enquanto a demanda estiver no cardápio.
+
+A **indicação automática** nasce de uma sugestão forte (F1), uma vez por docente e demanda, só com a demanda no cardápio e sem proposta dele. Aparece nos mesmos lugares, como "Indicação automática", com a frase do motivo e sem nome de pessoa. A indicação do L.E.I. continua como é.
 
 ### F7. Dividir a disciplina
 

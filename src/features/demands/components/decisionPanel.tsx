@@ -27,6 +27,8 @@ interface DecisionPanelProps {
   best: DisciplineMatch<DisciplineWithUsage> | undefined;
   calendar: SemesterCalendar;
   hasDisciplines: boolean;
+  /** O motivo da sugestão já está em outro ponto da página. */
+  reasonShownAbove?: boolean;
   onPropose: () => void;
 }
 
@@ -40,7 +42,7 @@ const PROPOSAL_PANEL = {
  * A coluna da decisão. Demanda no cardápio recebe a proposta; a que está fora
  * só permite pedir aviso. Cada estado tem uma única ação primária.
  */
-export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calendar, hasDisciplines, onPropose }: DecisionPanelProps) => {
+export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calendar, hasDisciplines, reasonShownAbove, onPropose }: DecisionPanelProps) => {
   const watch = useToggleWatch();
   const { demand } = detail;
   const windowOpen = isLinkWindowOpen(calendar);
@@ -127,7 +129,7 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
       </p>
       {suggestion && (
         <>
-          <p className="mt-1 text-small text-ink-2">{suggestion.reason}</p>
+          {!reasonShownAbove && <p className="mt-1 text-small text-ink-2">{suggestion.reason}</p>}
           <p className="mt-1.5 text-caption text-ink-3">{SUGGESTION_ORIGIN}, pela ementa e pelas competências da turma.</p>
         </>
       )}

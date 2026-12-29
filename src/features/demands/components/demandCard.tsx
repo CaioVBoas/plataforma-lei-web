@@ -28,7 +28,8 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
   // Com sugestão automática, a contagem sai do cartão para não haver dois vereditos.
   const suggested = Boolean(best?.suggestion && !best.aboveLevel);
   const counted = !hasSkills ? (match.label === NO_SKILLS_LABEL ? undefined : NO_SKILLS_LABEL) : best && `${best.covered.length} de ${demand.skills.length} competências`;
-  const coverage = suggested ? SUGGESTION_ORIGIN : counted;
+  // A etiqueta "Indicação automática" já diz a origem.
+  const coverage = suggested ? (demand.invitation?.automatic ? undefined : SUGGESTION_ORIGIN) : counted;
   const facts = [scope.label, ...demand.constraints.map((constraint) => CONSTRAINT_COPY[constraint].label)];
 
   return (
@@ -46,7 +47,7 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
             {MY_PROPOSAL_TAG[demand.myProposal.stage]}
           </Tag>
         ) : demand.invitation ? (
-          <Tag tone="accent">Indicada para você</Tag>
+          <Tag tone="accent">{demand.invitation.automatic ? 'Indicação automática' : 'Indicada para você'}</Tag>
         ) : (
           isNew(demand, today) && <Tag tone="accent">Nova</Tag>
         )}

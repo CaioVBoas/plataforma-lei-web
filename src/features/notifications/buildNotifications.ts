@@ -25,7 +25,7 @@ export interface PortalNotification {
 const ANSWER_FRESH_DAYS = 14;
 
 /**
- * Os avisos do portal saem do que o docente já tem na mão: indicações do L.E.I.,
+ * Os avisos do portal saem do que o docente já tem na mão: indicações,
  * prazos das etapas, demandas que liberaram e respostas às perguntas dele.
  */
 export const buildNotifications = (agenda: AgendaItem[], menu: Demand[], today: IsoDate): PortalNotification[] => {
@@ -36,8 +36,9 @@ export const buildNotifications = (agenda: AgendaItem[], menu: Demand[], today: 
       kind: 'invitation',
       actionable: true,
       tone: 'accent',
-      label: 'Indicação do L.E.I.',
-      title: `${demand.invitation?.from.split(',')[0]} indicou uma demanda para você`,
+      ...(demand.invitation?.automatic
+        ? { label: 'Indicação automática', title: 'Uma demanda combina muito com uma turma sua' }
+        : { label: 'Indicação do L.E.I.', title: `${demand.invitation?.from.split(',')[0]} indicou uma demanda para você` }),
       context: `${demand.title} · ${demand.organization.name}`,
       to: paths.demand(demand.id),
     }));

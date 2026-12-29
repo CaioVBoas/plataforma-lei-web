@@ -96,13 +96,15 @@ export interface DemandQuestion {
   replies: QuestionReply[];
 }
 
-/** Indicação pessoal do L.E.I.: o docente chega pelo e-mail direto na demanda. */
+/** Indicação de uma demanda a um docente, pelo L.E.I. ou pela sugestão automática forte: ele chega pelo e-mail direto nela. */
 export interface DemandInvitation {
   /** E-mail do docente indicado: só ele vê a indicação. */
   to: string;
   from: string;
   message: string;
   sentAt: IsoDate;
+  /** Criada pela sugestão automática: não tem pessoa remetente. */
+  automatic?: boolean;
 }
 
 /** No cardápio, ou fora dele porque a organização está no limite de turmas. */

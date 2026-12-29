@@ -55,9 +55,9 @@ const NextSteps = ({ agenda, invitations, waiting, today }: NextStepsProps) => {
         <li key={demand.id}>
           <StepCard
             to={paths.demand(demand.id)}
-            kind={`Indicada por ${demand.invitation?.from.split(',')[0]}`}
+            kind={demand.invitation?.automatic ? 'Indicação automática' : `Indicada por ${demand.invitation?.from.split(',')[0]}`}
             tone="accent"
-            title="Avaliar a indicação do L.E.I."
+            title={demand.invitation?.automatic ? 'Avaliar uma demanda que combina com sua turma' : 'Avaliar a indicação do L.E.I.'}
             context={`${demand.title} · ${demand.organization.name}`}
           />
         </li>

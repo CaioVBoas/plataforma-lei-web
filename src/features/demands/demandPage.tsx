@@ -60,6 +60,7 @@ const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps
   const proposal = ended ? undefined : demand.myProposal;
   const accepted = Boolean(proposal && proposal.stage !== 'sent');
   const previous = mine.find((project) => projectStage(project) === 'done');
+  const invitation = demand.status === 'open' ? demand.invitation : undefined;
 
   return (
     <Page
@@ -69,7 +70,7 @@ const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps
       subtitle={demand.problem}
     >
       {cover && <CoverBanner cover={cover} />}
-      {demand.invitation && demand.status === 'open' && <InvitationNote invitation={demand.invitation} />}
+      {invitation && <InvitationNote invitation={invitation} reason={demand.match?.reason} />}
 
       <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
@@ -182,6 +183,8 @@ const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps
             proposal={proposal}
             previousProjectId={previous?.id}
             best={best}
+            // A indicação automática já abre a página com o motivo.
+            reasonShownAbove={Boolean(invitation?.automatic)}
             calendar={calendar}
             hasDisciplines={disciplines.length > 0}
             onPropose={() => setProposing(true)}
