@@ -1,3 +1,4 @@
+import { rotulos } from '@/content/glossary';
 import { daysBetween, isLinkWindowOpen } from '@/domain/calendar';
 import { hasSlot } from '@/domain/classLimit';
 import { maxTeams } from '@/domain/disciplineRules';
@@ -53,14 +54,14 @@ export const endProposal = (project: Project, action: 'refuse' | 'withdraw', by:
 /** Propor uma demanda para a turma: as regras 1, 3, 4 e 5 do docs/fluxos.md são checadas aqui. */
 export const proposeDemand = ({ demandId, disciplineId, teams, message }: ProposalInput): Project => {
   const demand = findOrThrow(db.demands, demandId, 'Demanda não encontrada.');
-  const discipline = withUsage(findOrThrow(db.disciplines, disciplineId, 'Disciplina não encontrada.'));
+  const discipline = withUsage(findOrThrow(db.disciplines, disciplineId, rotulos.turmaNaoEncontrada));
   const note = message?.trim();
 
   if (!isOnMenu(demand)) throw new RuleError('Esta demanda não está recebendo propostas agora.');
-  if (!discipline.isCurrent) throw new RuleError(`Só disciplinas de ${db.calendar.id} recebem demandas.`);
+  if (!discipline.isCurrent) throw new RuleError(`Só turmas de ${db.calendar.id} recebem demandas.`);
   // Cobertura abaixo da metade não bloqueia (regra 9): a tela avisa e o docente confirma. Só a altura do curso impede.
   if (isAboveLevel(demand, discipline)) {
-    throw new RuleError(`Esta demanda pede mais do que a altura do curso de ${discipline.name}. Se a turma dá conta, ajuste a disciplina.`);
+    throw new RuleError(`Esta demanda pede mais do que a altura do curso de ${discipline.name}. Se a turma dá conta, ajuste o cadastro dela.`);
   }
   if (!isLinkWindowOpen(db.calendar)) throw new RuleError('O prazo para propor demandas neste semestre terminou.');
   if (teams < 1 || teams > maxTeams(discipline)) throw new RuleError('O número de equipes precisa caber na turma.');
@@ -136,7 +137,7 @@ export const updatePlanSection = ({ projectId, sectionIndex, text }: UpdatePlanS
 
 export const updateTeams = (projectId: string, teams: number): Project => {
   const project = getAccepted(projectId);
-  const discipline = findOrThrow(db.disciplines, project.disciplineId, 'Disciplina não encontrada.');
+  const discipline = findOrThrow(db.disciplines, project.disciplineId, rotulos.turmaNaoEncontrada);
   if (teams < 1 || teams > maxTeams(discipline)) throw new RuleError('O número de equipes precisa caber na turma.');
   project.teams = teams;
   return project;
