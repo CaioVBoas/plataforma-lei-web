@@ -42,6 +42,8 @@ export interface SearchFacts {
   menu: number;
   fits: number;
   partial: number;
+  /** Quantas demandas vieram com sugestão automática para a turma. */
+  suggested: number;
 }
 
 /** O que cada passo da busca conta. Todos os números vêm dos dados que a pessoa cadastrou. */
@@ -50,7 +52,9 @@ export const searchStage = (step: number, discipline: DisciplineWithUsage, facts
   const texts = [
     `${pluralize(facts.skills, 'competência registrada', 'competências registradas')} por você na disciplina.`,
     `${pluralize(facts.menu, 'demanda', 'demandas')} no cardápio, cada uma com as competências que pede.`,
-    'A regra é a mesma do cardápio: pelo menos metade das competências, na altura do curso.',
+    facts.suggested > 0
+      ? 'Vale a sugestão automática onde há uma. Nas outras, metade das competências, na altura do curso.'
+      : 'A regra é a mesma do cardápio: pelo menos metade das competências, na altura do curso.',
     `${pluralize(facts.fits, 'combina', 'combinam')} e ${pluralize(facts.partial, 'combina em parte', 'combinam em parte')}.`,
   ];
   const index = Math.min(step, titles.length - 1);
@@ -69,6 +73,8 @@ export const resultsStage = (selected: DemandMatch | undefined, view: MatchMaker
   if (!selected) return { tone: 'identity', pose: 'idle', ...EMPTY_STAGE[view] };
   const { demand, match } = selected;
   const total = demand.skills.length;
+  // O veredito e o motivo ficam no painel da demanda: o balão não os repete.
+  if (match.suggestion) return { tone: 'action', pose: 'think', title: demand.title, text: 'O motivo da sugestão está no detalhe, junto do botão de propor.' };
   if (match.noVerdict) {
     return { tone: 'action', pose: 'think', title: 'Sem competências definidas', text: `${demand.title} ainda não diz quais competências pede. Leia o problema para decidir se é da turma.` };
   }

@@ -39,6 +39,8 @@ export const updateDiscipline = (id: string, input: DisciplineInput): Discipline
   const discipline = findOrThrow(db.disciplines, id, NOT_FOUND);
   validate(input);
   Object.assign(discipline, input);
+  // A turma mudou: a sugestão fica pendente e vale a regra por competências.
+  Object.entries(db.matches).forEach(([demandId, match]) => match.disciplineId === id && delete db.matches[demandId]);
   return withUsage(discipline);
 };
 

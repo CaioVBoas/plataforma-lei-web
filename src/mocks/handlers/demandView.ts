@@ -31,11 +31,15 @@ export const forTeacher = ({ invitation, takenByColleague, ...demand }: DemandRe
   const projects = projectsOfDemand(demand.id);
   const mine = invitation && invitation.to.toLowerCase() === db.account.email.toLowerCase() && projects.length === 0;
   const recent = [...projects].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const match = db.matches[demand.id];
+  // Turma removida ou de semestre passado não é mais sugerida.
+  const current = match && db.disciplines.some((discipline) => discipline.id === match.disciplineId && discipline.semester === db.calendar.id);
   const proposal = recent.find(isOngoing) ?? recent.find((project) => project.stage === 'sent') ?? recent[0];
   return {
     ...demand,
     status: isOnMenu({ ...demand, takenByColleague }) ? 'open' : 'full',
     organization: logo ? { ...demand.organization, logo } : demand.organization,
+    ...(current ? { match } : {}),
     ...(mine ? { invitation } : {}),
     ...(proposal ? { myProposal: { id: proposal.id, stage: proposal.stage } } : {}),
   };

@@ -49,11 +49,9 @@ export const MenuPage = () => {
       { replace: true },
     );
 
+  // A ordem é a que a API manda: ela já vem pela sugestão automática.
   const ranked = useMemo(
-    () =>
-      (demands ?? [])
-        .map((demand) => ({ demand, best: rankDisciplines(demand, disciplines ?? [])[0] }))
-        .sort((a, b) => Number(b.best?.fits ?? false) - Number(a.best?.fits ?? false)),
+    () => (demands ?? []).map((demand) => ({ demand, best: rankDisciplines(demand, disciplines ?? [])[0] })),
     [demands, disciplines],
   );
 

@@ -3,6 +3,7 @@ import { ACCOUNT } from './seed/account';
 import { CALENDAR } from './seed/calendar';
 import { DEMANDS } from './seed/demands';
 import { DISCIPLINES } from './seed/disciplines';
+import { MATCHES } from './seed/matches';
 import { ORG_ACCOUNT, ORG_ACCOUNT_WITHOUT_LIMIT } from './seed/orgAccount';
 import { ORGANIZATIONS } from './seed/organizations';
 import { PROJECTS } from './seed/projects';
@@ -16,7 +17,7 @@ export type OrganizationRecord = Organization & { contact: OrganizationContact }
  * calculadas na saída. `takenByColleague` é a turma de um colega, que a
  * demonstração não traz como projeto.
  */
-export type DemandRecord = Omit<Demand, 'status' | 'myProposal'> & { takenByColleague?: boolean };
+export type DemandRecord = Omit<Demand, 'status' | 'myProposal' | 'match'> & { takenByColleague?: boolean };
 
 /** A conta guarda o limite de turmas, mas a API só conta à tela se ele já existe. Nulo: ainda não respondeu. */
 export type OrgAccountRecord = Omit<OrgAccount, 'classLimitDefined'> & { classLimit: number | null };
@@ -30,6 +31,8 @@ export const db = {
   account: structuredClone(ACCOUNT),
   organizations: structuredClone(ORGANIZATIONS),
   demands: structuredClone(DEMANDS),
+  /** Sugestão automática por demanda, para a docente da demonstração. */
+  matches: structuredClone(MATCHES),
   disciplines: structuredClone(DISCIPLINES),
   projects: structuredClone(PROJECTS),
   /** Quem está no portal da organização. */

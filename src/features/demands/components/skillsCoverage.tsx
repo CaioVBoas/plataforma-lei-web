@@ -51,31 +51,36 @@ export const SkillsCoverage = ({ skills, matches }: SkillsCoverageProps) => {
     );
   }
 
+  const suggested = matches.some((match) => match.suggestion);
+
   return (
-    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {matches.map((match, index) => {
-        const covered = new Set(match.covered);
-        return (
-          <li key={match.discipline.id} className={cn('rounded-lg border p-4', match.fits ? 'border-fact-line bg-fact' : 'border-line')}>
-            <div className="flex items-start justify-between gap-3">
-              <p className="min-w-0 text-body font-semibold text-ink">{match.discipline.name}</p>
-              {index === 0 && match.fits && <Tag tone="positive">Combina mais</Tag>}
-            </div>
-            <div className="mt-2 flex items-center gap-2.5">
-              <CoverageMeter covered={match.covered.length} total={skills.length} fits={match.fits} />
-              <span className="text-small text-ink-2 tabular-nums">
-                {match.covered.length} de {skills.length}
-              </span>
-            </div>
-            <SkillChecklist skills={skills} covered={covered} className="mt-3" />
-            {match.aboveLevel && (
-              <p className="mt-3 text-small text-caution">
-                Pede mais do que a turma, que está no {LEVEL_COPY[match.discipline.level].label.toLowerCase()}.
-              </p>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      {suggested && <p className="mb-4 text-small text-ink-2">Contagem das competências cadastradas, para você conferir a sugestão.</p>}
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {matches.map((match, index) => {
+          const covered = new Set(match.covered);
+          return (
+            <li key={match.discipline.id} className={cn('rounded-lg border p-4', match.countedFits ? 'border-fact-line bg-fact' : 'border-line')}>
+              <div className="flex items-start justify-between gap-3">
+                <p className="min-w-0 text-body font-semibold text-ink">{match.discipline.name}</p>
+                {!suggested && index === 0 && match.fits && <Tag tone="positive">Combina mais</Tag>}
+              </div>
+              <div className="mt-2 flex items-center gap-2.5">
+                <CoverageMeter covered={match.covered.length} total={skills.length} fits={match.countedFits} />
+                <span className="text-small text-ink-2 tabular-nums">
+                  {match.covered.length} de {skills.length}
+                </span>
+              </div>
+              <SkillChecklist skills={skills} covered={covered} className="mt-3" />
+              {match.aboveLevel && (
+                <p className="mt-3 text-small text-caution">
+                  Pede mais do que a turma, que está no {LEVEL_COPY[match.discipline.level].label.toLowerCase()}.
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 };

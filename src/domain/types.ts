@@ -121,6 +121,16 @@ export interface Clarification {
   answer: string;
 }
 
+export type MatchStrength = 'strong' | 'good' | 'weak';
+
+/** Sugestão automática da turma do docente que mais combina com a demanda, calculada pela API. */
+export interface DemandSuggestion {
+  disciplineId: string;
+  strength: MatchStrength;
+  /** Uma frase que cita algo da ementa ou das competências. */
+  reason: string;
+}
+
 export interface Demand {
   id: string;
   organization: OrganizationRef;
@@ -147,6 +157,8 @@ export interface Demand {
   references: Reference[];
   questions: DemandQuestion[];
   clarifications?: Clarification[];
+  /** Sem ela (ainda não calculada ou IA fora do ar), vale a contagem de competências. */
+  match?: DemandSuggestion;
   /** Só vem para o docente indicado. */
   invitation?: DemandInvitation;
   /** A proposta em aberto do docente que está lendo. Proposta de colega não aparece. */

@@ -1,6 +1,6 @@
 import { daysBetween } from '@/domain/calendar';
 import type { DisciplineMatch } from '@/domain/matching';
-import type { Demand, DemandConstraint, IsoDate, ProposalStage, ScopeFit } from '@/domain/types';
+import type { Demand, DemandConstraint, IsoDate, MatchStrength, ProposalStage, ScopeFit } from '@/domain/types';
 import type { StatusTone } from '@/components/ui/statusLabel';
 
 /** Publicada há até uma semana: aparece como nova. */
@@ -21,8 +21,14 @@ export const ownScopeNote = ({ scopeNote, expectedOutcome }: Pick<Demand, 'scope
 
 export const NO_SKILLS_LABEL = 'Competências ainda não definidas';
 
+export const STRENGTH_COPY: Record<MatchStrength, string> = { strong: 'Combina muito', good: 'Combina bem', weak: 'Combina pouco' };
+
+/** De onde vem o veredito que não é a contagem de competências. */
+export const SUGGESTION_ORIGIN = 'Sugestão automática';
+
 /** Versão curta para tag: a disciplina que mais combina, ou por que nenhuma combina. */
 export const matchTag = (demand: Pick<Demand, 'skills'>, best: DisciplineMatch | undefined): { label: string; tone: StatusTone } => {
+  if (best?.suggestion && !best.aboveLevel) return { label: `${STRENGTH_COPY[best.suggestion.strength]} com ${best.discipline.name}`, tone: best.fits ? 'accent' : 'neutral' };
   if (demand.skills.length === 0 && !best?.aboveLevel) return { label: NO_SKILLS_LABEL, tone: 'neutral' };
   if (!best) return { label: 'Sem disciplina cadastrada', tone: 'neutral' };
   if (best.fits) return { label: best.discipline.name, tone: 'accent' };

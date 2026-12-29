@@ -12,7 +12,7 @@ import { needsConfirmation, type DemandMatch } from '@/domain/matching';
 import { proposalBlock } from '@/domain/projectLifecycle';
 import type { SemesterCalendar } from '@/domain/types';
 import { SkillChecklist } from '@/features/demands/components/skillsCoverage';
-import { CONSTRAINT_COPY, NO_SKILLS_LABEL, SCOPE_COPY } from '@/features/demands/utils/demandPresentation';
+import { CONSTRAINT_COPY, NO_SKILLS_LABEL, SCOPE_COPY, STRENGTH_COPY, SUGGESTION_ORIGIN } from '@/features/demands/utils/demandPresentation';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { useProjects } from '@/features/projects/shared/hooks/useProjects';
 import { LEVEL_COPY } from '@/features/disciplines/utils/disciplinePresentation';
@@ -65,7 +65,24 @@ export const MatchPanel = ({ item, discipline, calendar, onPropose }: MatchPanel
       <p className="mt-1.5 text-small text-ink-2">{demand.problem}</p>
 
       <div className="mt-5 border-t border-line pt-4">
-        {match.noVerdict ? (
+        {match.suggestion ? (
+          <>
+            <p className="text-small font-medium text-ink">
+              {STRENGTH_COPY[match.suggestion.strength]} com {discipline.name}
+            </p>
+            <p className="mt-1 text-small text-ink-2">{match.suggestion.reason}</p>
+            <p className="mt-1.5 text-caption text-ink-3">{SUGGESTION_ORIGIN}, pela ementa e pelas competências da turma.</p>
+            {demand.skills.length > 0 && (
+              <>
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <p className="text-small font-medium text-ink">Competências pedidas</p>
+                  <CoverageMeter covered={match.covered.length} total={demand.skills.length} fits={match.countedFits} />
+                </div>
+                <SkillChecklist skills={demand.skills} covered={new Set(match.covered)} className="mt-3" />
+              </>
+            )}
+          </>
+        ) : match.noVerdict ? (
           <>
             <p className="text-small font-medium text-ink">{NO_SKILLS_LABEL}</p>
             <p className="mt-1 text-small text-ink-2">Sem elas não dá para dizer se combina com {discipline.name}.</p>

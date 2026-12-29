@@ -3,7 +3,7 @@ import { Monogram } from '@/components/ui/monogram';
 import { Tag } from '@/components/ui/tag';
 import type { DemandMatch } from '@/domain/matching';
 import type { IsoDate } from '@/domain/types';
-import { isNew, NO_SKILLS_LABEL } from '@/features/demands/utils/demandPresentation';
+import { isNew, NO_SKILLS_LABEL, STRENGTH_COPY, SUGGESTION_ORIGIN } from '@/features/demands/utils/demandPresentation';
 import { cn } from '@/utils/cn';
 
 interface SuggestionCardProps {
@@ -50,9 +50,13 @@ export const SuggestionCard = ({ item, today, selected, name, onSelect }: Sugges
 
       <span className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
         <span className="text-small text-ink-2 tabular-nums">
-          {match.noVerdict ? NO_SKILLS_LABEL : `${match.covered.length} de ${demand.skills.length} competências`}
+          {match.suggestion
+            ? `${SUGGESTION_ORIGIN}: ${STRENGTH_COPY[match.suggestion.strength].toLowerCase()}`
+            : match.noVerdict
+              ? NO_SKILLS_LABEL
+              : `${match.covered.length} de ${demand.skills.length} competências`}
         </span>
-        {!match.noVerdict && <CoverageMeter covered={match.covered.length} total={demand.skills.length} fits={match.fits} />}
+        {!match.noVerdict && !match.suggestion && <CoverageMeter covered={match.covered.length} total={demand.skills.length} fits={match.fits} />}
       </span>
     </label>
   );

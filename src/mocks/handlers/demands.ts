@@ -5,10 +5,17 @@ import { db, findOrThrow, RuleError } from '../db';
 import { forTeacher, isOnMenu, projectsOfDemand } from './demandView';
 import { conversationOf, nextTime } from '@/domain/questions';
 
+const MENU_ORDER = { strong: 0, good: 1, none: 2, weak: 3 } as const;
+
 const findDemand = (id: string) => findOrThrow(db.demands, id, 'Demanda não encontrada.');
 
 /** Organização no limite de turmas tira as demandas dela do cardápio (regra 3). */
-export const listMenu = (): Demand[] => db.demands.filter(isOnMenu).map(forTeacher);
+export const listMenu = (): Demand[] =>
+  db.demands
+    .filter(isOnMenu)
+    .map(forTeacher)
+    // Como a API: forte, boa, sem cálculo e fraca; no empate, a publicada há menos tempo.
+    .sort((a, b) => MENU_ORDER[a.match?.strength ?? 'none'] - MENU_ORDER[b.match?.strength ?? 'none'] || b.publishedAt.localeCompare(a.publishedAt));
 
 /** Quem chega por link a uma demanda fora do cardápio ainda a lê e pode pedir aviso. */
 export const getDemand = (id: string): DemandDetail => {

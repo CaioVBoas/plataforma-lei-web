@@ -181,7 +181,7 @@ const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => 
         <Section
           id="demandas"
           title="Demandas que combinam"
-          description="Livres no cardápio, cobrem metade das competências e cabem na altura do curso."
+          description="Livres no cardápio e compatíveis com a turma, pela sugestão automática ou pelas competências."
           compact
           aside={
             <Link to={paths.matchMaker(discipline.id)} className={buttonClassName({ variant: 'secondary' })}>

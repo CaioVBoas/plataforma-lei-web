@@ -18,7 +18,7 @@ import { cardGridClassName } from '@/components/ui/card';
 import { pluralize } from '@/utils/format';
 import { useStage } from '../hooks';
 import { resultsStage } from '../utils/stageCopy';
-import { ALL_SKILLS, filterableSkills, filterBySearch, filterBySkill, itemsForView, MATCH_MAKER_VIEWS, VIEW_HELP } from '../utils/matchMakerPresentation';
+import { ALL_SKILLS, filterableSkills, filterBySearch, filterBySkill, itemsForView, MATCH_MAKER_VIEWS, viewHelp } from '../utils/matchMakerPresentation';
 import type { StageState } from './mascotStage';
 import { MatchPanel } from './matchPanel';
 import { SuggestionCard } from './suggestionCard';
@@ -119,7 +119,7 @@ export const SuggestionsStep = ({ discipline, disciplines, menu, calendar, onSta
           />
         )}
       </FilterBar>
-      <p className="text-small text-ink-2">{VIEW_HELP[view]}</p>
+      <p className="text-small text-ink-2">{viewHelp(view, suggestions)}</p>
 
       <p role="status" className="sr-only">
         {pluralize(items.length, 'sugestão', 'sugestões')}

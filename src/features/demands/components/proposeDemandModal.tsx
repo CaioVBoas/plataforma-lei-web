@@ -11,7 +11,7 @@ import { formatShortDate } from '@/domain/calendar';
 import { maxTeams } from '@/domain/disciplineRules';
 import { PROPOSAL_LIMITS, proposalBlock } from '@/domain/projectLifecycle';
 import { needsConfirmation, rankDisciplines, type DisciplineMatch } from '@/domain/matching';
-import { NO_SKILLS_LABEL } from '../utils/demandPresentation';
+import { NO_SKILLS_LABEL, STRENGTH_COPY, SUGGESTION_ORIGIN } from '../utils/demandPresentation';
 import type { Demand, Project, SemesterCalendar } from '@/domain/types';
 import { DisciplineForm } from '@/features/disciplines/components/disciplineForm';
 import { useCreateDiscipline } from '@/features/disciplines/useDisciplines';
@@ -42,6 +42,7 @@ interface DisciplineOptionProps {
 
 const DisciplineOption = ({ match, demand, block, selected, name, onSelect }: DisciplineOptionProps) => {
   const { discipline } = match;
+  const counted = match.covered.length + match.missing.length === 0 ? NO_SKILLS_LABEL : `Cobre ${match.covered.length} de ${demand.skills.length} competências`;
   // Turma abaixo do nível pedido não pode receber (RN-03).
   const blocked = match.aboveLevel || Boolean(block);
   return (
@@ -56,10 +57,10 @@ const DisciplineOption = ({ match, demand, block, selected, name, onSelect }: Di
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-body font-medium text-ink">{discipline.name}</span>
-          {!blocked && needsConfirmation(match) && <Tag tone="caution">Não combina</Tag>}
+          {!blocked && needsConfirmation(match) && <Tag tone="caution">{match.suggestion ? STRENGTH_COPY.weak : 'Não combina'}</Tag>}
         </span>
         <span className="mt-0.5 block text-small text-ink-2">
-          {match.noVerdict ? NO_SKILLS_LABEL : `Cobre ${match.covered.length} de ${demand.skills.length} competências`} ·{' '}
+          {match.suggestion && !blocked ? `${SUGGESTION_ORIGIN}: ${STRENGTH_COPY[match.suggestion.strength].toLowerCase()}` : counted} ·{' '}
           {block ? BLOCK_COPY[block] : match.aboveLevel ? `Acima do ${LEVEL_COPY[discipline.level].label.toLowerCase()}` : projectsLabel(discipline)}
         </span>
       </span>
@@ -216,7 +217,16 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
       </fieldset>
 
       {needsAck && selectedMatch && (
-        <WarningNote role="alert" title={`Esta demanda não serve para ${selectedMatch.discipline.name}`} className="mt-5">
+        <WarningNote role="alert" title={
+            selectedMatch.suggestion
+              ? `Esta demanda combina pouco com ${selectedMatch.discipline.name}`
+              : `Esta demanda não serve para ${selectedMatch.discipline.name}`
+          } className="mt-5">
+          {selectedMatch.suggestion && (
+            <p className="mb-2 text-small text-ink-2">
+              {SUGGESTION_ORIGIN}: {selectedMatch.suggestion.reason}
+            </p>
+          )}
           <p className="text-small text-ink-2">
             A turma cobre {selectedMatch.covered.length} de {demand.skills.length} competências pedidas
             {selectedMatch.missing.length > 0 && ` e não trabalha ${joinWithAnd(selectedMatch.missing)}`}. Dá para propor, mas o resultado com a organização fica

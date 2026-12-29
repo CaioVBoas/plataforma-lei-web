@@ -4,10 +4,17 @@ import { normalizeText } from '@/utils/format';
 
 export const MATCH_MAKER_VIEWS = ['combinam', 'parte'] as const satisfies readonly MatchMakerView[];
 
-export const VIEW_HELP: Record<MatchMakerView, string> = {
+const COUNTED_HELP: Record<MatchMakerView, string> = {
   combinam: 'A turma cobre pelo menos metade das competências e a demanda cabe na altura do curso. As sem competências definidas também aparecem aqui.',
   parte: 'A turma cobre menos da metade. Dá para propor, mas a janela pede que você confirme.',
 };
+
+const SUGGESTED_HELP: Record<MatchMakerView, string> = {
+  combinam: 'Primeiro as sugestões automáticas. Depois, as demandas em que a turma cobre pelo menos metade das competências, na altura do curso.',
+  parte: 'A turma cobre menos da metade ou a sugestão é de que combina pouco. Dá para propor.',
+};
+
+export const viewHelp = (view: MatchMakerView, suggestions: DemandMatch[]) => (suggestions.some(({ match }) => match.suggestion) ? SUGGESTED_HELP : COUNTED_HELP)[view];
 
 export const itemsForView = (view: MatchMakerView, suggestions: DemandMatch[]) => suggestions.filter(({ match }) => isListedFor(match) === (view === 'combinam'));
 

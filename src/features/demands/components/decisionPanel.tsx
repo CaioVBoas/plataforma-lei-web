@@ -5,7 +5,7 @@ import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ArrowRightIcon, BellIcon, CheckIcon, FolderIcon } from '@/components/ui/icons';
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
 import type { DisciplineMatch } from '@/domain/matching';
-import { NO_SKILLS_LABEL } from '../utils/demandPresentation';
+import { NO_SKILLS_LABEL, STRENGTH_COPY, SUGGESTION_ORIGIN } from '../utils/demandPresentation';
 import type { Demand, SemesterCalendar } from '@/domain/types';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { paths } from '@/routes/paths';
@@ -44,6 +44,7 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
   const watch = useToggleWatch();
   const { demand } = detail;
   const windowOpen = isLinkWindowOpen(calendar);
+  const suggestion = best?.aboveLevel ? undefined : best?.suggestion;
 
   const watchError = watch.isError && (
     <p role="alert" className="mt-3 text-small text-critical">
@@ -114,15 +115,23 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
       <p className="mt-2.5 text-h4">
         {!hasDisciplines
           ? 'Nenhuma turma cadastrada ainda'
-          : best?.fits
-            ? `Combina com ${best.discipline.name}`
-            : best?.aboveLevel
-              ? 'Acima do nível das suas turmas'
-              : best?.noVerdict
-                ? NO_SKILLS_LABEL
-                : 'Não combina com suas turmas'}
+          : suggestion
+            ? `${STRENGTH_COPY[suggestion.strength]} com ${best?.discipline.name}`
+            : best?.fits
+              ? `Combina com ${best.discipline.name}`
+              : best?.aboveLevel
+                ? 'Acima do nível das suas turmas'
+                : best?.noVerdict
+                  ? NO_SKILLS_LABEL
+                  : 'Não combina com suas turmas'}
       </p>
-      {best && hasDisciplines && (
+      {suggestion && (
+        <>
+          <p className="mt-1 text-small text-ink-2">{suggestion.reason}</p>
+          <p className="mt-1.5 text-caption text-ink-3">{SUGGESTION_ORIGIN}, pela ementa e pelas competências da turma.</p>
+        </>
+      )}
+      {!suggestion && best && hasDisciplines && (
         <p className="mt-1 text-small text-ink-2">
           {best.noVerdict
             ? best.aboveLevel

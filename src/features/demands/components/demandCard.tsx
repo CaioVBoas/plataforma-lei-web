@@ -6,7 +6,7 @@ import type { DisciplineMatch } from '@/domain/matching';
 import type { Demand, IsoDate } from '@/domain/types';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
-import { CONSTRAINT_COPY, isNew, matchTag, MY_PROPOSAL_TAG, NO_SKILLS_LABEL, SCOPE_COPY } from '../utils/demandPresentation';
+import { CONSTRAINT_COPY, isNew, matchTag, MY_PROPOSAL_TAG, NO_SKILLS_LABEL, SCOPE_COPY, SUGGESTION_ORIGIN } from '../utils/demandPresentation';
 
 interface DemandCardProps {
   demand: Demand;
@@ -25,7 +25,10 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
   const match = matchTag(demand, best);
   const hasSkills = demand.skills.length > 0;
   // Sem competências não há o que contar. Se o título da linha fala da altura do curso, o aviso vem aqui.
-  const coverage = !hasSkills ? (match.label === NO_SKILLS_LABEL ? undefined : NO_SKILLS_LABEL) : best && `${best.covered.length} de ${demand.skills.length} competências`;
+  // Com sugestão automática, a contagem sai do cartão para não haver dois vereditos.
+  const suggested = Boolean(best?.suggestion && !best.aboveLevel);
+  const counted = !hasSkills ? (match.label === NO_SKILLS_LABEL ? undefined : NO_SKILLS_LABEL) : best && `${best.covered.length} de ${demand.skills.length} competências`;
+  const coverage = suggested ? SUGGESTION_ORIGIN : counted;
   const facts = [scope.label, ...demand.constraints.map((constraint) => CONSTRAINT_COPY[constraint].label)];
 
   return (
@@ -54,8 +57,8 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
 
       <div className="mt-5 border-t border-line pt-4">
         <div className="flex items-center justify-between gap-3">
-          <p className={cn('min-w-0 truncate text-small', match.tone === 'accent' ? 'font-medium text-ink' : 'text-ink-3')}>{match.label}</p>
-          {best && hasSkills && <CoverageMeter covered={best.covered.length} total={demand.skills.length} fits={best.fits} />}
+          <p className={cn('min-w-0 text-small', suggested ? 'line-clamp-2' : 'truncate', match.tone === 'accent' ? 'font-medium text-ink' : 'text-ink-3')}>{match.label}</p>
+          {best && hasSkills && !suggested && <CoverageMeter covered={best.covered.length} total={demand.skills.length} fits={best.fits} />}
         </div>
         <p className="mt-1 truncate text-small text-ink-3">
           {coverage && `${coverage} · `}

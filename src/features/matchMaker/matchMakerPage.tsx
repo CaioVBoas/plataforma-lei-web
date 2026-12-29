@@ -28,7 +28,7 @@ interface Leaving {
 
 /**
  * Match Maker: o docente escolhe a turma e o PLEI sugere as demandas que
- * combinam, pela regra de compatibilidade do cardápio. O mascote fica em cima
+ * combinam, pela mesma compatibilidade do cardápio. O mascote fica em cima
  * das três etapas (escolher, buscar, decidir) e a cor do palco muda com o
  * momento. A turma vai na URL (`?turma=`), então voltar e recarregar abrem no mesmo ponto.
  */
@@ -84,6 +84,7 @@ export const MatchMakerPage = () => {
     menu: demands.length,
     fits: fitCounts[discipline.id] ?? 0,
     partial: rankDemandsFor(demands, discipline).filter(({ match }) => needsConfirmation(match)).length,
+    suggested: rankDemandsFor(demands, discipline).filter(({ match }) => match.suggestion).length,
   } : undefined;
 
   let stage: StageState;
