@@ -28,7 +28,6 @@ import { StageTag } from './components/orgDemandCard';
 import { QuestionsInbox } from './components/questionsInbox';
 import { ReviewNote } from './components/reviewNote';
 import { TriageQuestion } from './components/triageQuestion';
-import { ORG_PAUSED_COPY } from './utils/orgPresentation';
 import type { OrgDemandDetail } from './types';
 import { useDeleteDraft, useOrgDemand, useOrgProfile } from './useOrgPortal';
 
@@ -135,14 +134,13 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
     <>
       No cardápio desde {formatShortDate(demand.publishedAt)}. Os docentes do CIn já podem ver, perguntar e propor.
       {waiting > 0 && <> {waiting === 1 ? 'Uma turma espera' : `${waiting} turmas esperam`} a resposta de vocês.</>}
-      {where && !isOngoing(single) && projectStage(single) === 'paused' && (
+      {where && (
         <>
           {' '}
-          {ORG_PAUSED_COPY} Já houve um projeto pausado, {where}.
+          {projectStage(single) === 'paused' ? 'Um projeto foi pausado porque o docente saiu da plataforma:' : 'Já houve um projeto concluído'} {where}.
         </>
       )}
-      {where && !isOngoing(single) && projectStage(single) !== 'paused' && <> Já houve um projeto concluído, {where}.</>}
-      {projects.length > 1 && <> {projects.length} projetos já foram concluídos e estão nesta página.</>}
+      {projects.length > 1 && <> {projects.length} projetos anteriores, concluídos ou pausados, estão nesta página.</>}
     </>
   );
 };
