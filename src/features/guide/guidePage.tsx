@@ -80,6 +80,7 @@ const RULE_GROUPS: RuleGroup[] = [
     rules: [
       'O contato da organização aparece quando ela aceita sua proposta.',
       'Depois do registro no SIGAA, o plano fica travado e não dá mais para desistir.',
+      'Se você excluir a conta e a turma ficar sem outro docente, o projeto registrado fica pausado e a demanda volta ao cardápio.',
       'O resultado do encerramento vai para o histórico da organização e para o relatório que libera as horas.',
     ],
   },

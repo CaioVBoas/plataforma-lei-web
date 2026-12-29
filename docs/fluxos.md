@@ -18,7 +18,7 @@ A versão anterior tinha cinco objetos com ciclos próprios: demanda, reserva, p
 | --- | --- | --- |
 | **Demanda** | Problema publicado por uma organização, que pode ter vários projetos ao longo do tempo | No cardápio, ou fora dele porque a organização está no limite de turmas |
 | **Turma** | Cadeira que o docente leciona no semestre | Semestre atual ou anterior |
-| **Projeto** | Uma turma pedindo ou trabalhando numa demanda | Enviada, Em negociação, Registrado, Recusada, Desistência |
+| **Projeto** | Uma turma pedindo ou trabalhando numa demanda | Enviada, Em negociação, Registrado, Pausado, Recusada, Desistência |
 
 ```
   docente propõe          organização aceita           docente registra no SIGAA
@@ -49,6 +49,7 @@ Toda turma aceita passa pelas mesmas seis etapas, na mesma ordem. A proposta sem
 
 - Aceita, registro no SIGAA ainda não feito: **Em negociação**.
 - Registro no SIGAA feito e encerramento pendente: **Em andamento**.
+- Registro no SIGAA feito, turma sem nenhum docente (o docente excluiu a conta): **Pausado**. Não ocupa lugar, não tem prazo e a demanda volta ao cardápio para outra turma. No beta não há ação para retomar.
 - Encerramento feito: **Concluído**.
 
 Só a próxima etapa pendente tem ação. As outras mostram a data prevista ou a data em que foram feitas. Uma etapa com prazo vencido aparece como **atrasada**, sem bloquear nada.
@@ -57,7 +58,7 @@ Só a próxima etapa pendente tem ação. As outras mostram a data prevista ou a
 
 1. **A organização escolhe.** O docente propõe uma turma, com o número de equipes e uma mensagem opcional de até 600 caracteres. Várias propostas convivem na mesma demanda, e um docente não vê as dos outros. A organização aceita ou recusa uma por uma. A mesma turma não tem duas propostas em aberto na mesma demanda, e a turma recusada não propõe de novo naquela demanda; outra turma pode.
 2. **Demanda fora do cardápio pode voltar.** Quem abre uma demanda de organização no limite pode pedir aviso para quando ela voltar.
-3. **Limite de turmas da organização.** Ocupa um lugar a turma aceita cujo projeto ainda não encerrou, somando todas as demandas da organização. No limite, todas as demandas dela saem do cardápio e voltam quando um lugar abre. Organização que não definiu o limite comporta uma turma por demanda. Aceitar sem lugar é recusado, e a proposta continua esperando. A regra está em `hasSlot` (`src/domain/classLimit.ts`). A organização só vê os lugares quando pesam na escolha: nenhum, o último, ou mais propostas do que lugares.
+3. **Limite de turmas da organização.** Ocupa um lugar a turma aceita cujo projeto ainda não encerrou nem foi pausado, somando todas as demandas da organização. No limite, todas as demandas dela saem do cardápio e voltam quando um lugar abre. Organização que não definiu o limite comporta uma turma por demanda. Aceitar sem lugar é recusado, e a proposta continua esperando. A regra está em `hasSlot` (`src/domain/classLimit.ts`). A organização só vê os lugares quando pesam na escolha: nenhum, o último, ou mais propostas do que lugares.
 4. **Só turmas do semestre atual** recebem demandas. Uma turma pode ter vários projetos; não há limite por turma.
 5. **Existe prazo de vinculação.** Depois do prazo do semestre, nenhuma proposta nova é enviada nem aceita para turma deste semestre.
 6. **Os contatos só aparecem depois do aceite.** Antes disso, o docente vê quem é a organização e como ela trabalha, e a organização vê o nome do docente, a turma, o semestre, as equipes e a mensagem, sem e-mail nem telefone de nenhum lado.
@@ -167,7 +168,7 @@ O docente entra com o e-mail institucional. O Início abre com o convite do masc
 
 ### F5. Demanda que liberou
 
-Quando o docente pediu aviso e abre um lugar na organização (um projeto encerra ou uma turma desiste antes do SIGAA), a demanda volta ao cardápio e aparece nos Avisos.
+Quando o docente pediu aviso e abre um lugar na organização (um projeto encerra, é pausado ou uma turma desiste antes do SIGAA), a demanda volta ao cardápio e aparece nos Avisos.
 
 ### F6. Chegar por indicação do L.E.I.
 
@@ -241,7 +242,7 @@ A regra 3 diz como o número é aplicado.
 
 **Perfil e Conta** (os dois portais): o perfil abre para ler, com tudo o que já foi preenchido em rótulo e valor (campo vazio aparece como "Não informado"). Os campos só abrem depois de **Editar perfil**; Salvar alterações ou Cancelar volta para a leitura. Na organização, editar abre também a logo e a capa, e junta o perfil público e os dados de quem usa a conta (nome, cargo, telefone); no docente, foto, nome, departamento e telefone. Abaixo, a seção **Conta**, separada do perfil e fora do Editar perfil: o e-mail de acesso (não muda ali), Trocar senha (senha atual, nova com 8 caracteres ou mais, letras e números, e a repetição; depois disso só a nova entra), Sair e Excluir a conta, que pede o e-mail digitado, encerra a sessão, volta ao portal público e impede a entrada com aquele e-mail até um cadastro novo. Na demonstração qualquer senha entra nas contas de exemplo até alguém trocar a senha; contas criadas no cadastro entram só com a senha escolhida.
 
-**O que a exclusão apaga.** Do docente: nome, foto, telefone, e-mail, senha, as turmas só dele e os projetos delas ainda sem registro no SIGAA. Projetos no SIGAA, turmas com co-docente e perguntas respondidas ficam, assinados como "Docente que saiu da plataforma". Da organização: o acesso, os dados do representante, a logo e a capa. As demandas sem projeto voltam a rascunho e saem do cardápio; as que viraram projeto seguem com a turma e, se o docente desistir, não voltam. As propostas ainda sem resposta se encerram, e o docente lê "A organização saiu da plataforma", sem link para a demanda. Recusa ou desistência de organização que saiu também não leva à demanda nem sugere propor de novo. O perfil institucional e as respostas ficam, assinados como "Representante que saiu da plataforma". Textos já escritos não mudam. Onde havia o e-mail de quem saiu, não há link: a tela diz que a pessoa saiu da plataforma. Conta de organização excluída não é reassumida por um cadastro novo com o mesmo nome.
+**O que a exclusão apaga.** Do docente: nome, foto, telefone, e-mail, senha, e os projetos das turmas só dele ainda sem registro no SIGAA. Projeto registrado e ainda em andamento numa turma só dele é pausado, e a demanda volta ao cardápio para outra turma. Projetos encerrados, turmas com co-docente e perguntas respondidas ficam, assinados como "Docente que saiu da plataforma". Da organização: o acesso, os dados do representante, a logo e a capa. As demandas sem projeto voltam a rascunho e saem do cardápio; as que viraram projeto seguem com a turma e, se o docente desistir, não voltam. As propostas ainda sem resposta se encerram, e o docente lê "A organização saiu da plataforma", sem link para a demanda. Recusa ou desistência de organização que saiu também não leva à demanda nem sugere propor de novo. O perfil institucional e as respostas ficam, assinados como "Representante que saiu da plataforma". Textos já escritos não mudam. Onde havia o e-mail de quem saiu, não há link: a tela diz que a pessoa saiu da plataforma. Conta de organização excluída não é reassumida por um cadastro novo com o mesmo nome.
 
 **Acessibilidade** (botão na barra de cima, e só ali; o menu da conta tem a página da conta e Sair): tamanho do texto, zoom da tela, botões e campos maiores e **Aparência**: Claro, Escuro ou Automático, que segue o aparelho e muda junto com ele. O modo escuro troca só os tokens de cor; os grafites fundos e as fotos ficam, e o logotipo passa para a versão branca. Voltar tudo ao normal também volta para o Claro.
 
