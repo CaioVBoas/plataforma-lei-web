@@ -18,6 +18,8 @@ export const paths = {
   /** Sem perfil, a entrada pergunta primeiro como a pessoa participa. */
   loginAs: (role: UserRole) => `/entrar?perfil=${role}`,
   signup: (role?: UserRole) => (role ? `/cadastro?perfil=${role}` : '/cadastro'),
+  /** Docente com cadastro ainda não aprovado (ou recusado): o único lugar que abre até a aprovação. */
+  signupReview: '/cadastro/em-analise',
   home: '/inicio',
   guide: '/como-funciona',
   /** Tudo que pede decisão ou é novidade para o docente. */

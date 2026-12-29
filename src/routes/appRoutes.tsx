@@ -6,6 +6,7 @@ import { TeacherLayout } from '@/layouts/teacherLayout';
 import { lazyPage } from './lazyPage';
 import { paths } from './paths';
 import { RequireAuth } from './requireAuth';
+import { TeacherSignupGate } from './teacherSignupGate';
 
 /* Cada tela vira um pedaço separado do bundle, carregado só quando alguém a abre. */
 const LandingPage = lazyPage(() => import('@/features/landing/landingPage'), 'LandingPage');
@@ -24,6 +25,7 @@ const OrganizationsPage = lazyPage(() => import('@/features/organizations/organi
 const OrganizationPage = lazyPage(() => import('@/features/organizations/organizationPage'), 'OrganizationPage');
 const NotificationsPage = lazyPage(() => import('@/features/notifications/notificationsPage'), 'NotificationsPage');
 const AccountPage = lazyPage(() => import('@/features/account/accountPage'), 'AccountPage');
+const SignupReviewPage = lazyPage(() => import('@/features/auth/signupReviewPage'), 'SignupReviewPage');
 
 const ClassLimitGate = lazyPage(() => import('@/features/orgPortal/classLimitGate'), 'ClassLimitGate');
 const OrgHomePage = lazyPage(() => import('@/features/orgPortal/orgHomePage'), 'OrgHomePage');
@@ -45,20 +47,23 @@ export const AppRoutes = () => (
       <Route path="/cadastro" element={<SignupPage />} />
 
       <Route element={<RequireAuth role="docente" />}>
-        <Route element={<TeacherLayout />}>
-          <Route path={paths.home} element={<HomePage />} />
-          <Route path={paths.guide} element={<GuidePage />} />
-          <Route path={paths.menu} element={<MenuPage />} />
-          <Route path="/cardapio/:demandId" element={<DemandPage />} />
-          <Route path={paths.projects} element={<ProjectsPage />} />
-          <Route path="/projetos/:projectId" element={<ProjectPage />} />
-          <Route path={paths.disciplines} element={<DisciplinesPage />} />
-          <Route path="/disciplinas/:disciplineId" element={<DisciplinePage />} />
-          <Route path="/match-maker" element={<MatchMakerPage />} />
-          <Route path={paths.organizations} element={<OrganizationsPage />} />
-          <Route path="/organizacoes/:organizationId" element={<OrganizationPage />} />
-          <Route path={paths.notifications} element={<NotificationsPage />} />
-          <Route path={paths.account} element={<AccountPage />} />
+        <Route element={<TeacherSignupGate />}>
+          <Route path={paths.signupReview} element={<SignupReviewPage />} />
+          <Route element={<TeacherLayout />}>
+            <Route path={paths.home} element={<HomePage />} />
+            <Route path={paths.guide} element={<GuidePage />} />
+            <Route path={paths.menu} element={<MenuPage />} />
+            <Route path="/cardapio/:demandId" element={<DemandPage />} />
+            <Route path={paths.projects} element={<ProjectsPage />} />
+            <Route path="/projetos/:projectId" element={<ProjectPage />} />
+            <Route path={paths.disciplines} element={<DisciplinesPage />} />
+            <Route path="/disciplinas/:disciplineId" element={<DisciplinePage />} />
+            <Route path="/match-maker" element={<MatchMakerPage />} />
+            <Route path={paths.organizations} element={<OrganizationsPage />} />
+            <Route path="/organizacoes/:organizationId" element={<OrganizationPage />} />
+            <Route path={paths.notifications} element={<NotificationsPage />} />
+            <Route path={paths.account} element={<AccountPage />} />
+          </Route>
         </Route>
       </Route>
 
