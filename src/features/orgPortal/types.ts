@@ -51,7 +51,7 @@ export interface OrgProjectSummary {
   endedBy?: Party;
   endReason?: string;
   /** O docente saiu e o projeto ficou pausado; a demanda já voltou ao cardápio. */
-  pausedAt?: string;
+  pausedAt?: IsoDate;
   milestones: Milestone[];
   outcome?: ProjectOutcome;
   deliveryConfirmedAt?: IsoDate;

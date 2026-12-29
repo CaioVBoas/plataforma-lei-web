@@ -134,12 +134,13 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
     <>
       No cardápio desde {formatShortDate(demand.publishedAt)}. Os docentes do CIn já podem ver, perguntar e propor.
       {waiting > 0 && <> {waiting === 1 ? 'Uma turma espera' : `${waiting} turmas esperam`} a resposta de vocês.</>}
-      {where && (
+      {single && projectStage(single) === 'paused' && (
         <>
           {' '}
-          {projectStage(single) === 'paused' ? 'Um projeto foi pausado porque o docente saiu da plataforma:' : 'Já houve um projeto concluído'} {where}.
+          O projeto da turma <span className="font-semibold">{single.disciplineName}</span>, de {single.semester}, foi pausado porque o docente saiu da plataforma.
         </>
       )}
+      {where && projectStage(single) === 'done' && <> Já houve um projeto concluído, {where}.</>}
       {projects.length > 1 && <> {projects.length} projetos anteriores, concluídos ou pausados, estão nesta página.</>}
     </>
   );

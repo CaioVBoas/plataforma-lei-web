@@ -1,5 +1,5 @@
 import { daysBetween, formatShortDate } from '@/domain/calendar';
-import { nextStep } from '@/domain/projectLifecycle';
+import { nextStep, projectStage } from '@/domain/projectLifecycle';
 import { isTriageQuestion } from '@/domain/submission';
 import type { IsoDate } from '@/domain/types';
 import type { PortalNotification } from '@/features/notifications/buildNotifications';
@@ -12,10 +12,13 @@ import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from './orgPresentation';
 /** Etapa com a organização entra nos avisos quando falta até isso. */
 const MILESTONE_NOTICE_DAYS = 14;
 
+/** Projeto pausado continua como novidade por duas semanas. */
+const PAUSED_FRESH_DAYS = 14;
+
 /**
  * Os avisos da organização saem do que ela já tem: turmas esperando resposta,
  * perguntas de docentes sem resposta e demandas devolvidas pela análise pedem
- * decisão; etapa chegando é novidade.
+ * decisão; etapa chegando e projeto pausado são novidade.
  */
 export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: OrgProjectSummary[], today: IsoDate): PortalNotification[] => {
   const questions = demands
@@ -74,5 +77,21 @@ export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: Org
     ];
   });
 
-  return [...proposals, ...reviews, ...questions, ...milestones];
+  const paused = projects.flatMap((project) => {
+    if (projectStage(project) !== 'paused' || !project.pausedAt || daysBetween(project.pausedAt, today) > PAUSED_FRESH_DAYS) return [];
+    return [
+      {
+        id: `paused-${project.id}`,
+        kind: 'project',
+        actionable: false,
+        tone: 'caution',
+        label: `Em ${formatShortDate(project.pausedAt)}`,
+        title: 'Um projeto foi pausado porque o docente saiu',
+        context: `${project.title} · ${project.disciplineName}`,
+        to: paths.orgProject(project.id),
+      } satisfies PortalNotification,
+    ];
+  });
+
+  return [...proposals, ...reviews, ...questions, ...paused, ...milestones];
 };

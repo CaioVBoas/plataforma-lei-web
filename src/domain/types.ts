@@ -256,7 +256,7 @@ export interface Project {
   /** A organização excluiu a conta. Só o docente recebe, em qualquer estado. */
   organizationDeparted?: boolean;
   /** O docente saiu e a turma ficou sem outro docente: o projeto registrado fica pausado e a demanda volta ao cardápio. */
-  pausedAt?: string;
+  pausedAt?: IsoDate;
   /** Vazio enquanto a organização não aceita: as etapas e o plano nascem no aceite. */
   milestones: Milestone[];
   plan: PlanSection[];

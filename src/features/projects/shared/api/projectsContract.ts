@@ -99,7 +99,7 @@ const proposalState = ({ stage, message, endedBy, endReason, pausedAt, deliveryC
   ...(message && { message }),
   ...(endedBy && { endedBy }),
   ...(endReason && { endReason }),
-  ...(pausedAt && { pausedAt }),
+  ...(pausedAt && { pausedAt: recifeDay(pausedAt) }),
   ...(deliveryConfirmedAt && { deliveryConfirmedAt: recifeDay(deliveryConfirmedAt) }),
   ...(deliveryComment && { deliveryComment }),
 });
