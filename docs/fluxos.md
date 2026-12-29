@@ -174,7 +174,7 @@ Quando o docente pediu aviso e abre um lugar na organização (um projeto encerr
 
 O L.E.I. escreve para o docente que tem perfil para uma demanda, com um link direto para ela. Sem sessão, o docente entra e volta para a demanda. O topo da demanda diz quem indicou, a mensagem e, em três linhas, o que é extensão na turma. A indicação também aparece no Início como "Avaliar a indicação do L.E.I." e no cartão do cardápio, enquanto a demanda estiver no cardápio.
 
-A **indicação automática** nasce de uma sugestão forte (F1), uma vez por docente e demanda, só com a demanda no cardápio e sem proposta dele. Só aparece enquanto a sugestão daquela turma for forte e a turma existir, no nível pedido. Aparece nos mesmos lugares, como "Indicação automática", com a frase do motivo e sem nome de pessoa. A indicação do L.E.I. continua como é.
+A **indicação automática** nasce de uma sugestão forte (F1), ou também boa quando a API está configurada assim, uma vez por docente e demanda, só com a demanda no cardápio e sem proposta dele. Só aparece enquanto a sugestão daquela turma for forte ou boa (quem decide é a API) e a turma existir, no nível pedido. Aparece nos mesmos lugares, como "Indicação automática", com a frase do motivo e sem nome de pessoa. A indicação do L.E.I. continua como é.
 
 ### F7. Dividir a turma
 

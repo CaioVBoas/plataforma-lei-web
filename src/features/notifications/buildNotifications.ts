@@ -41,7 +41,7 @@ export const buildNotifications = (agenda: AgendaItem[], menu: Demand[], discipl
       actionable: true,
       tone: 'accent',
       ...(invitation.automatic
-        ? { label: 'Indicação automática', title: 'Uma demanda combina muito com uma turma sua' }
+        ? { label: 'Indicação automática', title: `Uma demanda ${demand.match?.strength === 'good' ? 'combina bem' : 'combina muito'} com uma turma sua` }
         : { label: 'Indicação do L.E.I.', title: `${invitation.from.split(',')[0]} indicou uma demanda para você` }),
       context: `${demand.title} · ${demand.organization.name}`,
       to: paths.demand(demand.id),
