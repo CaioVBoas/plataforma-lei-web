@@ -20,11 +20,13 @@ interface MilestoneTimelineProps {
   today: IsoDate;
   /** Texto de cada etapa para quem lê. Sem ele, os títulos do docente; com descrição, ela aparece embaixo. */
   copy?: Record<MilestoneId, { title: string; description?: string }>;
+  /** Projeto pausado não tem etapa atual: nenhuma aparece como próxima nem como atrasada. */
+  paused?: boolean;
 }
 
 /** As seis etapas em ordem, com a data feita ou prevista e o que foi anotado em cada uma. */
-export const MilestoneTimeline = ({ milestones, today, copy }: MilestoneTimelineProps) => {
-  const next = nextMilestone(milestones);
+export const MilestoneTimeline = ({ milestones, today, copy, paused }: MilestoneTimelineProps) => {
+  const next = paused ? undefined : nextMilestone(milestones);
 
   return (
     <ol className="relative">

@@ -89,7 +89,7 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
           <AgreementPanel side="organization" project={project} className="mb-10 scroll-mt-20" />
           <h2 className="mb-1 text-h3 text-ink">Etapas</h2>
           <p className="mb-6 text-small text-ink-2">São sempre seis etapas. O docente registra cada uma; vocês acompanham por aqui.</p>
-          <MilestoneTimeline milestones={project.milestones} today={today} copy={ORG_MILESTONE_COPY} />
+          <MilestoneTimeline milestones={project.milestones} today={today} copy={ORG_MILESTONE_COPY} paused={paused} />
         </div>
 
         <aside className="flex flex-col gap-5 lg:sticky lg:top-20 lg:self-start">
