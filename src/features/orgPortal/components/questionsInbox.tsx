@@ -156,6 +156,7 @@ const Composer = ({ demandId, question }: { demandId: string; question: DemandQu
       <p className={cn('mt-1.5 text-caption', tooLong ? 'font-medium text-caution' : 'text-ink-3')}>
         {tooLong ? `${text.length} de ${SUBMISSION_LIMITS.answer} letras. Se precisar, mande o resto numa segunda mensagem.` : 'Enter envia. Shift e Enter pula linha.'}
       </p>
+      <p className="mt-1 text-caption text-ink-3">A resposta também vai ao Gemini, do Google, para gerar uma versão técnica que só o docente vê.</p>
       {answer.isError && (
         <p role="alert" className="mt-1.5 text-small text-critical">
           {answer.error.message}

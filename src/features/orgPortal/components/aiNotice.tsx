@@ -33,7 +33,11 @@ export const AiNotice = () => {
               O texto da demanda e as respostas são enviados ao Gemini, uma inteligência artificial do Google. Ela dá um nome à demanda, indica o que a turma precisa saber e, se
               faltar algo, faz uma pergunta.
             </p>
-            <p>O nome da organização e os contatos não são enviados. Só vai o que vocês escrevem na demanda.</p>
+            <p>
+              As respostas que vocês dão às perguntas dos docentes também vão ao Gemini, para gerar uma versão técnica que só o docente vê. A resposta original continua como
+              vocês escreveram.
+            </p>
+            <p>O nome da organização e os contatos não são enviados. Só vai o que vocês escrevem na demanda e nas respostas.</p>
             <p>Os docentes veem o que vocês escreverem. Vocês respondem por esse texto: contem o problema sem falar de pessoas específicas.</p>
             <p>Nenhuma pessoa revisa antes de publicar. Se algo sair errado, falem com o L.E.I.</p>
             <p>Nesta fase de testes, o Google pode usar o que é enviado para melhorar os serviços dele.</p>
