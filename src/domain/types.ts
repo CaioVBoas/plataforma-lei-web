@@ -41,6 +41,9 @@ export interface OrganizationHistoryEntry {
   teacherName: string;
   /** Texto do encerramento do projeto (regra 10): o que ficou com a organização. */
   result: string;
+  adoption?: OutcomeAdoption;
+  /** A organização disse que recebeu. O recado dela não entra no histórico. */
+  deliveryConfirmed?: boolean;
 }
 
 export interface Organization extends OrganizationRef {
@@ -254,6 +257,10 @@ export interface Project {
   workload: WorkloadRow[];
   sigaaCode?: string;
   outcome?: ProjectOutcome;
+  /** Só depois do encerramento, quando a organização confirma que recebeu. */
+  deliveryConfirmedAt?: IsoDate;
+  /** O recado dela ao docente da turma. */
+  deliveryComment?: string;
 }
 
 export interface Account {
@@ -320,4 +327,36 @@ export interface DemandSubmission extends DemandDraft {
   clarifications?: Clarification[];
   /** Presente quando a demanda voltou: com uma pergunta ou com o motivo de não ter sido publicada. */
   review?: SubmissionReview;
+}
+
+/** Um pedido da organização para mudar o combinado. */
+export interface AdjustmentRequest {
+  id: string;
+  text: string;
+  createdAt: IsoDate;
+  resolvedAt?: IsoDate;
+}
+
+export type PanelField = 'scope' | 'deliverables' | 'kickoff' | 'midterm' | 'final';
+
+/** Uma linha do histórico. Guarda o lado que mudou, nunca o nome da pessoa. */
+export interface PanelChange {
+  id: string;
+  at: IsoDate;
+  side: Party;
+  field: PanelField;
+  before: string;
+  after: string;
+}
+
+/** O combinado de uma turma aceita, que docente e organização editam. */
+export interface ProjectPanel {
+  version: number;
+  editable: boolean;
+  scope: string;
+  deliverables: string;
+  /** Os prazos das três etapas feitas com a organização. */
+  calendar: { kickoff: IsoDate; midterm: IsoDate; final: IsoDate };
+  requests: AdjustmentRequest[];
+  history: PanelChange[];
 }

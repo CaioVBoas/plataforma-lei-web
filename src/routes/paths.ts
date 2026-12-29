@@ -2,7 +2,7 @@ import type { UserRole } from '@/features/auth/types';
 
 /** Toda URL do portal nasce aqui. Componentes nunca montam caminho à mão. */
 
-export type ProjectTab = 'etapas' | 'plano' | 'demanda';
+export type ProjectTab = 'etapas' | 'combinado' | 'plano' | 'demanda';
 export type DemandTab = 'problema' | 'competencias' | 'perguntas' | 'inspiracao' | 'organizacao';
 /** O que o Match Maker mostra: o que combina e o que combina em parte. */
 export type MatchMakerView = 'combinam' | 'parte';

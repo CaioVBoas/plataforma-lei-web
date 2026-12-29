@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { buttonClassName } from '@/components/ui/buttonStyles';
-import { FolderIcon } from '@/components/ui/icons';
+import { CheckIcon, FolderIcon } from '@/components/ui/icons';
 import { Tag } from '@/components/ui/tag';
 import { formatRelativeDays, formatShortDate } from '@/domain/calendar';
-import { isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
+import { canConfirmDelivery, isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
 import type { IsoDate } from '@/domain/types';
 import { MilestoneTrack } from '@/features/projects/shared/components/milestoneTrack';
 import { STAGE_COPY } from '@/features/projects/shared/utils/projectPresentation';
@@ -17,6 +17,7 @@ export const OrgProjectCard = ({ project, today }: { project: OrgProjectSummary;
   const stage = STAGE_COPY[projectStage(project)];
   const next = nextMilestone(project.milestones);
   const overdue = next ? isOverdue(next, today) : false;
+  const toConfirm = canConfirmDelivery(project);
   const withYou = next ? ORG_FACING_MILESTONES.includes(next.id) : false;
 
   return (
@@ -49,9 +50,12 @@ export const OrgProjectCard = ({ project, today }: { project: OrgProjectSummary;
             (project.outcome?.summary ?? 'Projeto concluído.')
           )}
         </p>
-        <Link to={paths.orgProject(project.id)} className={cn(buttonClassName({ variant: 'secondary', size: 'xl', fullWidth: true }), 'mt-4')}>
-          <FolderIcon size={20} />
-          Abrir
+        <Link
+          to={paths.orgProject(project.id)}
+          className={cn(buttonClassName({ variant: toConfirm ? 'primary' : 'secondary', size: 'xl', fullWidth: true }), 'mt-4')}
+        >
+          {toConfirm ? <CheckIcon size={20} /> : <FolderIcon size={20} />}
+          {toConfirm ? 'Confirmar a entrega' : 'Abrir'}
         </Link>
       </div>
     </article>

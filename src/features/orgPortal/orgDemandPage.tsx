@@ -22,13 +22,13 @@ import { paths } from '@/routes/paths';
 import { DemandContent, DemandFacts } from './components/demandContent';
 import { DemandPreviewCard } from './components/demandPreviewCard';
 import { JourneyTrack } from './components/journeyTrack';
-import { OrgProjectCard } from './components/orgProjectCard';
+import { ClassComparison } from './components/classComparison';
 import { ProposalSection } from './components/proposalSection';
 import { StageTag } from './components/orgDemandCard';
 import { QuestionsInbox } from './components/questionsInbox';
 import { ReviewNote } from './components/reviewNote';
 import { TriageQuestion } from './components/triageQuestion';
-import type { OrgDemandDetail, OrgProjectSummary } from './types';
+import type { OrgDemandDetail } from './types';
 import { useDeleteDraft, useOrgDemand, useOrgProfile } from './useOrgPortal';
 
 const TABS = ['demanda', 'perguntas', 'cardapio'] as const;
@@ -118,7 +118,9 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
         </>
       );
     }
-    return projects.length > 1 ? 'Uma turma está trabalhando nesta demanda. Os projetos dela estão nesta página.' : 'Uma turma está trabalhando nesta demanda.';
+    const ongoing = projects.filter(isOngoing).length;
+    const who = ongoing > 1 ? `${ongoing} turmas estão trabalhando` : 'Uma turma está trabalhando';
+    return `${who} nesta demanda.${projects.length > 1 ? ' Comparem as turmas nesta página.' : ''}`;
   }
   if (!detail.onMenu) {
     return (
@@ -135,26 +137,6 @@ const situationText = (detail: OrgDemandDetail): ReactNode => {
       {where && !isOngoing(single) && <> Já houve um projeto concluído, {where}.</>}
       {projects.length > 1 && <> {projects.length} projetos já foram concluídos e estão nesta página.</>}
     </>
-  );
-};
-
-/** Só quando há mais de um: com um só, a coluna ao lado já conta e leva a ele. */
-const DemandProjects = ({ projects }: { projects: OrgProjectSummary[] }) => {
-  const { data: calendar } = useCalendar();
-  if (!calendar) return null;
-  return (
-    <section aria-labelledby="demand-projects" className="mb-10">
-      <h2 id="demand-projects" className="mb-4 text-h3 text-ink">
-        Projetos desta demanda
-      </h2>
-      <ul className="flex flex-col gap-5">
-        {projects.map((project) => (
-          <li key={project.id}>
-            <OrgProjectCard project={project} today={calendar.today} />
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 };
 
@@ -254,6 +236,7 @@ const StatusPanel = ({ detail }: { detail: OrgDemandDetail }) => {
 const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
   const [tab, setTab] = useTabParam(TABS);
   useScrollToHash();
+  const { data: calendar } = useCalendar();
   const isSubmission = detail.kind === 'submission';
   const title = isSubmission ? submissionTitle(detail.submission) : detail.demand.title;
   const problem = isSubmission ? detail.submission.problem : detail.demand.problem;
@@ -273,12 +256,14 @@ const DemandView = ({ detail }: { detail: OrgDemandDetail }) => {
       {returned?.review &&
         (isTriageQuestion(returned.review) ? <TriageQuestion demandId={returned.id} review={returned.review} /> : <ReviewNote review={returned.review} />)}
 
+      {/* Fora das duas colunas: comparar pede a largura toda da página. */}
+      {!isSubmission && detail.projects.length > 1 && calendar && <ClassComparison projects={detail.projects} today={calendar.today} />}
+
       <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           {!isSubmission && detail.proposals.length > 0 && (
             <ProposalSection className="mb-10 scroll-mt-20" items={detail.proposals.map((proposal) => ({ proposal, demandTitle: detail.demand.title }))} />
           )}
-          {!isSubmission && detail.projects.length > 1 && <DemandProjects projects={detail.projects} />}
           <DemandFacts affectedPublic={draft.affectedPublic} meetingCadence={draft.meetingCadence} />
           {isSubmission ? (
             <div className="mt-8" />

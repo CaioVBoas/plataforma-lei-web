@@ -9,6 +9,7 @@ import { FactGrid, Page } from '@/components/ui/page';
 import { ProfileHeader } from '@/components/ui/profileHeader';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { UnderlineTabs } from '@/components/ui/underlineTabs';
+import { ADOPTION_COPY } from '@/features/projects/shared/utils/projectPresentation';
 import { organizationCover } from '@/lib/covers';
 import { useTabParam } from '@/hooks/useTabParam';
 import { paths } from '@/routes/paths';
@@ -168,6 +169,10 @@ const OrganizationView = ({ detail }: { detail: OrganizationDetail }) => {
               <Item key={`${entry.title}-${entry.semester}`} anchor={<span className="pt-0.5 text-small font-semibold text-brand-strong tabular-nums">{entry.semester}</span>}>
                 <p className="text-body font-semibold text-ink">{entry.title}</p>
                 <p className="mt-1 text-small text-ink-2">{entry.result}</p>
+                {entry.adoption && <p className="mt-1 text-small text-ink-2">{ADOPTION_COPY[entry.adoption]}.</p>}
+                {entry.deliveryConfirmed !== undefined && (
+                  <p className="mt-1 text-small text-ink-3">{entry.deliveryConfirmed ? 'Entrega confirmada pela organização' : 'Entrega sem confirmação da organização'}</p>
+                )}
                 <p className="mt-1 truncate text-small text-ink-3">
                   {entry.disciplineName} · {entry.teacherName}
                 </p>
