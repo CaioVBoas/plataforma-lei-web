@@ -218,7 +218,7 @@ export const AccountPage = () => {
               role="docente"
               email={account.email}
               emailHint="Vem do seu e-mail institucional e não muda aqui."
-              deleteConsequence="Seu nome, foto, telefone, e-mail, senha e as cadeiras escolhidas são apagados, e você sai na hora. Os projetos que ainda não estão no SIGAA, em turmas só suas, são apagados. Projeto em andamento numa turma só sua é pausado, e a demanda volta ao cardápio para outra turma. Turmas com co-docente, projetos encerrados e perguntas respondidas ficam, sem o seu nome."
+              deleteConsequence="Seu nome, foto, telefone, e-mail, senha e as cadeiras escolhidas são apagados, e você sai na hora. As propostas que ainda não estão no SIGAA, em turmas só suas, são encerradas. Projeto em andamento numa turma só sua é pausado, e a demanda volta ao cardápio para outra turma. Turmas com co-docente, projetos encerrados e perguntas respondidas ficam, sem o seu nome."
             />
           )}
         </QueryView>
