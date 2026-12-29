@@ -10,10 +10,10 @@ import { Button } from '@/components/ui/button';
 import { Field, FormGroup, Input } from '@/components/ui/formControls';
 import { Page, Section } from '@/components/ui/page';
 import { ProfileHeader } from '@/components/ui/profileHeader';
-import { CourseList } from '@/features/courses/components/courseLine';
 import { resizeToSquare } from '@/utils/resizeImage';
 import type { Account } from '@/domain/types';
 import { AccountAccess } from './components/accountAccess';
+import { AccountCourses } from './components/accountCourses';
 import { useAccount, useUpdateAccount } from './useAccount';
 
 /** Trocar ou tirar a foto de perfil. A imagem é reduzida no navegador antes de salvar. */
@@ -70,20 +70,22 @@ const DATA_GROUP = { title: 'Seus dados', hint: 'As organizações veem seu nome
 
 /** Os dados para ler: tudo já preenchido, sem campo aberto. */
 const AccountView = ({ account }: { account: Account }) => (
-  <div className="@container rounded-lg border border-line bg-surface p-6 sm:p-7">
-    <FormGroup {...DATA_GROUP}>
-      <InfoList
-        items={[
-          { label: 'Nome', value: account.name },
-          { label: 'Departamento', value: account.department },
-          { label: 'Telefone', value: account.phone },
-        ]}
-      />
-    </FormGroup>
-    <FormGroup title="Cadeiras" hint="As que você escolheu no cadastro. Só para leitura.">
-      {account.courses && account.courses.length > 0 ? <CourseList courses={account.courses} /> : <p className="text-body text-ink-3">Nenhuma cadeira escolhida.</p>}
-    </FormGroup>
-  </div>
+  <>
+    <div className="@container rounded-lg border border-line bg-surface p-6 sm:p-7">
+      <FormGroup {...DATA_GROUP}>
+        <InfoList
+          items={[
+            { label: 'Nome', value: account.name },
+            { label: 'Departamento', value: account.department },
+            { label: 'Telefone', value: account.phone },
+          ]}
+        />
+      </FormGroup>
+    </div>
+    <div className="mt-6">
+      <AccountCourses account={account} />
+    </div>
+  </>
 );
 
 /** Os mesmos dados com os campos abertos, depois de "Editar perfil". */
