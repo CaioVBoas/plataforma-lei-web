@@ -1,5 +1,5 @@
 import { DELETED_FOCAL_NAME, DELETED_PROFESSOR_NAME } from '@/domain/deletedAccount';
-import { isOngoing } from '@/domain/projectLifecycle';
+import { isOngoing, projectStage } from '@/domain/projectLifecycle';
 import { db, findOrThrow } from '../db';
 import { projectsOfDemand } from './demandView';
 
@@ -60,7 +60,11 @@ export const eraseTeacher = () => {
   db.projects = db.projects.filter((project) => !dropped.includes(project));
   // O combinado vai junto: um projeto novo com o mesmo id não pode herdar o histórico.
   dropped.forEach((project) => delete db.panels[project.id]);
+  // Registrado e sem outro docente na turma: pausa, e a demanda volta ao cardápio. Encerrado não muda.
+  const paused = db.projects.filter((project) => !shared.has(project.disciplineId) && projectStage(project) === 'running');
+  paused.forEach((project) => Object.assign(project, { pausedAt: db.calendar.today }));
   dropped.forEach((project) => dropAbandonedDemand(project.demandId));
+  paused.forEach((project) => dropAbandonedDemand(project.demandId));
   db.disciplines = db.disciplines.filter((discipline) => shared.has(discipline.id) || db.projects.some((project) => project.disciplineId === discipline.id));
 
   for (const demand of db.demands) {
