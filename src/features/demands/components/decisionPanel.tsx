@@ -130,7 +130,7 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
       {suggestion && (
         <>
           {!reasonShownAbove && <p className="mt-1 text-small text-ink-2">{suggestion.reason}</p>}
-          <p className="mt-1.5 text-caption text-ink-3">{SUGGESTION_ORIGIN}, pela ementa e pelas competências da turma.</p>
+          <p className="mt-1.5 text-caption text-ink-3">{SUGGESTION_ORIGIN}, pelo que a turma estuda.</p>
         </>
       )}
       {!suggestion && best && hasDisciplines && (

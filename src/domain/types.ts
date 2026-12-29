@@ -134,7 +134,7 @@ export type MatchStrength = 'strong' | 'good' | 'weak';
 export interface DemandSuggestion {
   disciplineId: string;
   strength: MatchStrength;
-  /** Uma frase que cita algo da ementa ou das competências. */
+  /** Uma frase que cita algo concreto do que a turma estuda. */
   reason: string;
 }
 

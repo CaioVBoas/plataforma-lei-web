@@ -326,7 +326,7 @@ export const DEMANDS: DemandRecord[] = [
     invitation: {
       to: 'paola.accioly@ufpe.br',
       from: '',
-      message: 'A ementa trata de aplicações web com banco de dados, que é o que as rotas de coleta pedem.',
+      message: 'A turma trabalha desenvolvimento web e banco de dados, que é o que as rotas de coleta pedem.',
       sentAt: '2026-08-21',
       automatic: true,
     },

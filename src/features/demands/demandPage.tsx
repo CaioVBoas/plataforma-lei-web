@@ -5,7 +5,7 @@ import { FactGrid, Page } from '@/components/ui/page';
 import { UnderlineTabs } from '@/components/ui/underlineTabs';
 import { useTabParam } from '@/hooks/useTabParam';
 import { ArrowUpRightIcon } from '@/components/ui/icons';
-import { rankDisciplines } from '@/domain/matching';
+import { activeInvitation, rankDisciplines } from '@/domain/matching';
 import { isAccepted, isOpenProposal, projectStage } from '@/domain/projectLifecycle';
 import type { Project, SemesterCalendar } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
@@ -60,7 +60,7 @@ const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps
   const proposal = ended ? undefined : demand.myProposal;
   const accepted = Boolean(proposal && proposal.stage !== 'sent');
   const previous = mine.find((project) => projectStage(project) === 'done');
-  const invitation = demand.status === 'open' ? demand.invitation : undefined;
+  const invitation = demand.status === 'open' ? activeInvitation(demand, disciplines) : undefined;
 
   return (
     <Page

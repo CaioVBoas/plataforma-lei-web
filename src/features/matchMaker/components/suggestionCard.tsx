@@ -3,6 +3,7 @@ import { Monogram } from '@/components/ui/monogram';
 import { Tag } from '@/components/ui/tag';
 import type { DemandMatch } from '@/domain/matching';
 import type { IsoDate } from '@/domain/types';
+import { useActiveInvitation } from '@/features/demands/useActiveInvitation';
 import { isNew, NO_SKILLS_LABEL, STRENGTH_COPY, SUGGESTION_ORIGIN } from '@/features/demands/utils/demandPresentation';
 import { cn } from '@/utils/cn';
 
@@ -22,6 +23,7 @@ interface SuggestionCardProps {
  */
 export const SuggestionCard = ({ item, today, selected, name, onSelect }: SuggestionCardProps) => {
   const { demand, match } = item;
+  const invitation = useActiveInvitation(demand);
 
   return (
     <label
@@ -38,8 +40,8 @@ export const SuggestionCard = ({ item, today, selected, name, onSelect }: Sugges
           <Monogram name={demand.organization.name} logo={demand.organization.logo} size="sm" />
           <span className="truncate text-small font-semibold text-ink-2">{demand.organization.name}</span>
         </span>
-        {demand.invitation ? (
-          <Tag tone="accent">{demand.invitation.automatic ? 'Indicação automática' : 'Indicada para você'}</Tag>
+        {invitation ? (
+          <Tag tone="accent">{invitation.automatic ? 'Indicação automática' : 'Indicada para você'}</Tag>
         ) : (
           isNew(demand, today) && <Tag tone="accent">Nova</Tag>
         )}

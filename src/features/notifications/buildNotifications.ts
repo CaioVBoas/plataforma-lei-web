@@ -1,5 +1,6 @@
 import { daysBetween, formatShortDate } from '@/domain/calendar';
-import type { Demand, IsoDate } from '@/domain/types';
+import { activeInvitation } from '@/domain/matching';
+import type { Demand, Discipline, IsoDate } from '@/domain/types';
 import type { StatusTone } from '@/components/ui/statusLabel';
 import { needsAttention, type AgendaItem } from '@/features/projects/shared/utils/agenda';
 import { MILESTONE_COPY, milestoneDateLine } from '@/features/projects/shared/utils/projectPresentation';
@@ -28,17 +29,20 @@ const ANSWER_FRESH_DAYS = 14;
  * Os avisos do portal saem do que o docente já tem na mão: indicações,
  * prazos das etapas, demandas que liberaram e respostas às perguntas dele.
  */
-export const buildNotifications = (agenda: AgendaItem[], menu: Demand[], today: IsoDate): PortalNotification[] => {
+export const buildNotifications = (agenda: AgendaItem[], menu: Demand[], disciplines: Discipline[], today: IsoDate): PortalNotification[] => {
   const invitations = menu
-    .filter((demand) => demand.invitation && demand.status === 'open')
-    .map<PortalNotification>((demand) => ({
+    .flatMap((demand) => {
+      const invitation = demand.status === 'open' ? activeInvitation(demand, disciplines) : undefined;
+      return invitation ? [{ demand, invitation }] : [];
+    })
+    .map<PortalNotification>(({ demand, invitation }) => ({
       id: `invitation-${demand.id}`,
       kind: 'invitation',
       actionable: true,
       tone: 'accent',
-      ...(demand.invitation?.automatic
+      ...(invitation.automatic
         ? { label: 'Indicação automática', title: 'Uma demanda combina muito com uma turma sua' }
-        : { label: 'Indicação do L.E.I.', title: `${demand.invitation?.from.split(',')[0]} indicou uma demanda para você` }),
+        : { label: 'Indicação do L.E.I.', title: `${invitation.from.split(',')[0]} indicou uma demanda para você` }),
       context: `${demand.title} · ${demand.organization.name}`,
       to: paths.demand(demand.id),
     }));

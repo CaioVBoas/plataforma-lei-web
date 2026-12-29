@@ -1,4 +1,5 @@
 import { hasSlot } from '@/domain/classLimit';
+import { activeInvitation } from '@/domain/matching';
 import { isOngoing } from '@/domain/projectLifecycle';
 import type { Demand } from '@/domain/types';
 import { db, type DemandRecord } from '../db';
@@ -35,12 +36,18 @@ export const forTeacher = ({ invitation, takenByColleague, ...demand }: DemandRe
   // Turma removida ou de semestre passado não é mais sugerida.
   const current = match && db.disciplines.some((discipline) => discipline.id === match.disciplineId && discipline.semester === db.calendar.id);
   const proposal = recent.find(isOngoing) ?? recent.find((project) => project.stage === 'sent') ?? recent[0];
+  const shown =
+    mine &&
+    activeInvitation(
+      { invitation, match: current ? match : undefined, level: demand.level },
+      db.disciplines.filter((discipline) => discipline.semester === db.calendar.id),
+    );
   return {
     ...demand,
     status: isOnMenu({ ...demand, takenByColleague }) ? 'open' : 'full',
     organization: logo ? { ...demand.organization, logo } : demand.organization,
     ...(current ? { match } : {}),
-    ...(mine ? { invitation } : {}),
+    ...(shown ? { invitation: shown } : {}),
     ...(proposal ? { myProposal: { id: proposal.id, stage: proposal.stage } } : {}),
   };
 };

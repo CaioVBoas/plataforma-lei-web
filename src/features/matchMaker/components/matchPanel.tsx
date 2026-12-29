@@ -71,7 +71,7 @@ export const MatchPanel = ({ item, discipline, calendar, onPropose }: MatchPanel
               {STRENGTH_COPY[match.suggestion.strength]} com {discipline.name}
             </p>
             <p className="mt-1 text-small text-ink-2">{match.suggestion.reason}</p>
-            <p className="mt-1.5 text-caption text-ink-3">{SUGGESTION_ORIGIN}, pela ementa e pelas competências da turma.</p>
+            <p className="mt-1.5 text-caption text-ink-3">{SUGGESTION_ORIGIN}, pelo que a turma estuda.</p>
             {demand.skills.length > 0 && (
               <>
                 <div className="mt-4 flex items-center justify-between gap-3">

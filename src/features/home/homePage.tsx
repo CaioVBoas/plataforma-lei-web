@@ -11,7 +11,7 @@ import { WelcomeHero } from '@/components/ui/welcomeHero';
 import { ArrowRightIcon, PlusIcon, TrayIcon } from '@/components/ui/icons';
 import { Page } from '@/components/ui/page';
 import { formatShortDate, isLinkWindowOpen, semesterWeek } from '@/domain/calendar';
-import { rankDemandsFor } from '@/domain/matching';
+import { activeInvitation, rankDemandsFor } from '@/domain/matching';
 import type { Account, Demand, Project, SemesterCalendar } from '@/domain/types';
 import { useAccount, useUpdateAccount } from '@/features/account/useAccount';
 import { useCalendar } from '@/features/calendar/useCalendar';
@@ -169,7 +169,10 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
       ) : (
         <NextSteps
           agenda={agenda}
-          invitations={demands.filter((demand) => demand.invitation && demand.status === 'open')}
+          invitations={demands.flatMap((demand) => {
+            const invitation = demand.status === 'open' ? activeInvitation(demand, disciplines) : undefined;
+            return invitation ? [{ ...demand, invitation }] : [];
+          })}
           waiting={projects.filter((project) => project.stage === 'sent')}
           today={calendar.today}
         />

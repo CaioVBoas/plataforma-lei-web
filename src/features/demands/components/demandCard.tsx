@@ -5,6 +5,7 @@ import { Tag } from '@/components/ui/tag';
 import type { DisciplineMatch } from '@/domain/matching';
 import type { Demand, IsoDate } from '@/domain/types';
 import { paths } from '@/routes/paths';
+import { useActiveInvitation } from '../useActiveInvitation';
 import { cn } from '@/utils/cn';
 import { CONSTRAINT_COPY, isNew, matchTag, MY_PROPOSAL_TAG, NO_SKILLS_LABEL, SCOPE_COPY, SUGGESTION_ORIGIN } from '../utils/demandPresentation';
 
@@ -21,6 +22,7 @@ interface DemandCardProps {
  * competências uma a uma ficam no detalhe, onde há espaço para explicá-las.
  */
 export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
+  const invitation = useActiveInvitation(demand);
   const scope = SCOPE_COPY[demand.scopeFit];
   const match = matchTag(demand, best);
   const hasSkills = demand.skills.length > 0;
@@ -29,7 +31,7 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
   const suggested = Boolean(best?.suggestion && !best.aboveLevel);
   const counted = !hasSkills ? (match.label === NO_SKILLS_LABEL ? undefined : NO_SKILLS_LABEL) : best && `${best.covered.length} de ${demand.skills.length} competências`;
   // A etiqueta "Indicação automática" já diz a origem.
-  const coverage = suggested ? (demand.invitation?.automatic ? undefined : SUGGESTION_ORIGIN) : counted;
+  const coverage = suggested ? (invitation?.automatic ? undefined : SUGGESTION_ORIGIN) : counted;
   const facts = [scope.label, ...demand.constraints.map((constraint) => CONSTRAINT_COPY[constraint].label)];
 
   return (
@@ -46,8 +48,8 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
           <Tag tone={demand.myProposal.stage === 'refused' || demand.myProposal.stage === 'withdrawn' ? 'neutral' : 'positive'}>
             {MY_PROPOSAL_TAG[demand.myProposal.stage]}
           </Tag>
-        ) : demand.invitation ? (
-          <Tag tone="accent">{demand.invitation.automatic ? 'Indicação automática' : 'Indicada para você'}</Tag>
+        ) : invitation ? (
+          <Tag tone="accent">{invitation.automatic ? 'Indicação automática' : 'Indicada para você'}</Tag>
         ) : (
           isNew(demand, today) && <Tag tone="accent">Nova</Tag>
         )}

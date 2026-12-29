@@ -53,7 +53,7 @@ export const searchStage = (step: number, discipline: DisciplineWithUsage, facts
     `${pluralize(facts.skills, 'competência registrada', 'competências registradas')} por você na disciplina.`,
     `${pluralize(facts.menu, 'demanda', 'demandas')} no cardápio, cada uma com as competências que pede.`,
     facts.suggested > 0
-      ? 'Vale a sugestão automática onde há uma. Nas outras, metade das competências, na altura do curso.'
+      ? 'Entram as que a sugestão automática aponta e as em que a turma cobre metade das competências, na altura do curso.'
       : 'A regra é a mesma do cardápio: pelo menos metade das competências, na altura do curso.',
     `${pluralize(facts.fits, 'combina', 'combinam')} e ${pluralize(facts.partial, 'combina em parte', 'combinam em parte')}.`,
   ];

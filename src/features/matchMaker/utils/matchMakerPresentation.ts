@@ -10,8 +10,8 @@ const COUNTED_HELP: Record<MatchMakerView, string> = {
 };
 
 const SUGGESTED_HELP: Record<MatchMakerView, string> = {
-  combinam: 'Primeiro as sugestões automáticas. Depois, as demandas em que a turma cobre pelo menos metade das competências, na altura do curso.',
-  parte: 'A turma cobre menos da metade ou a sugestão é de que combina pouco. Dá para propor.',
+  combinam: 'Primeiro as que a sugestão automática aponta. Depois, as demandas em que a turma cobre pelo menos metade das competências, na altura do curso.',
+  parte: 'A turma cobre menos da metade. Dá para propor, mas a janela pede que você confirme.',
 };
 
 export const viewHelp = (view: MatchMakerView, suggestions: DemandMatch[]) => (suggestions.some(({ match }) => match.suggestion) ? SUGGESTED_HELP : COUNTED_HELP)[view];

@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/components/feedback/toastContext';
 import { ErrorState } from '@/components/feedback/queryStates';
 import { Page } from '@/components/ui/page';
-import { needsConfirmation, rankDemandsFor } from '@/domain/matching';
+import { rankDemandsFor } from '@/domain/matching';
 import type { Project } from '@/domain/types';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { paths } from '@/routes/paths';
@@ -14,6 +14,7 @@ import { SearchProgress } from './components/searchProgress';
 import { SuggestionsStep } from './components/suggestionsStep';
 import { useSearchSequence } from './hooks';
 import { useMatchMaker } from './useMatchMaker';
+import { itemsForView } from './utils/matchMakerPresentation';
 import { chooseStage, NO_DISCIPLINE_STAGE, OPENING_STAGE, searchStage } from './utils/stageCopy';
 
 /** Quanto a cortina de cor fica na tela antes de abrir a proposta (menos, se a pessoa pede menos movimento). */
@@ -83,7 +84,7 @@ export const MatchMakerPage = () => {
     skills: discipline.skills.length,
     menu: demands.length,
     fits: fitCounts[discipline.id] ?? 0,
-    partial: rankDemandsFor(demands, discipline).filter(({ match }) => needsConfirmation(match)).length,
+    partial: itemsForView('parte', rankDemandsFor(demands, discipline)).length,
     suggested: rankDemandsFor(demands, discipline).filter(({ match }) => match.suggestion).length,
   } : undefined;
 
