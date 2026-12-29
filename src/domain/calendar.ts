@@ -1,10 +1,28 @@
-import type { IsoDate, SemesterCalendar } from './types';
+import type { ClockTime, IsoDate, SemesterCalendar } from './types';
 
 const DAY_MS = 86_400_000;
 
 /* As datas são lidas em UTC para que o fuso do navegador nunca mude o dia. */
 const toTime = (date: IsoDate) => Date.parse(`${date}T00:00:00Z`);
 const fromTime = (time: number): IsoDate => new Date(time).toISOString().slice(0, 10);
+
+const REFERENCE_TIME_ZONE = 'America/Recife';
+
+// `en-CA` formata como "2026-08-19".
+const recifeDayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: REFERENCE_TIME_ZONE });
+const recifeTimeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: REFERENCE_TIME_ZONE, hour: '2-digit', minute: '2-digit' });
+
+/**
+ * O dia, em Recife, de algo que aconteceu ("2026-08-20T00:30:00Z" foi dia 19).
+ * Quem já vem só com o dia fica como está. Prazo não passa por aqui: é um dia,
+ * e a API o manda à meia-noite UTC. Para ele, `dueDay`.
+ */
+export const recifeDay = (at: string): IsoDate => (at.length > 10 ? recifeDayFormat.format(new Date(at)) : at);
+
+export const recifeTime = (at: Date): ClockTime => recifeTimeFormat.format(at);
+
+/** O dia de um prazo, sem converter fuso. */
+export const dueDay = (date: string): IsoDate => date.slice(0, 10);
 
 export const addDays = (date: IsoDate, days: number): IsoDate => fromTime(toTime(date) + days * DAY_MS);
 

@@ -1,3 +1,4 @@
+import { recifeTime } from './calendar';
 import type { ClockTime, DemandQuestion, IsoDate, QuestionReply } from './types';
 
 /** Respondida quando a organização mandou pelo menos uma resposta. */
@@ -32,7 +33,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
  * mensagem do mesmo dia, para a conversa continuar em ordem.
  */
 export const nextTime = (date: IsoDate, existing: string[], now = new Date()): ClockTime => {
-  const clock = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const clock = recifeTime(now);
   const latestToday = existing.filter((stamp) => stamp.startsWith(date)).sort().at(-1)?.slice(11, 16);
   if (!latestToday || clock > latestToday) return clock;
   const [hours, minutes] = latestToday.split(':').map(Number);

@@ -1,5 +1,5 @@
+import { dueDay, recifeDay } from '@/domain/calendar';
 import type {
-  IsoDate,
   Milestone,
   MilestoneId,
   OutcomeAdoption,
@@ -78,13 +78,10 @@ const ADOPTION_TO_API: Record<OutcomeAdoption, ApiAdoption> = {
   'not-used': 'not_used',
 };
 
-/** O backend devolve data e hora; as telas comparam só o dia. */
-const toIsoDate = (value: string): IsoDate => value.slice(0, 10);
-
 const toMilestone = (milestone: ApiMilestone): Milestone => ({
   id: milestone.step,
-  dueAt: toIsoDate(milestone.dueAt),
-  ...(milestone.doneAt && { doneAt: toIsoDate(milestone.doneAt) }),
+  dueAt: dueDay(milestone.dueAt),
+  ...(milestone.doneAt && { doneAt: recifeDay(milestone.doneAt) }),
   ...(milestone.note && { note: milestone.note }),
 });
 
@@ -101,7 +98,7 @@ const proposalState = ({ stage, message, endedBy, endReason, deliveryConfirmedAt
   ...(message && { message }),
   ...(endedBy && { endedBy }),
   ...(endReason && { endReason }),
-  ...(deliveryConfirmedAt && { deliveryConfirmedAt: toIsoDate(deliveryConfirmedAt) }),
+  ...(deliveryConfirmedAt && { deliveryConfirmedAt: recifeDay(deliveryConfirmedAt) }),
   ...(deliveryComment && { deliveryComment }),
 });
 
@@ -121,7 +118,7 @@ export const projectFromApi = (project: ApiProject): Project => {
     disciplineName: project.course.name,
     semester: project.course.semester,
     teams: project.teams,
-    createdAt: toIsoDate(project.createdAt),
+    createdAt: recifeDay(project.createdAt),
     ...proposalState(project),
     ...(project.organizationDeparted && { organizationDeparted: true }),
     milestones: project.milestones.map(toMilestone),
@@ -141,7 +138,7 @@ export const orgProjectFromApi = (project: ApiOrgProject): OrgProjectDetail => {
     disciplineName: project.course.name,
     semester: project.course.semester,
     teams: project.teams,
-    createdAt: toIsoDate(project.createdAt),
+    createdAt: recifeDay(project.createdAt),
     ...proposalState(project),
     teacherName: project.professor.name,
     teacherEmail: project.professor.email,
