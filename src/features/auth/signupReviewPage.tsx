@@ -24,6 +24,11 @@ export const SignupReviewPage = () => {
   const logout = useLogout();
   const [deleting, setDeleting] = useState(false);
   const [correcting, setCorrecting] = useState(false);
+  const refreshing = situation.isFetching || account.isFetching;
+  const refresh = () => {
+    situation.refetch();
+    account.refetch();
+  };
   const rejected = situation.data?.signupStatus === 'REJECTED';
 
   useEffect(() => {
@@ -71,17 +76,17 @@ export const SignupReviewPage = () => {
                   )}
                 </div>
 
-                {situation.isError && (
+                {(situation.isError || account.isError) && (
                   <p role="alert" className="mt-4 text-small font-medium text-critical">
                     Não deu para atualizar agora. Tente de novo.
                   </p>
                 )}
 
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  <Button variant="primary" size="xl" onClick={() => situation.refetch()} disabled={situation.isFetching}>
-                    {situation.isFetching ? 'Atualizando' : 'Atualizar'}
+                  <Button variant="primary" size="xl" onClick={refresh} disabled={refreshing}>
+                    {refreshing ? 'Atualizando' : 'Atualizar'}
                   </Button>
-                  <Button variant="secondary" size="xl" onClick={() => setCorrecting(true)}>
+                  <Button variant="secondary" size="xl" onClick={() => setCorrecting(true)} disabled={refreshing}>
                     <PencilIcon size={20} />
                     Corrigir cadastro
                   </Button>
