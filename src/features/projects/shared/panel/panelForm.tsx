@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { AutoResizeTextarea, Field, Input } from '@/components/ui/formControls';
 import { CheckIcon } from '@/components/ui/icons';
 import { WarningNote } from '@/components/ui/warningNote';
+import { dueDay } from '@/domain/calendar';
 import {
   DATE_FIELDS,
   PANEL_FIELD_LABELS,
@@ -142,7 +143,7 @@ export const PanelForm = ({ side, projectId, panel, semester, done, reload, onCl
                 min={semester?.startsAt}
                 max={semester?.endsAt}
                 disabled={done.has(field)}
-                value={values[field].slice(0, 10)}
+                value={dueDay(values[field])}
                 onChange={(event) => edit(field, event.target.value)}
               />
             </Field>
