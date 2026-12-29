@@ -18,16 +18,17 @@ import { SubmitDemandLink } from './components/submitDemandLink';
 import type { OrgProjectSummary } from './types';
 import { useOrgDemands, useOrgProjects } from './useOrgPortal';
 
-type Filter = 'todos' | 'planejamento' | 'andamento' | 'concluidos';
+type Filter = 'todos' | 'planejamento' | 'andamento' | 'pausados' | 'concluidos';
 
-const FILTERS: Filter[] = ['todos', 'planejamento', 'andamento', 'concluidos'];
-const STAGE_BY_FILTER: Record<Exclude<Filter, 'todos'>, ProjectStage> = { planejamento: 'planning', andamento: 'running', concluidos: 'done' };
-const LABELS: Record<Filter, string> = { todos: 'Todos', planejamento: 'Em negociação', andamento: 'Em andamento', concluidos: 'Concluídos' };
+const FILTERS: Filter[] = ['todos', 'planejamento', 'andamento', 'pausados', 'concluidos'];
+const STAGE_BY_FILTER: Record<Exclude<Filter, 'todos'>, ProjectStage> = { planejamento: 'planning', andamento: 'running', pausados: 'paused', concluidos: 'done' };
+const LABELS: Record<Filter, string> = { todos: 'Todos', planejamento: 'Em negociação', andamento: 'Em andamento', pausados: 'Pausados', concluidos: 'Concluídos' };
 
 const HELP: Record<Filter, string> = {
   todos: 'Cada turma aceita trabalha num problema de vocês. São seis etapas.',
   planejamento: 'Vocês aceitaram. O docente revisa o plano e marca a primeira reunião.',
   andamento: 'A turma trabalha. Vocês veem as duas entregas.',
+  pausados: 'O docente saiu da plataforma e o projeto parou.',
   concluidos: 'Já terminaram. Veja o que ficou com vocês.',
 };
 
@@ -70,7 +71,8 @@ export const OrgProjectsPage = () => {
   const filter: Filter = requested && FILTERS.includes(requested) ? requested : 'todos';
   const matches = (project: OrgProjectSummary, value: Filter) => value === 'todos' || projectStage(project) === STAGE_BY_FILTER[value];
   const count = (value: Filter) => projects.filter((project) => matches(project, value)).length;
-  // Primeiro o que está em curso, depois os concluídos, do mais recente ao mais antigo.
+  const stopped = (project: OrgProjectSummary) => ['paused', 'done'].includes(projectStage(project));
+  // Primeiro o que está em curso, depois os pausados e concluídos, do mais recente ao mais antigo.
   const param = (key: string) => searchParams.get(key) ?? 'todos';
   const setParam = (key: string, value: string) =>
     setSearchParams(
@@ -96,7 +98,7 @@ export const OrgProjectsPage = () => {
   const filtering = narrowing || filter !== 'todos';
   const visible = projects
     .filter((project) => matches(project, filter) && passesRow(project))
-    .sort((a, b) => Number(projectStage(a) === 'done') - Number(projectStage(b) === 'done') || b.semester.localeCompare(a.semester));
+    .sort((a, b) => Number(stopped(a)) - Number(stopped(b)) || b.semester.localeCompare(a.semester));
 
   return (
     <Page title={TITLE} subtitle={SUBTITLE}>

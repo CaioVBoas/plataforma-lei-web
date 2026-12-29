@@ -44,7 +44,9 @@ const ClassCard = ({ project, today }: { project: OrgProjectSummary; today: IsoD
       label: 'Resultado',
       value: project.outcome
         ? `${project.outcome.summary} ${ADOPTION_COPY[project.outcome.adoption]}.${project.deliveryConfirmedAt ? ' Entrega confirmada por vocês.' : ''}`
-        : 'Sai no fim do semestre',
+        : paused
+          ? 'Sem resultado: projeto pausado'
+          : 'Sai no fim do semestre',
     },
   ];
 
