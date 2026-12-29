@@ -2,7 +2,7 @@
 
 Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda falta para ela cumprir o objetivo. A especificação do produto continua em [`fluxos.md`](fluxos.md); este documento é o inventário.
 
-**Objetivo:** organizações de fora da UFPE publicam problemas reais, o pedido passa por uma análise, e o docente do CIn propõe uma disciplina que está lecionando para um problema; aceita a proposta pela organização, a turma resolve com a organização dentro do semestre. O resultado fica registrado para a próxima turma.
+**Objetivo:** organizações de fora da UFPE publicam problemas reais, o pedido passa por uma análise, e o docente do CIn propõe uma turma que está lecionando para um problema; aceita a proposta pela organização, a turma resolve com a organização dentro do semestre. O resultado fica registrado para a próxima turma.
 
 **Legenda de status**
 
@@ -46,7 +46,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | # | Requisito | Status |
 | --- | --- | --- |
 | RF06 | Convite para o tutorial no primeiro acesso, dispensável | Pronto |
-| RF07 | Sem disciplina cadastrada, pedir o cadastro antes de tudo (F4) | Pronto |
+| RF07 | Sem turma cadastrada, pedir o cadastro antes de tudo (F4) | Pronto |
 | RF08 | Próximos passos: indicações do L.E.I. e a próxima etapa de cada projeto, com atraso em destaque | Pronto |
 | RF09 | Sugestões do cardápio que combinam com as turmas do semestre | Pronto |
 | RF10 | Contador único no sino da barra superior: indicações, demandas liberadas e etapas nos próximos 14 dias | Pronto |
@@ -59,9 +59,9 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | # | Requisito | Status |
 | --- | --- | --- |
 | RF11 | Filtros "Para minhas turmas" e "Todas", com busca; filtro e busca ficam na URL | Pronto |
-| RF12 | Cartão com organização, problema, competências cobertas, disciplina que combina e se cabe no semestre, em tags | Pronto |
-| RF13 | Detalhe da demanda com problema, o que a organização oferece, cobertura por disciplina (competência a competência), escopo, "Para se inspirar" e o perfil resumido da organização | Pronto |
-| RF14 | Uma ação primária por estado: Propor para uma disciplina, Avise-me se liberar, Abrir a proposta ou o projeto | Parcial: falta conferir no navegador |
+| RF12 | Cartão com organização, problema, competências cobertas, turma que combina e se cabe no semestre, em tags | Pronto |
+| RF13 | Detalhe da demanda com problema, o que a organização oferece, cobertura por turma (competência a competência), escopo, "Para se inspirar" e o perfil resumido da organização | Pronto |
+| RF14 | Uma ação primária por estado: Propor para uma turma, Avise-me se liberar, Abrir a proposta ou o projeto | Parcial: falta conferir no navegador |
 | RF17 | "Avise-me se liberar" liga e desliga o aviso | Parcial: a demanda liberada aparece nos Avisos do portal; falta o e-mail |
 | RF17a | Perguntar à organização na demanda, numa conversa de altura fixa que rola por dentro (abre na mensagem mais recente, Enter envia), com o histórico visível para todos os docentes | Pronto: a organização responde no portal dela (RF45); falta o aviso por e-mail |
 | RF17b | Nível da demanda contra a altura do curso da turma: acima do nível não combina e não recebe proposta | Pronto |
@@ -71,16 +71,16 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF17i | Versão técnica das respostas da organização, feita por IA, abaixo do original e só para o docente | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF17f | Demanda sem competências definidas: sem veredito, aparece na lista padrão do cardápio e no Match Maker e diz isso no cartão, no detalhe e na janela de proposta | Parcial: pronto na interface, falta conferir no navegador |
 | RF17c | Condições da demanda (presencial, dados sensíveis, sigilo) e o que um semestre entrega, no cartão e no detalhe | Pronto |
-| RF17d | Chegar por indicação do L.E.I.: o link abre a demanda com quem indicou e o que é extensão na disciplina (F6) | Parcial: a indicação vem do seed; o envio é da coordenação |
+| RF17d | Chegar por indicação do L.E.I.: o link abre a demanda com quem indicou e o que é extensão na turma (F6) | Parcial: a indicação vem do seed; o envio é da coordenação |
 
 ### 2.4. Proposta, aceite e projeto
 
 | # | Requisito | Status |
 | --- | --- | --- |
-| RF18 | Janela de proposta com a disciplina que mais combina já marcada, número de equipes, mensagem opcional e o que acontece depois | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
+| RF18 | Janela de proposta com a turma que mais combina já marcada, número de equipes, mensagem opcional e o que acontece depois | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF18a | A organização vê as propostas no Início, nos avisos, na demanda e em Projetos, e aceita ou recusa com confirmação e motivo opcional | Parcial: idem; falta o e-mail (PLEI-98) |
 | RF18b | Docente e organização desistem antes do registro no SIGAA; o registro transforma a proposta em projeto | Parcial: idem; não há aviso no portal de quem recebe a recusa ou a desistência |
-| RF19 | Cadastrar disciplina dentro da janela quando não há nenhuma | Pronto |
+| RF19 | Cadastrar turma dentro da janela quando não há nenhuma | Pronto |
 | RF20 | Avisar quando nenhuma turma está no nível pedido | Pronto |
 | RF21 | Turma aceita começa na etapa 1 com o plano pronto e prazos derivados do calendário | Parcial: plano vem do seed, não de um modelo de linguagem |
 | RF22 | Card "Próximo passo" com uma única ação e a data | Pronto |
@@ -92,14 +92,14 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF27 | Contato do ponto focal na coluna lateral e aba Demanda com o combinado (problema, oferta, escopo, competências, condições) | Pronto |
 | RF28 | Lista de projetos em tabela, com abas por estado, "Com atraso", ações sempre visíveis e linha clicável | Pronto |
 
-### 2.5. Disciplinas e organizações
+### 2.5. Turmas e organizações
 
 | # | Requisito | Status |
 | --- | --- | --- |
-| RF29 | Cadastrar, editar e remover disciplina (remover só sem proposta nem projeto, em qualquer estado), com o formulário em blocos e o resumo de equipes | Pronto: integrado à API (PLEI-41) e conferido no navegador; o código da disciplina passou a ser obrigatório |
+| RF29 | Cadastrar, editar e remover turma (remover só sem proposta nem projeto, em qualquer estado), com o formulário em blocos e o resumo de equipes | Pronto: integrado à API (PLEI-41) e conferido no navegador; o código da turma passou a ser obrigatório |
 | RF30 | Lista com projetos em curso e demandas compatíveis; abas do semestre atual e anteriores | Pronto |
 | RF31 | Detalhe com projetos da turma, demandas que combinam e formulário de competências | Pronto |
-| RF31a | Disciplina com mais de um docente, convidado pelo e-mail institucional; projeto mostra a coordenação compartilhada (F7) | Parcial: integrado à API (PLEI-41), que só aceita colega que já tem conta de docente; sem e-mail enviado |
+| RF31a | Turma com mais de um docente, convidado pelo e-mail institucional; projeto mostra a coordenação compartilhada (F7) | Parcial: integrado à API (PLEI-41), que só aceita colega que já tem conta de docente; sem e-mail enviado |
 | RF32 | Ementa, carga horária; duplicar para o próximo semestre, pausar recebimento, arquivar | A fazer: depende do modelo `Course` da API |
 | RF33 | Lista de organizações com demanda aberta primeiro e contagens em texto | Pronto: integrado à API (PLEI-41) |
 | RF34 | Detalhe com sobre, demandas abertas, seus projetos, contato (só com projeto) e histórico com o CIn | Parcial: integrado à API (PLEI-41); as demandas abertas aparecem só pelo título, até a API de demandas (PLEI-42) entregar a forma completa |
@@ -140,7 +140,7 @@ Cada regra do `fluxos.md` foi testada direto no backend simulado, incluindo os c
 | 1. A organização escolhe | Turma recusada e proposta repetida recusadas; só as seis transições passam | Parcial: conferido no backend simulado (PLEI-73), falta navegador e API |
 | 2. Aviso para demanda fora do cardápio | Ligar o aviso só vale para demanda fora do cardápio; desligar vale sempre | Parcial: falta conferir no navegador |
 | 3. Limite de turmas | No limite, as demandas saem do cardápio e o segundo aceite é recusado; encerrar devolve o lugar | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
-| 4. Só semestre atual, sem limite de projetos por turma | Disciplina antiga recusada; equipes precisam caber na turma | Parcial: falta conferir no navegador |
+| 4. Só semestre atual, sem limite de projetos por turma | Turma antiga recusada; equipes precisam caber na turma | Parcial: falta conferir no navegador |
 | 5. Prazo de vinculação | Depois do prazo, propor e aceitar são recusados | Pronto |
 | 6. Contato só depois do aceite | Proposta sem resposta não entrega contato | Pronto |
 | 7. Desistir só antes do registro | Desistir depois do SIGAA é recusado para os dois lados; antes, o lugar volta | Pronto |
@@ -151,11 +151,11 @@ Cada regra do `fluxos.md` foi testada direto no backend simulado, incluindo os c
 | Etapas em ordem, sem data futura | Pular etapa e data futura recusadas | Pronto |
 | 9. Nível da turma (RN-03) | Demanda acima do nível não combina e a proposta de turma abaixo do nível é recusada | Pronto |
 | 12. Dúvida pela demanda | Pergunta vazia recusada; registrada como do docente, sem resposta; demanda fora do cardápio não recebe pergunta | Pronto |
-| 13. Mais de um docente | Só e-mail institucional, sem repetir nem convidar a si mesmo; editar a disciplina mantém os colegas | Pronto |
+| 13. Mais de um docente | Só e-mail institucional, sem repetir nem convidar a si mesmo; editar a turma mantém os colegas | Pronto |
 
 A verificação no navegador descrita abaixo é anterior à retirada da reserva (PLEI-70): proposta, aceite, limite de turmas e o aviso ainda não foram repetidos no navegador.
 
-**Fluxos verificados no navegador (54 passos, sem erro no console, e as 43 telas dos dois portais sem rolagem lateral a 390, 768, 1024 e 1440 px, sem botão sem nome, campo sem rótulo, imagem sem alt ou id repetido), além das verificações de regra no backend simulado:** indicação do L.E.I. no Início e na demanda (F6), pergunta à organização, condições e nível na demanda, turma abaixo do nível bloqueada, convite de colega na disciplina e coordenação compartilhada no projeto (F7), entrada e redirecionamento, Início (F4, contador), cardápio (filtros e busca), F1 (projeto criado na aba Plano, demanda fora do cardápio), F2 e F3 completos (plano, abertura, SIGAA com código, entregas, encerramento e histórico), desistência, disciplinas (cadastrar, editar pelo kebab, remover, abas, link de compatíveis), organizações (linha e link da contagem), projetos (abas, linha, copiar plano), menu no celular, sino e página de avisos, barra lateral recolhida, menu da conta, conta e saída, portal público com perfis, entrada por perfil e cadastro do docente; no portal da organização, o Início com o que pede atenção primeiro, o Como funciona, Concluídas abrindo o projeto antigo, a resposta a um docente, o envio de uma demanda nas quatro etapas até a triagem, a busca nas demandas, a exclusão de rascunho, a tabela de projetos, logo e capa vistas pelo docente e o bloqueio do portal de um perfil para a sessão do outro.
+**Fluxos verificados no navegador (54 passos, sem erro no console, e as 43 telas dos dois portais sem rolagem lateral a 390, 768, 1024 e 1440 px, sem botão sem nome, campo sem rótulo, imagem sem alt ou id repetido), além das verificações de regra no backend simulado:** indicação do L.E.I. no Início e na demanda (F6), pergunta à organização, condições e nível na demanda, turma abaixo do nível bloqueada, convite de colega na turma e coordenação compartilhada no projeto (F7), entrada e redirecionamento, Início (F4, contador), cardápio (filtros e busca), F1 (projeto criado na aba Plano, demanda fora do cardápio), F2 e F3 completos (plano, abertura, SIGAA com código, entregas, encerramento e histórico), desistência, turmas (cadastrar, editar pelo kebab, remover, abas, link de compatíveis), organizações (linha e link da contagem), projetos (abas, linha, copiar plano), menu no celular, sino e página de avisos, barra lateral recolhida, menu da conta, conta e saída, portal público com perfis, entrada por perfil e cadastro do docente; no portal da organização, o Início com o que pede atenção primeiro, o Como funciona, Concluídas abrindo o projeto antigo, a resposta a um docente, o envio de uma demanda nas quatro etapas até a triagem, a busca nas demandas, a exclusão de rascunho, a tabela de projetos, logo e capa vistas pelo docente e o bloqueio do portal de um perfil para a sessão do outro.
 
 ---
 
@@ -187,8 +187,8 @@ Em ordem de prioridade para um piloto com docentes e organizações reais.
 | 2 | **Triagem automática** (PLEI-88): aprovar, perguntar ou barrar a demanda antes do cardápio, definindo altura do curso e recorte | O portal da organização já envia; no backend real ainda falta a análise |
 | 2 | **Portal das organizações, o que falta**: confirmar o recebimento das entregas, retirar demanda do cardápio | O envio, as respostas e o acompanhamento já existem |
 | 2 | **Avisos por e-mail**: demanda liberada ("Avise-me"), resposta da organização, convite de colega, etapa atrasada | Hoje esses avisos só aparecem quando o docente abre o portal |
-| 3 | **Plano gerado por modelo de linguagem** a partir da demanda e da disciplina | Hoje o texto vem pronto do seed |
-| 3 | **Dados completos da disciplina** (ementa, carga horária) e ações de semestre (duplicar, pausar, arquivar) | Pedido nas telas, depende do modelo `Course` |
+| 3 | **Plano gerado por modelo de linguagem** a partir da demanda e da turma | Hoje o texto vem pronto do seed |
+| 3 | **Dados completos da cadeira** (ementa, carga horária) e ações de semestre (duplicar, pausar, arquivar) | Pedido nas telas, depende do modelo `Course` |
 | 3 | **Participantes e horas por estudante**: lista da turma, equipes e planilha para o SIGAA | A maior dor de registro relatada (Gusto, Kiev); fica para quando os estudantes escolherem projeto |
 | 3 | **Propor projeto a uma organização** | Docente com ideia própria procurando parceiro |
 | 4 | **Painel da coordenação**: projetos por semestre, organizações atendidas, taxa de uso das entregas | Mostrar o impacto da extensão |
