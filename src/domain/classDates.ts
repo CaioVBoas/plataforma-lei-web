@@ -28,7 +28,7 @@ export const classDateProblem = (
   previousLinkDeadline?: IsoDate,
 ): { field: keyof ClassDates; message: string } | undefined => {
   const missing = CLASS_DATE_FIELDS.find((field) => !dates[field]);
-  if (missing) return { field: missing, message: `Informe a data: ${CLASS_DATE_LABELS[missing].toLowerCase()}.` };
+  if (missing) return { field: missing, message: `Informe a data: ${CLASS_DATE_LABELS[missing]}.` };
 
   const { linkDeadline, midtermAt, finalAt, endsAt } = dates;
   const limit = `${Number(startsAt.slice(0, 4)) + 1}${startsAt.slice(4)}`;

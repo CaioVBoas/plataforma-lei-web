@@ -12,6 +12,9 @@ export const sameDates = (a: ClassDates, b: ClassDates) => CLASS_DATE_FIELDS.eve
 const checkedDates = (semester: SemesterCalendar, current?: ClassDates) =>
   dates.superRefine((values, context) => {
     if (current && sameDates(values, current)) return;
+    const missing = CLASS_DATE_FIELDS.filter((field) => !values[field]);
+    for (const field of missing) context.addIssue({ code: 'custom', path: [field], message: 'Informe a data.' });
+    if (missing.length > 0) return;
     const problem = classDateProblem(values, semester, current?.linkDeadline);
     if (problem) context.addIssue({ code: 'custom', path: [problem.field], message: problem.message });
   });
