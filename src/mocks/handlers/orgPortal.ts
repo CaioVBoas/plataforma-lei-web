@@ -520,7 +520,7 @@ export const acceptProposal = (id: string) => {
   const project = findMyProposal(id);
   const record = db.disciplines.find((candidate) => candidate.id === project.disciplineId);
   const dates = record ? withUsage(record).dates : effectiveDates(undefined, db.calendar);
-  if (dates && !isLinkWindowOpen({ dates }, db.calendar.today)) throw new RuleError('O prazo desta turma para aceitar propostas terminou.');
+  if (dates && !isLinkWindowOpen({ dates }, db.calendar.today)) throw new RuleError('O prazo semestral para vincular projetos já encerrou.');
   startProject(project);
 };
 

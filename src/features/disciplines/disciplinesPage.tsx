@@ -62,7 +62,7 @@ const DisciplineItem = ({ discipline, matches, projects, hasRecords }: Disciplin
     <Item
       to={paths.discipline(discipline.id)}
       label={discipline.name}
-      anchor={<span className="pt-1 text-small whitespace-nowrap text-ink-2 tabular-nums">{discipline.code || '–'}</span>}
+      anchor={<span className="w-16 pt-1 text-small whitespace-nowrap text-ink-2 tabular-nums">{discipline.code || '–'}</span>}
       menu={<ActionMenu label={`Ações de ${discipline.name}`} items={actions} />}
     >
       <p className="truncate text-h4">{discipline.name}</p>

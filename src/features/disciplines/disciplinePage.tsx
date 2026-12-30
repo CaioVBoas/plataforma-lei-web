@@ -21,6 +21,8 @@ import { paths } from '@/routes/paths';
 import { pluralize } from '@/utils/format';
 import { CoTeachers } from './components/coTeachers';
 import { DisciplineForm } from './components/disciplineForm';
+import { isLinkWindowOpen } from '@/domain/calendar';
+import type { IsoDate } from '@/domain/types';
 import { useDiscipline, useRemoveDiscipline, useUpdateDiscipline } from './useDisciplines';
 import type { DisciplineWithUsage } from './types';
 import { isAccepted } from '@/domain/projectLifecycle';
@@ -152,12 +154,22 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
   );
 };
 
+const RECEIVING = 'Recebendo demandas';
+
+const classStatus = (discipline: DisciplineWithUsage, today: IsoDate) => {
+  if (!discipline.isCurrent) return 'Semestre encerrado';
+  if (!discipline.dates) return 'Faltam as datas';
+  return isLinkWindowOpen(discipline, today) ? RECEIVING : 'Prazo encerrado';
+};
+
 /**
  * A disciplina em uma página: o resumo da turma na capa e, em seguida, os
  * projetos, as demandas que combinam, quem divide a turma e o formulário.
  */
 const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => {
   const { data: projects } = useProjects();
+  const { data: calendar } = useCalendar();
+  const status = calendar && classStatus(discipline, calendar.today);
   const projectCount = projects?.filter((project) => project.disciplineId === discipline.id && isAccepted(project)).length;
   useScrollToHash();
 
@@ -174,9 +186,7 @@ const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => 
           }
           eyebrow={`Semestre ${discipline.semester}`}
           title={discipline.name}
-          meta={
-            <Tag tone={discipline.isCurrent ? 'positive' : 'neutral'}>{discipline.isCurrent ? 'Recebendo demandas' : 'Semestre encerrado'}</Tag>
-          }
+          meta={status && <Tag tone={status === RECEIVING ? 'positive' : 'neutral'}>{status}</Tag>}
         />
       }
     >

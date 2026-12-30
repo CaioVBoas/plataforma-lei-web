@@ -41,7 +41,7 @@ export const createDiscipline = ({ courseKey, students, dates }: NewClassInput):
   checkDates(dates);
   const current = db.disciplines.filter((discipline) => discipline.semester === db.calendar.id);
   if (current.some((discipline) => discipline.courseKey === courseKey)) throw new RuleError('Você já tem uma turma desta cadeira neste semestre.');
-  if (course.code && current.some((discipline) => discipline.code === course.code)) throw new RuleError('Você já tem uma turma com este código neste semestre.');
+  if (course.code && current.some((discipline) => discipline.code === course.code)) throw new RuleError('Você já tem uma turma desta cadeira neste semestre.');
 
   const discipline: DisciplineRecord = {
     id: `${courseKey}-${Date.now()}`,
@@ -68,6 +68,7 @@ export const updateDiscipline = (id: string, { dates, ...input }: DisciplineInpu
   }
   if (input.name !== undefined && !input.name.trim()) throw new RuleError('Informe o nome da turma.');
   checkSize(input.students, input.teamSize);
+  if (dates && discipline.semester !== db.calendar.id) throw new RuleError('As datas só mudam em turma do semestre vigente.');
   if (dates) checkDates(dates, withUsage(discipline).dates?.linkDeadline);
   Object.assign(discipline, input, dates && { dates });
   // A turma mudou: a sugestão fica pendente e vale a regra por competências.

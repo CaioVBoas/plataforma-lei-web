@@ -236,9 +236,13 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
             </p>
           )}
           <p className="text-small text-ink-2">
-            A turma cobre {selectedMatch.covered.length} de {demand.skills.length} competências pedidas
-            {selectedMatch.missing.length > 0 && ` e não trabalha ${joinWithAnd(selectedMatch.missing)}`}. Dá para propor, mas o resultado com a organização fica
-            por sua conta.
+            {demand.skills.length > 0 && selectedMatch.discipline.skills.length > 0 && (
+              <>
+                A turma cobre {selectedMatch.covered.length} de {demand.skills.length} competências pedidas
+                {selectedMatch.missing.length > 0 && ` e não trabalha ${joinWithAnd(selectedMatch.missing)}`}.{' '}
+              </>
+            )}
+            Dá para propor, mas o resultado com a organização fica por sua conta.
           </p>
           <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-small text-ink">
             <input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} className="mt-0.5 accent-accent" />
