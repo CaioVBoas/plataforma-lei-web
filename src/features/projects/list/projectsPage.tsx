@@ -17,19 +17,25 @@ import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 import { pluralize } from '@/utils/format';
-import { MILESTONE_COPY, STAGE_COPY } from '../shared/utils/projectPresentation';
+import { MILESTONE_COPY, proposalLine, STAGE_COPY } from '../shared/utils/projectPresentation';
 import { useProjectsList, type ProjectListItem } from './useProjectsList';
 
-type Filter = 'todos' | 'planejamento' | 'andamento' | 'concluidos' | 'atrasados';
+type Filter = 'todos' | 'propostas' | 'planejamento' | 'andamento' | 'concluidos' | 'encerradas' | 'atrasados';
 
-const STAGE_BY_FILTER: Partial<Record<Filter, ProjectStage>> = { planejamento: 'planning', andamento: 'running', concluidos: 'done' };
+const STAGES_BY_FILTER: Partial<Record<Filter, ProjectStage[]>> = {
+  propostas: ['sent'],
+  planejamento: ['planning'],
+  andamento: ['running'],
+  concluidos: ['done'],
+  encerradas: ['refused', 'withdrawn'],
+};
 
-const FILTERS: Filter[] = ['todos', 'planejamento', 'andamento', 'concluidos', 'atrasados'];
+const FILTERS: Filter[] = ['todos', 'propostas', 'planejamento', 'andamento', 'concluidos', 'encerradas', 'atrasados'];
 
 const matchesFilter = (item: ProjectListItem, filter: Filter) => {
   if (filter === 'todos') return true;
   if (filter === 'atrasados') return item.overdue;
-  return item.stage === STAGE_BY_FILTER[filter];
+  return STAGES_BY_FILTER[filter]?.includes(item.stage) ?? false;
 };
 
 /** O plano inteiro, seção por seção, no formato em que é colado no SIGAA. */
@@ -72,7 +78,10 @@ const ProjectTableRow = ({ item, today }: { item: ProjectListItem; today: IsoDat
             <p className={cn('mt-0.5 text-caption', item.overdue ? 'text-caution' : 'text-ink-3')}>{step.when}</p>
           </>
         ) : (
-          <p className="text-small font-medium text-ink">{STAGE_COPY.done.label}</p>
+          <>
+            <p className="text-small font-medium text-ink">{STAGE_COPY[item.stage].label}</p>
+            <p className="mt-0.5 text-caption text-ink-3">{proposalLine(project)}</p>
+          </>
         )}
       </td>
       <td className="px-3 py-3 text-right text-small whitespace-nowrap text-ink-2 tabular-nums">{item.date && formatShortDate(item.date)}</td>
@@ -85,7 +94,7 @@ const ProjectTableRow = ({ item, today }: { item: ProjectListItem; today: IsoDat
           <ActionMenu
             label={`Ações de ${project.title}`}
             items={[
-              { label: 'Copiar plano', onSelect: copyPlan },
+              ...(project.plan.length > 0 ? [{ label: 'Copiar plano', onSelect: copyPlan }] : []),
               { label: 'Ver organização', onSelect: () => navigate(paths.organization(project.organization.id)) },
             ]}
           />
@@ -148,8 +157,8 @@ const ProjectsView = () => {
   if (items.length === 0) {
     return (
       <EmptyState
-        title="Nenhum projeto ainda"
-        description="Um projeto nasce quando você leva uma demanda para uma das suas disciplinas."
+        title="Nenhuma proposta ainda"
+        description="Escolha uma demanda no cardápio e proponha para uma das suas disciplinas. A resposta da organização aparece aqui."
         action={
           <Link to={paths.menu} className={buttonClassName({ variant: 'primary' })}>
             <TrayIcon size={16} />
@@ -171,9 +180,9 @@ const ProjectsView = () => {
       <div className="mb-8">
         <StatTiles
           items={[
-            { value: count('planejamento'), label: 'em planejamento' },
+            { value: count('propostas'), label: 'aguardando resposta' },
+            { value: count('planejamento'), label: 'em negociação' },
             { value: count('andamento'), label: 'em andamento' },
-            { value: count('concluidos'), label: count('concluidos') === 1 ? 'concluído' : 'concluídos' },
             { value: nextDue ? formatShortDate(nextDue) : '–', label: 'próximo prazo' },
           ]}
         />
@@ -185,9 +194,11 @@ const ProjectsView = () => {
           onChange={setFilter}
           options={[
             { value: 'todos', label: 'Todos', count: items.length },
-            { value: 'planejamento', label: 'Em planejamento', count: count('planejamento') },
+            { value: 'propostas', label: 'Aguardando resposta', count: count('propostas') },
+            { value: 'planejamento', label: 'Em negociação', count: count('planejamento') },
             { value: 'andamento', label: 'Em andamento', count: count('andamento') },
             { value: 'concluidos', label: 'Concluídos', count: count('concluidos') },
+            { value: 'encerradas', label: 'Recusadas e desistências', count: count('encerradas') },
             ...(overdueCount > 0 ? [{ value: 'atrasados' as const, label: 'Com atraso', count: overdueCount }] : []),
           ]}
         />
@@ -211,7 +222,7 @@ const ProjectsView = () => {
 };
 
 export const ProjectsPage = () => (
-  <Page title="Projetos" subtitle="Todos passam pelas mesmas seis etapas, do plano ao encerramento.">
+  <Page title="Projetos" subtitle="Suas propostas e seus projetos. A proposta vira projeto quando você registra no SIGAA.">
     <ProjectsView />
   </Page>
 );

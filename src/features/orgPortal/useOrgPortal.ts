@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useToast } from '@/components/feedback/toastContext';
 import { useInvalidateQueries } from '@/hooks/useInvalidateQueries';
 import { queryKeys } from '@/lib/queryKeys';
 import * as orgPortalApi from './orgPortalApi';
@@ -27,6 +28,22 @@ export const useMarkOrgTutorialSeen = () => {
       queryClient.setQueryData<Awaited<ReturnType<typeof orgPortalApi.getOrgAccount>>>(queryKeys.orgAccount, (account) => account && { ...account, tutorialSeen: true });
     },
     onSuccess: (account) => queryClient.setQueryData(queryKeys.orgAccount, account),
+  });
+};
+
+/**
+ * Se a gravação falhar, a conta é lida de novo antes de mostrar o erro: quando
+ * o limite já existia (422), a pergunta some sozinha.
+ */
+export const useDefineClassLimit = () => {
+  const queryClient = useQueryClient();
+  const invalidate = useInvalidateQueries();
+  return useMutation({
+    mutationFn: orgPortalApi.defineClassLimit,
+    onSuccess: () => {
+      queryClient.setQueryData<Awaited<ReturnType<typeof orgPortalApi.getOrgAccount>>>(queryKeys.orgAccount, (account) => account && { ...account, classLimitDefined: true });
+    },
+    onError: () => invalidate([queryKeys.orgAccount]),
   });
 };
 
@@ -80,3 +97,27 @@ export const useOrgQuestions = () => useQuery({ queryKey: queryKeys.orgQuestions
 export const useOrgProjects = () => useQuery({ queryKey: queryKeys.orgProjects, queryFn: orgPortalApi.getOrgProjects });
 
 export const useOrgProject = (id: string) => useQuery({ queryKey: queryKeys.orgProject(id), queryFn: () => orgPortalApi.getOrgProject(id) });
+
+/**
+ * A resposta a uma proposta muda o portal inteiro e o que o docente vê. A lista
+ * é relida também na recusa do servidor: a proposta pode já ter mudado.
+ */
+const useProposalAnswer = <Payload,>(mutationFn: (payload: Payload) => Promise<void>) => {
+  const invalidate = useInvalidateQueries();
+  const toast = useToast();
+  return useMutation({
+    mutationFn,
+    // Aqui, e não no cartão: se a proposta mudou do outro lado, ele some na releitura e levaria o erro.
+    onError: (error) => toast.show(error.message),
+    // Sem esperar a releitura: o cartão sai da tela com ela, e levaria junto o aviso e a navegação.
+    onSettled: () => {
+      void invalidate([queryKeys.org, queryKeys.projects, queryKeys.demands, queryKeys.disciplines, queryKeys.organizations]);
+    },
+  });
+};
+
+export const useAcceptProposal = () => useProposalAnswer(orgPortalApi.acceptProposal);
+
+export const useRefuseProposal = () => useProposalAnswer(orgPortalApi.refuseProposal);
+
+export const useWithdrawFromProject = () => useProposalAnswer(orgPortalApi.withdrawFromProject);

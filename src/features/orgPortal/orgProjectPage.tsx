@@ -1,12 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
 import { QueryView } from '@/components/feedback/queryStates';
-import { buttonClassName, textLinkClassName } from '@/components/ui/buttonStyles';
+import { buttonClassName } from '@/components/ui/buttonStyles';
+import { ContactEmail } from '@/components/ui/contactEmail';
 import { CoverBanner } from '@/components/ui/coverBanner';
 import { ArrowRightIcon, MailIcon } from '@/components/ui/icons';
 import { Page } from '@/components/ui/page';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { Tag } from '@/components/ui/tag';
-import { isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
+import { hasLeft } from '@/domain/deletedAccount';
+import { canWithdraw, isOverdue, nextMilestone, projectStage } from '@/domain/projectLifecycle';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { MilestoneTimeline } from '@/features/projects/shared/components/milestoneTimeline';
 import { MilestoneTrack } from '@/features/projects/shared/components/milestoneTrack';
@@ -15,6 +17,7 @@ import { demandCover } from '@/lib/covers';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 import { pluralize } from '@/utils/format';
+import { WithdrawProject } from './components/withdrawProject';
 import type { OrgProjectDetail } from './types';
 import { useOrgProfile, useOrgProject } from './useOrgPortal';
 import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from './utils/orgPresentation';
@@ -24,7 +27,7 @@ import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from './utils/orgPresentati
  * seguir e com quem falar. O plano e as anotações ficam com o docente.
  */
 const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: string }) => {
-  const stage = STAGE_COPY[projectStage(project.milestones)];
+  const stage = STAGE_COPY[projectStage(project)];
   const next = nextMilestone(project.milestones);
   const { data: profile } = useOrgProfile();
   const cover = profile && demandCover(project.demandId, profile.organization.id, profile.organization.cover);
@@ -34,7 +37,7 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
   return (
     <Page
       title={project.title}
-      eyebrow={`Projeto de extensão · ${project.semester}`}
+      eyebrow={`${project.stage === 'registered' ? 'Projeto de extensão' : 'Turma aceita'} · ${project.semester}`}
       back={{ to: paths.orgProjects, label: 'Projetos' }}
       subtitle={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -55,9 +58,11 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
           <p className="mt-1.5 text-h4">{ORG_MILESTONE_COPY[next.id].title}</p>
           <p className="mt-1 text-small text-ink-2">{ORG_MILESTONE_COPY[next.id].description}</p>
           <p className="mt-3 text-small font-medium text-ink">
-            {ORG_FACING_MILESTONES.includes(next.id)
-              ? 'Esta etapa conta com vocês: o docente vai combinar a data pelo contato ao lado.'
-              : 'Esta etapa é do docente. Vocês não precisam fazer nada agora.'}
+            {!ORG_FACING_MILESTONES.includes(next.id)
+              ? 'Esta etapa é do docente. Vocês não precisam fazer nada agora.'
+              : hasLeft(project.teacherName)
+                ? 'Esta etapa conta com vocês, mas o docente saiu da plataforma. Para combinar a data, falem com o L.E.I.'
+                : 'Esta etapa conta com vocês: o docente vai combinar a data pelo contato ao lado.'}
           </p>
         </section>
       ) : (
@@ -72,12 +77,12 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
-          <p className="mb-6 text-small text-ink-2">As mesmas seis etapas de todo projeto. O docente registra cada uma; vocês acompanham por aqui.</p>
+          <p className="mb-6 text-small text-ink-2">São sempre seis etapas. O docente registra cada uma; vocês acompanham por aqui.</p>
           <MilestoneTimeline milestones={project.milestones} today={today} copy={ORG_MILESTONE_COPY} />
         </div>
 
         <aside className="flex flex-col gap-5 lg:sticky lg:top-20 lg:self-start">
-          <SideCard title="Turma no projeto">
+          <SideCard title={project.stage === 'registered' ? 'Turma no projeto' : 'Turma aceita'}>
             <dl>
               <SideFact label="Disciplina">{project.disciplineName}</SideFact>
               <SideFact label="Equipes">{pluralize(project.teams, 'equipe', 'equipes')}</SideFact>
@@ -87,18 +92,19 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
             <dl>
               <SideFact label="Nome">{project.teacherName}</SideFact>
               <SideFact label="E-mail">
-                <a href={`mailto:${project.teacherEmail}`} className={textLinkClassName}>
-                  {project.teacherEmail}
-                </a>
+                <ContactEmail email={project.teacherEmail} name={project.teacherName} />
               </SideFact>
               {project.teacherPhone && <SideFact label="Telefone">{project.teacherPhone}</SideFact>}
               {project.coTeachers.length > 0 && <SideFact label="Divide a disciplina com">{project.coTeachers.join(', ')}</SideFact>}
             </dl>
-            <a href={`mailto:${project.teacherEmail}`} className={cn(buttonClassName({ variant: 'primary', size: 'xl', fullWidth: true }), 'mt-4')}>
-              <MailIcon size={20} />
-              Escrever ao docente
-            </a>
+            {project.teacherEmail && (
+              <a href={`mailto:${project.teacherEmail}`} className={cn(buttonClassName({ variant: 'primary', size: 'xl', fullWidth: true }), 'mt-4')}>
+                <MailIcon size={20} />
+                Escrever ao docente
+              </a>
+            )}
           </SideCard>
+          {canWithdraw(project, 'organization') && <WithdrawProject project={project} />}
           {project.hasDemand && (
             <Link to={paths.orgDemand(project.demandId)} className={buttonClassName({ variant: 'secondary', fullWidth: true })}>
               Ver a demanda

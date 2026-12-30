@@ -11,7 +11,7 @@ const WHAT_HAPPENS = ['A turma resolve com a organização no semestre', 'Vira a
 /**
  * Quem chega pelo e-mail do L.E.I. muitas vezes nunca fez extensão. Antes de
  * qualquer detalhe, a tela mostra quem indicou, o recado e, em três pontos,
- * o que é levar a demanda para a disciplina.
+ * o que é propor a demanda para a disciplina.
  */
 export const InvitationNote = ({ invitation }: { invitation: DemandInvitation }) => {
   const [name, role = 'L.E.I.'] = invitation.from.split(',').map((part) => part.trim());

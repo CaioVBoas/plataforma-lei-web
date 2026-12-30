@@ -105,16 +105,8 @@ export interface DemandInvitation {
   sentAt: IsoDate;
 }
 
-/** Aberta no cardápio, guardada por um docente enquanto ele decide, ou já em projeto. */
-export type DemandStatus = 'open' | 'reserved' | 'in-project';
-
-export interface Reservation {
-  teacherName: string;
-  /** Calculado pelo backend a partir de quem pergunta. */
-  mine: boolean;
-  /** Último dia da reserva. No dia seguinte a demanda volta ao cardápio. */
-  until: IsoDate;
-}
+/** No cardápio, ou fora dele porque a organização está no limite de turmas. */
+export type DemandStatus = 'open' | 'full';
 
 /** Solução parecida que já existe, para a turma não começar do zero. */
 export interface Reference {
@@ -142,13 +134,14 @@ export interface Demand {
   offers: string[];
   publishedAt: IsoDate;
   status: DemandStatus;
-  reservation?: Reservation;
-  /** O docente pediu aviso caso a reserva de outra pessoa acabe. */
+  /** O docente pediu aviso para quando a demanda voltar ao cardápio. */
   watching: boolean;
   references: Reference[];
   questions: DemandQuestion[];
   /** Só vem para o docente indicado. */
   invitation?: DemandInvitation;
+  /** A proposta em aberto do docente que está lendo. Proposta de colega não aparece. */
+  myProposal?: { id: string; stage: ProposalStage };
 }
 
 /** Docente que divide a disciplina e os projetos dela. */
@@ -168,8 +161,6 @@ export interface Discipline {
   teamSize: number;
   /** Quem divide a disciplina com o docente. Todos veem e editam os projetos dela. */
   coTeachers: CoTeacher[];
-  /** Quantos projetos a turma comporta ao mesmo tempo. */
-  projectSlots: number;
   /** O que a disciplina trabalha. É a base da compatibilidade com as demandas. */
   skills: string[];
 }
@@ -203,6 +194,15 @@ export interface ProjectOutcome {
   adoption: OutcomeAdoption;
 }
 
+/**
+ * Onde a proposta está. Proposta e projeto são o mesmo registro: é "projeto"
+ * depois do registro no SIGAA. Recusada e desistida ficam guardadas.
+ */
+export type ProposalStage = 'sent' | 'negotiating' | 'registered' | 'refused' | 'withdrawn';
+
+/** Os dois lados de uma proposta. */
+export type Party = 'teacher' | 'organization';
+
 export interface Project {
   id: string;
   demandId: string;
@@ -213,7 +213,17 @@ export interface Project {
   disciplineName: string;
   semester: string;
   teams: number;
+  /** O dia em que a proposta foi enviada. */
   createdAt: IsoDate;
+  stage: ProposalStage;
+  /** O recado do docente junto da proposta. */
+  message?: string;
+  /** Quem recusou ou desistiu, e o motivo, se disse. */
+  endedBy?: Party;
+  endReason?: string;
+  /** A organização excluiu a conta. Só o docente recebe, em qualquer estado. */
+  organizationDeparted?: boolean;
+  /** Vazio enquanto a organização não aceita: as etapas e o plano nascem no aceite. */
   milestones: Milestone[];
   plan: PlanSection[];
   workload: WorkloadRow[];
@@ -242,6 +252,8 @@ export interface OrgAccount {
   phone: string;
   /** Já abriu ou dispensou o Como funciona: o convite some do Início. */
   tutorialSeen?: boolean;
+  /** Já disse com quantas turmas quer trabalhar. O número não volta para a tela. */
+  classLimitDefined: boolean;
 }
 
 /**

@@ -16,7 +16,7 @@ import { useSearchSequence } from './hooks';
 import { useMatchMaker } from './useMatchMaker';
 import { chooseStage, NO_DISCIPLINE_STAGE, OPENING_STAGE, searchStage } from './utils/stageCopy';
 
-/** Quanto a cortina de cor fica na tela antes de abrir o projeto (menos, se a pessoa pede menos movimento). */
+/** Quanto a cortina de cor fica na tela antes de abrir a proposta (menos, se a pessoa pede menos movimento). */
 const CURTAIN_MS = 1500;
 const CURTAIN_REDUCED_MS = 400;
 
@@ -60,21 +60,21 @@ export const MatchMakerPage = () => {
   const step = useSearchSequence(searching, discipline?.id ?? '', finishSearch);
 
   const fitCounts = Object.fromEntries(current.map((candidate) => [candidate.id, rankDemandsFor(demands, candidate).filter(({ match }) => match.fits).length]));
-  // Já vem marcada a turma com mais demandas que combinam, como a janela de levar faz com a melhor turma.
+  // Já vem marcada a turma com mais demandas que combinam, como a janela de propor faz com a melhor turma.
   const best = current.reduce<string | undefined>((top, candidate) => ((fitCounts[candidate.id] ?? 0) > (fitCounts[top ?? ''] ?? -1) ? candidate.id : top), undefined);
   const selectedId = current.some((candidate) => candidate.id === chosenId) ? (chosenId ?? '') : (best ?? '');
   const chosen = current.find((candidate) => candidate.id === selectedId);
 
-  const handleAdopted = useCallback((project: Project, demandTitle: string) => {
+  const handleProposed = useCallback((project: Project, demandTitle: string) => {
     setLeaving({ projectId: project.id, demandTitle, disciplineName: discipline?.name ?? '' });
   }, [discipline?.name]);
 
-  // A cortina cobre a tela e, passado o tempo dela, o projeto abre. O aviso entra já na chegada.
+  // A cortina cobre a tela e, passado o tempo dela, a proposta abre. O aviso entra já na chegada.
   useEffect(() => {
     if (!leaving) return;
     const timer = window.setTimeout(() => {
-      toast.show('Projeto criado. Comece revisando o plano.');
-      navigate(paths.project(leaving.projectId, 'plano'));
+      toast.show('Proposta enviada. A resposta aparece aqui.');
+      navigate(paths.project(leaving.projectId));
     }, reduced ? CURTAIN_REDUCED_MS : CURTAIN_MS);
     return () => window.clearTimeout(timer);
   }, [leaving, navigate, reduced, toast]);
@@ -124,7 +124,7 @@ export const MatchMakerPage = () => {
         <SearchProgress step={step} facts={facts} disciplineName={discipline.name} onSkip={finishSearch} />
       )}
       {ready && semester && discipline && !searching && (
-        <SuggestionsStep key={discipline.id} discipline={discipline} disciplines={current} menu={demands} calendar={semester} onStage={setResultsStage} onReserved={jump} onAdopted={handleAdopted} />
+        <SuggestionsStep key={discipline.id} discipline={discipline} disciplines={current} menu={demands} calendar={semester} onStage={setResultsStage} onProposed={handleProposed} />
       )}
       {leaving && <ScreenCurtain demandTitle={leaving.demandTitle} disciplineName={leaving.disciplineName} />}
     </Page>
