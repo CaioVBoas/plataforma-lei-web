@@ -1,6 +1,6 @@
 import { CLASS_LABELS } from '@/content/glossary';
 import { Link, useParams } from 'react-router-dom';
-import { QueryView } from '@/components/feedback/queryStates';
+import { PendingState } from '@/components/feedback/queryStates';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ContactEmail } from '@/components/ui/contactEmail';
 import { CoverBanner } from '@/components/ui/coverBanner';
@@ -130,7 +130,10 @@ const ProjectView = ({ project, today }: { project: OrgProjectDetail; today: str
 
 export const OrgProjectPage = () => {
   const { projectId = '' } = useParams();
-  const query = useOrgProject(projectId);
-  const { data: calendar } = useCalendar();
-  return <QueryView query={query}>{(project) => (calendar ? <ProjectView project={project} today={calendar.today} /> : null)}</QueryView>;
+  const projectQuery = useOrgProject(projectId);
+  const calendarQuery = useCalendar();
+  const project = projectQuery.data;
+  const calendar = calendarQuery.data;
+  if (!project || !calendar) return <PendingState queries={[projectQuery, calendarQuery]} />;
+  return <ProjectView project={project} today={calendar.today} />;
 };
