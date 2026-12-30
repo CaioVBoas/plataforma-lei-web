@@ -69,7 +69,7 @@ export const CoTeachers = ({ discipline }: { discipline: DisciplineWithUsage }) 
                     label={`Ações de ${teacher.name ?? teacher.email}`}
                     items={[
                       {
-                        label: 'Tirar da disciplina',
+                        label: 'Tirar da turma',
                         destructive: true,
                         onSelect: () => setRemoving({ email: teacher.email, name: teacher.name ?? teacher.email }),
                       },
@@ -85,8 +85,8 @@ export const CoTeachers = ({ discipline }: { discipline: DisciplineWithUsage }) 
       {removing && (
         <ConfirmDialog
           icon={<TrashIcon size={26} />}
-          title={`Tirar ${removing.name} da disciplina?`}
-          description="A pessoa deixa de ver os projetos desta disciplina. Dá para convidar de novo depois."
+          title={`Tirar ${removing.name} da turma?`}
+          description="A pessoa deixa de ver os projetos desta turma. Dá para convidar de novo depois."
           confirmLabel="Sim, tirar"
           confirmIcon={<TrashIcon size={20} />}
           cancelLabel="Não, manter"
@@ -96,7 +96,7 @@ export const CoTeachers = ({ discipline }: { discipline: DisciplineWithUsage }) 
             remove.mutate(
               { id: discipline.id, email: removing.email },
               {
-                onSuccess: () => toast.show('Colega retirado da disciplina.'),
+                onSuccess: () => toast.show('Colega retirado da turma.'),
                 onSettled: () => setRemoving(null),
               },
             )
@@ -108,7 +108,7 @@ export const CoTeachers = ({ discipline }: { discipline: DisciplineWithUsage }) 
       {discipline.isCurrent && (
         <form onSubmit={submit} noValidate className="mt-6">
           <label htmlFor={fieldId} className="mb-1.5 block text-small font-medium text-ink-2">
-            Divide a disciplina com alguém?
+            Divide a turma com alguém?
           </label>
           <div className="flex flex-wrap gap-2">
             <Input
@@ -129,7 +129,7 @@ export const CoTeachers = ({ discipline }: { discipline: DisciplineWithUsage }) 
               {invite.error.message}
             </p>
           ) : (
-            <p className="mt-2 text-small text-ink-3">O colega vê e edita os projetos desta disciplina.</p>
+            <p className="mt-2 text-small text-ink-3">O colega vê e edita os projetos desta turma.</p>
           )}
         </form>
       )}

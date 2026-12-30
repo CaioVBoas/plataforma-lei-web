@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch, type Path } from 'react-hook-form';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { LoadingState, QueryView } from '@/components/feedback/queryStates';
 import { useToast } from '@/components/feedback/toastContext';
 import { Button } from '@/components/ui/button';
@@ -9,23 +9,20 @@ import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { MissingFieldsDialog, type MissingItem } from '@/components/ui/missingFieldsDialog';
 import { visibleError } from '@/utils/formProblems';
 import { textLinkClassName } from '@/components/ui/buttonStyles';
-import { ArrowLeftIcon, ArrowRightIcon, SaveIcon, SendIcon } from '@/components/ui/icons';
+import { SaveIcon, SendIcon } from '@/components/ui/icons';
 import { Page } from '@/components/ui/page';
-import { canEditSubmission, EMPTY_DRAFT, missingForReview } from '@/domain/submission';
-import type { DemandSubmission, Organization } from '@/domain/types';
+import { canEditSubmission, EMPTY_DRAFT, isTriageQuestion } from '@/domain/submission';
+import type { DemandSubmission } from '@/domain/types';
+import { readCopy, removeCopy, writeCopy } from '@/lib/typedCopy';
 import { paths } from '@/routes/paths';
-import { ClassStep, FormStepsNav, ProblemStep, WorkStep } from './components/demandFormSteps';
-import { DemandContent } from './components/demandContent';
-import { DemandPreviewCard } from './components/demandPreviewCard';
+import { AiNotice } from './components/aiNotice';
+import { ConsentBox } from './components/consentBox';
+import { DemandFields } from './components/demandFields';
 import { ReviewNote } from './components/reviewNote';
-import { useOrgDemand, useOrgProfile, useSaveDraft, useSubmitForReview } from './useOrgPortal';
-import { demandFormSchema, FIELD_COPY, FORM_STEPS, STEP_FIELDS, stepOf, toDraft, toFormValues, type DemandFormValues } from './utils/demandForm';
-import { WarningNote } from '@/components/ui/warningNote';
+import { useOrgAccount, useOrgDemand, useSaveDraft, useSubmitForReview } from './useOrgPortal';
+import { demandFormSchema, FIELD_COPY, FORM_FIELDS, hasChanges, toDraft, toFormValues, type DemandFormValues } from './utils/demandForm';
 
-const LAST_STEP = FORM_STEPS.length - 1;
-const ALL_FIELDS = STEP_FIELDS.flat();
-
-/** A primeira mensagem de erro de um campo, também dentro de listas (ofertas, referências). */
+/** A primeira mensagem de erro de um campo, também dentro da lista de ofertas. */
 const firstMessage = (error: unknown): string | undefined => {
   if (!error || typeof error !== 'object') return undefined;
   const record = error as Record<string, unknown>;
@@ -40,283 +37,229 @@ const firstMessage = (error: unknown): string | undefined => {
 
 /** O que acontece depois do envio, dito antes de enviar para ninguém esperar um sistema pronto na semana seguinte. */
 const NEXT_STEPS = [
-  'O L.E.I. lê e, se faltar algo, pede um ajuste.',
+  'O texto é analisado. Se faltar algo, chega uma pergunta.',
   'Aprovada, entra no cardápio dos docentes.',
-  'Um docente reserva, pergunta o que precisar e leva para a turma.',
+  'Um docente pergunta o que precisar e pede a demanda para a turma. Vocês aceitam ou recusam.',
   'Vocês recebem o contato e marcam a primeira reunião.',
 ];
 
-interface SubmitFormProps {
-  submission?: DemandSubmission;
-  organization: Organization;
-}
-
-const SubmitForm = ({ submission, organization }: SubmitFormProps) => {
+const SubmitForm = ({ submission, owner }: { submission?: DemandSubmission; owner: string }) => {
   const navigate = useNavigate();
   const toast = useToast();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const save = useSaveDraft();
-  const submit = useSubmitForReview();
-  const requested = Number(searchParams.get('etapa'));
-  const step = Number.isInteger(requested) && requested >= 1 && requested <= FORM_STEPS.length ? requested - 1 : 0;
+  const base = submission ?? EMPTY_DRAFT;
+  const copyKey = `demand:${submission?.id ?? 'new'}`;
+  // O que foi digitado e não chegou ao servidor volta quando a pessoa retorna à tela.
+  const [copy] = useState(() => readCopy<DemandFormValues>(copyKey, owner));
+  const [recovered, setRecovered] = useState(copy !== undefined);
+  // Depois de guardar uma demanda nova ou de enviar, a tela vai sair: nada mais é copiado.
+  const finished = useRef(false);
+  const mounted = useRef(true);
 
   const {
     register,
     control,
     handleSubmit,
     trigger,
-    setValue,
     getValues,
     getFieldState,
     setFocus,
+    setError,
     reset,
-    formState: { errors, isDirty },
-    // Confere a cada letra: erro de tamanho ou de link aparece na hora; o "falta preencher" espera o Continuar.
-  } = useForm<DemandFormValues>({ mode: 'onChange', resolver: zodResolver(demandFormSchema), defaultValues: toFormValues(submission ?? EMPTY_DRAFT) });
+    formState: { errors },
+    // Confere a cada letra: erro de tamanho aparece na hora; o "falta preencher" espera o envio.
+  } = useForm<DemandFormValues>({ mode: 'onChange', resolver: zodResolver(demandFormSchema), defaultValues: copy ?? toFormValues(base) });
   const [problems, setProblems] = useState<MissingItem[] | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [attempted, setAttempted] = useState<number[]>([]);
+  const [attempted, setAttempted] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const consentRef = useRef<HTMLInputElement>(null);
+  const consentError = attempted && !consent ? 'Marque a caixa para enviar.' : undefined;
   const values = useWatch({ control }) as DemandFormValues;
-  const attemptedHere = attempted.includes(step) || attempted.includes(LAST_STEP);
-  // Antes de tentar avançar, só aparecem os erros de campos já escritos.
+  const changed = hasChanges(values, base);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (finished.current) return;
+    if (changed) writeCopy(copyKey, owner, values);
+    else removeCopy(copyKey);
+  }, [values, changed, copyKey, owner]);
+
+  // Os retornos ficam no hook: enviar muda o estado da demanda e tira o formulário da tela antes da resposta.
+  const save = useSaveDraft((saved) => {
+    finished.current = !submission;
+    removeCopy(copyKey);
+    setRecovered(false);
+    toast.show('Rascunho salvo. Só vocês veem até enviar.');
+    if (!submission && mounted.current) navigate(paths.orgEditDemand(saved.id), { replace: true });
+  });
+  const submit = useSubmitForReview((sent) => {
+    finished.current = true;
+    removeCopy(copyKey);
+    toast.show('Demanda enviada. Agora ela está em análise.');
+    navigate(paths.orgDemand(sent.id), { replace: true });
+  });
+
+  // Antes de tentar enviar, só aparecem os erros de campos já escritos. O erro de "Guardar" é marcado à mão.
   const shownErrors = Object.fromEntries(
-    Object.entries(errors).filter(([field, error]) => visibleError(firstMessage(error), values[field as keyof DemandFormValues], attemptedHere)),
+    Object.entries(errors).filter(([field, error]) => {
+      // A lista de ofertas conta como escrita quando algum item tem texto, não só por existir.
+      const typed = field === 'offers' ? values.offers.map((offer) => offer.value).join('') : values[field as keyof DemandFormValues];
+      return (error && 'type' in error && error.type === 'manual') || visibleError(firstMessage(error), typed, attempted);
+    }),
   ) as typeof errors;
-  const draft = toDraft(values);
-  const missing = missingForReview(draft);
   const busy = save.isPending || submit.isPending;
+  const sendLabel = submission?.stage === 'needs-changes' ? 'Enviar de novo' : 'Enviar para análise';
 
-  // A etapa mora na URL: voltar do navegador e recarregar abrem a mesma etapa.
-  const goTo = (next: number) => {
-    setSearchParams(next === 0 ? {} : { etapa: String(next + 1) }, { replace: true });
-    window.scrollTo(0, 0);
-  };
-
-  /** Leva até o campo, trocando de etapa se precisar. */
-  const focusField = (field: keyof DemandFormValues) => {
-    const target = stepOf(field);
-    if (target >= 0 && target !== step) goTo(target);
-    window.setTimeout(() => setFocus(FIELD_COPY[field].focus as Path<DemandFormValues>), 60);
-  };
-
-  /** Confere os campos e devolve o que falta, com o conserto de cada um. */
-  const check = async (fields: (keyof DemandFormValues)[]) => {
-    await trigger(fields);
-    return fields.flatMap((field) => {
-      const message = firstMessage(getFieldState(field).error);
-      return message ? [{ label: FIELD_COPY[field].label, fix: message, onGo: () => focusField(field) }] : [];
-    });
-  };
-
-  const next = async () => {
-    setAttempted((current) => [...current, step]);
-    const found = await check(STEP_FIELDS[step]);
-    if (found.length > 0) setProblems(found);
-    else goTo(Math.min(step + 1, LAST_STEP));
+  const focusField = (field: (typeof FORM_FIELDS)[number]) => {
+    const wrongOffer = field === 'offers' ? getValues('offers').findIndex((_, index) => getFieldState(`offers.${index}.value`).error) : -1;
+    setFocus((wrongOffer > 0 ? `offers.${wrongOffer}.value` : FIELD_COPY[field].focus) as Path<DemandFormValues>);
   };
 
   const saveDraft = () => {
-    const currentValues = getValues();
-    if (!currentValues.title.trim()) {
-      setProblems([
-        {
-          label: FIELD_COPY.title.label,
-          fix: 'Dê um nome à demanda antes de salvar.',
-          onGo: () => focusField('title'),
-        },
-      ]);
+    const current = getValues();
+    if (!current.description.trim()) {
+      setError('description', { type: 'manual', message: 'Escreva o que acontece hoje antes de guardar.' }, { shouldFocus: true });
       return;
     }
-    save.mutate(
-      { id: submission?.id, draft: toDraft(currentValues) },
-      {
-        onSuccess: (saved) => {
-          reset(currentValues);
-          toast.show('Rascunho salvo. Só vocês veem até enviar.');
-          if (!submission) navigate(`${paths.orgEditDemand(saved.id)}${step > 0 ? `?etapa=${step + 1}` : ''}`, { replace: true });
-        },
-      },
-    );
+    save.mutate({ id: submission?.id, draft: toDraft(current, base) });
   };
 
-  /** Enviar pergunta antes: depois do envio o texto fica com o L.E.I. até a resposta. */
+  const discardCopy = () => {
+    reset(toFormValues(base));
+    removeCopy(copyKey);
+    setRecovered(false);
+  };
+
+  /** Enviar pergunta antes: durante a análise o texto não muda. */
   const askToSend = async () => {
-    setAttempted((current) => [...current, LAST_STEP]);
-    const found = await check(ALL_FIELDS);
+    setAttempted(true);
+    await trigger(FORM_FIELDS);
+    const found = FORM_FIELDS.flatMap((field) => {
+      const message = firstMessage(getFieldState(field).error);
+      return message ? [{ label: FIELD_COPY[field].label, fix: message, onGo: () => focusField(field) }] : [];
+    });
+    if (!consent) found.push({ label: 'Consentimento', fix: 'Marque a caixa para enviar.', onGo: () => consentRef.current?.focus() });
     if (found.length > 0) setProblems(found);
     else setConfirming(true);
   };
 
-  const send = handleSubmit(
-    (formValues) =>
-      submit.mutate(
-        { id: submission?.id, draft: toDraft(formValues) },
-        {
-          onSuccess: (sent) => {
-            toast.show('Demanda enviada para a triagem do L.E.I.');
-            navigate(paths.orgDemand(sent.id), { replace: true });
-          },
-        },
-      ),
-    // Algum campo de outra etapa ficou errado: leva até a primeira etapa com problema.
-    (formErrors) => {
-      const firstWithError = STEP_FIELDS.findIndex((fields) => fields.some((field) => field in formErrors));
-      if (firstWithError >= 0) goTo(firstWithError);
-    },
-  );
+  const send = handleSubmit((formValues) => submit.mutate({ id: submission?.id, draft: toDraft(formValues, base), consent }));
 
   const error = save.error ?? submit.error;
 
   return (
-    <>
+    <form onSubmit={(event) => event.preventDefault()} noValidate className="max-w-[720px]">
       {submission?.review && submission.stage === 'needs-changes' && <ReviewNote review={submission.review} />}
 
-      <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <form onSubmit={(event) => event.preventDefault()} noValidate className="min-w-0 rounded-xl border border-line bg-surface p-5 sm:p-8">
-          <FormStepsNav step={step} onChange={goTo} />
-          <h2 className="mt-8 mb-6 text-h2">{FORM_STEPS[step]}</h2>
+      {recovered && changed && (
+        <p role="status" className="mb-4 text-small text-ink-2">
+          Recuperamos o que vocês tinham escrito e ainda não guardaram.{' '}
+          <button type="button" onClick={discardCopy} className={textLinkClassName}>
+            Descartar
+          </button>
+        </p>
+      )}
 
-          {step === 0 && <ProblemStep register={register} control={control} errors={shownErrors} values={values} />}
-          {step === 1 && <ClassStep register={register} control={control} errors={shownErrors} values={values} />}
-          {step === 2 && <WorkStep register={register} control={control} errors={shownErrors} values={values} setValue={setValue} />}
-          {step === LAST_STEP && (
-            <div>
-              {missing.length > 0 ? (
-                <WarningNote title="Falta preencher antes de enviar" className="mb-8">
-                  <ul className="space-y-1">
-                    {missing.map((label) => (
-                      <li key={label}>{label}</li>
-                    ))}
-                  </ul>
-                </WarningNote>
-              ) : (
-                <p className="mb-8 rounded-lg bg-accent-soft px-5 py-4 text-body text-ink">
-                  Tudo preenchido. Confira abaixo e envie.
-                </p>
-              )}
-              <p className="text-h4 font-semibold text-ink">{draft.title || 'Demanda sem nome'}</p>
-              <p className="mt-1.5 mb-6 text-body text-ink-2">{draft.problem}</p>
-              <DemandContent
-                {...draft}
-                outcome={{ title: 'O que ajudaria ao fim do semestre', text: draft.expectedOutcome }}
-              />
-              <section className="mt-10 rounded-lg border border-line bg-surface p-6">
-                <h3 className="text-body font-semibold text-ink">Depois de enviar</h3>
-                <ol className="mt-3 space-y-2.5">
-                  {NEXT_STEPS.map((text, index) => (
-                    <li key={text} className="flex gap-3 text-small text-ink-2">
-                      <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-monogram text-caption font-semibold text-monogram-ink">
-                        {index + 1}
-                      </span>
-                      {text}
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            </div>
-          )}
+      <div className="rounded-xl border border-line bg-surface p-5 sm:p-8">
+        {/* Travado enquanto grava: o que fosse digitado agora não iria junto. */}
+        <fieldset disabled={busy} className="min-w-0">
+          <DemandFields register={register} control={control} errors={shownErrors} values={values} />
+        </fieldset>
 
-          {error && (
-            <p role="alert" className="mt-6 text-small text-critical">
-              {error.message}
-            </p>
-          )}
+        <section className="mt-10 border-t border-line pt-6">
+          <h2 className="text-body font-semibold text-ink">Depois de enviar</h2>
+          <ol className="mt-3 space-y-2.5">
+            {NEXT_STEPS.map((text, index) => (
+              <li key={text} className="flex gap-3 text-small text-ink-2">
+                <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-monogram text-caption font-semibold text-monogram-ink">
+                  {index + 1}
+                </span>
+                {text}
+              </li>
+            ))}
+          </ol>
+        </section>
 
-          {/* No celular os botões ficam um embaixo do outro, na largura toda, com o principal em cima. */}
-          <div className="mt-10 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            {step > 0 ? (
-              <Button variant="secondary" size="xl" className="w-full sm:w-auto" onClick={() => goTo(step - 1)}>
-                <ArrowLeftIcon size={20} />
-                Voltar
-              </Button>
-            ) : (
-              <span className="hidden sm:block" />
-            )}
-            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
-              <Button variant="secondary" size="xl" className="w-full sm:w-auto" onClick={saveDraft} disabled={busy || (!isDirty && Boolean(submission))}>
-                <SaveIcon size={20} />
-                {save.isPending ? 'Guardando' : 'Guardar e continuar depois'}
-              </Button>
-              {step < LAST_STEP ? (
-                <Button variant="primary" size="xl" className="w-full sm:w-auto" onClick={next} disabled={busy}>
-                  Continuar
-                  <ArrowRightIcon size={20} />
-                </Button>
-              ) : (
-                <Button variant="primary" size="xl" className="w-full sm:w-auto" onClick={askToSend} disabled={busy}>
-                  <SendIcon size={20} />
-                  {submit.isPending ? 'Enviando' : submission?.stage === 'needs-changes' ? 'Reenviar para a triagem' : 'Enviar para a triagem'}
-                </Button>
-              )}
-            </div>
-          </div>
-        </form>
+        <div className="mt-8 flex flex-col gap-4">
+          <ConsentBox ref={consentRef} checked={consent} onChange={setConsent} error={consentError} />
+          <AiNotice />
+        </div>
 
-        {problems && (
-          <MissingFieldsDialog
-            description={step < LAST_STEP ? 'Para seguir para a próxima etapa, preencha o que está abaixo.' : 'Antes de enviar, preencha o que está abaixo.'}
-            items={problems}
-            onClose={() => setProblems(null)}
-          />
-        )}
-        {confirming && (
-          <ConfirmDialog
-            tone="action"
-            icon={<SendIcon size={26} />}
-            title="Enviar para o L.E.I.?"
-            description="O L.E.I. lê em alguns dias. Enquanto isso, vocês não editam o texto. Se faltar algo, ele pede um ajuste por aqui."
-            confirmLabel={submission?.stage === 'needs-changes' ? 'Sim, reenviar' : 'Sim, enviar'}
-            confirmIcon={<SendIcon size={20} />}
-            cancelLabel="Revisar mais"
-            pending={submit.isPending}
-            pendingLabel="Enviando"
-            error={submit.error?.message}
-            onConfirm={() => void send()}
-            onClose={() => setConfirming(false)}
-          />
-        )}
-
-        <aside className="lg:sticky lg:top-20 lg:self-start">
-          <p className="mb-2.5 text-small font-semibold text-brand-strong">Como aparece no cardápio</p>
-          <DemandPreviewCard draft={draft} organization={organization} />
-          <p className="mt-3 text-small text-ink-3">
-            É assim que o docente vê. As dúvidas dele chegam em Perguntas.
+        {error && (
+          <p role="alert" className="mt-6 text-small text-critical">
+            {error.message}
           </p>
-        </aside>
+        )}
+
+        {/* No celular os botões ficam um embaixo do outro, na largura toda, com o principal em cima. */}
+        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap sm:justify-end">
+          <Button variant="secondary" size="xl" className="w-full sm:w-auto" onClick={saveDraft} disabled={busy || (!changed && Boolean(submission))}>
+            <SaveIcon size={20} />
+            {save.isPending ? 'Guardando' : 'Guardar e continuar depois'}
+          </Button>
+          <Button variant="primary" size="xl" className="w-full sm:w-auto" onClick={askToSend} disabled={busy}>
+            <SendIcon size={20} />
+            {submit.isPending ? 'Enviando' : sendLabel}
+          </Button>
+        </div>
       </div>
-    </>
+
+      {problems && <MissingFieldsDialog description="Preencha o que está abaixo." items={problems} onClose={() => setProblems(null)} />}
+      {confirming && (
+        <ConfirmDialog
+          tone="action"
+          icon={<SendIcon size={26} />}
+          title="Enviar a demanda?"
+          description={
+            isTriageQuestion(submission?.review)
+              ? 'O texto é analisado de novo. Enquanto isso, vocês não editam.'
+              : 'O texto é analisado. Enquanto isso, vocês não editam. Se faltar algo, chega uma pergunta por aqui.'
+          }
+          confirmLabel="Sim, enviar"
+          confirmIcon={<SendIcon size={20} />}
+          cancelLabel="Revisar mais"
+          pending={submit.isPending}
+          pendingLabel="Enviando"
+          error={submit.error?.message}
+          onConfirm={() => void send()}
+          onClose={() => setConfirming(false)}
+        />
+      )}
+    </form>
   );
 };
 
-const NewDemand = () => {
-  const profile = useOrgProfile();
-  return (
-    <Page title="Submeter demanda" subtitle="Conte o problema do jeito que vocês vivem. São quatro etapas curtas." back={{ to: paths.orgDemands(), label: 'Demandas' }}>
-      <QueryView query={profile}>{({ organization }) => <SubmitForm organization={organization} />}</QueryView>
-    </Page>
-  );
-};
+const NewDemand = ({ owner }: { owner: string }) => (
+  <Page title="Submeter demanda" subtitle="São quatro perguntas. Escrevam do jeito que vocês falam." back={{ to: paths.orgDemands(), label: 'Demandas' }}>
+    <SubmitForm owner={owner} />
+  </Page>
+);
 
-const EditDemand = ({ id }: { id: string }) => {
+const EditDemand = ({ id, owner }: { id: string; owner: string }) => {
   const detail = useOrgDemand(id);
-  const profile = useOrgProfile();
 
-  if (detail.isPending || profile.isPending) {
+  if (detail.isPending) {
     return (
       <Page title="Editar demanda" back={{ to: paths.orgDemand(id), label: 'Demanda' }}>
         <LoadingState />
       </Page>
     );
   }
-  // Publicada ou na triagem não se edita por aqui: volta para o detalhe, que explica o porquê.
+  // Publicada ou em análise não se edita por aqui: volta para o detalhe, que explica o porquê.
   if (detail.data && (detail.data.kind !== 'submission' || !canEditSubmission(detail.data.submission))) return <Navigate to={paths.orgDemand(id)} replace />;
 
   return (
     <Page title="Editar demanda" back={{ to: paths.orgDemand(id), label: 'Demanda' }}>
       <QueryView query={detail}>
         {(data) =>
-          data.kind === 'submission' && profile.data ? (
-            <SubmitForm key={data.submission.id} submission={data.submission} organization={profile.data.organization} />
+          data.kind === 'submission' ? (
+            <SubmitForm key={data.submission.id} submission={data.submission} owner={owner} />
           ) : (
             <p className="text-small text-ink-2">
               Não deu para abrir esta demanda.{' '}
@@ -331,8 +274,12 @@ const EditDemand = ({ id }: { id: string }) => {
   );
 };
 
-/** Nova demanda ou edição de rascunho e de demanda devolvida, no mesmo formulário em quatro etapas. */
+/** Nova demanda ou edição de rascunho e de demanda devolvida, nas mesmas quatro perguntas. */
 export const SubmitDemandPage = () => {
   const { demandId } = useParams();
-  return demandId ? <EditDemand id={demandId} /> : <NewDemand />;
+  const account = useOrgAccount();
+  // A cópia do que foi digitado é lida uma vez, ao montar, e precisa saber de quem é.
+  if (account.isPending) return <LoadingState />;
+  const owner = account.data?.organizationId ?? '';
+  return demandId ? <EditDemand id={demandId} owner={owner} /> : <NewDemand owner={owner} />;
 };

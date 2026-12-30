@@ -4,13 +4,16 @@
  */
 export const queryKeys = {
   account: ['account'],
+  authMe: ['auth', 'me'],
   calendar: ['calendar'],
+  terms: ['terms'],
   demands: ['demands'],
   demand: (id: string) => ['demands', id],
   projects: ['projects'],
   project: (id: string) => ['projects', id],
   disciplines: ['disciplines'],
   skillCatalog: ['skill-catalog'],
+  courseOptions: ['course-catalog', 'options'],
   discipline: (id: string) => ['disciplines', id],
   organizations: ['organizations'],
   organization: (id: string) => ['organizations', id],

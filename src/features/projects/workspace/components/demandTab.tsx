@@ -5,7 +5,7 @@ import { ArrowRightIcon, ChatIcon } from '@/components/ui/icons';
 import { Tag } from '@/components/ui/tag';
 import type { Project } from '@/domain/types';
 import { useDemand } from '@/features/demands/useDemands';
-import { CONSTRAINT_COPY } from '@/features/demands/utils/demandPresentation';
+import { CONSTRAINT_COPY, EXPECTED_OUTCOME_TITLE, ownScopeNote } from '@/features/demands/utils/demandPresentation';
 import { paths } from '@/routes/paths';
 import { pluralize } from '@/utils/format';
 
@@ -35,6 +35,7 @@ export const DemandTab = ({ project }: { project: Project }) => {
     );
   }
   const { demand } = data;
+  const scopeNote = ownScopeNote(demand);
   const answered = demand.questions.filter((question) => question.replies.length > 0).length;
 
   return (
@@ -55,9 +56,17 @@ export const DemandTab = ({ project }: { project: Project }) => {
           </ul>
         </Block>
 
-        <Block title="O que cabe no semestre">
-          <p className="text-body text-ink-2">{demand.scopeNote}</p>
-        </Block>
+        {demand.expectedOutcome && (
+          <Block title={EXPECTED_OUTCOME_TITLE}>
+            <p className="text-body text-ink-2">{demand.expectedOutcome}</p>
+          </Block>
+        )}
+
+        {scopeNote && (
+          <Block title="O que cabe no semestre">
+            <p className="text-body text-ink-2">{scopeNote}</p>
+          </Block>
+        )}
 
         <Block title="Competências pedidas">
           <div className="flex flex-wrap gap-1.5">

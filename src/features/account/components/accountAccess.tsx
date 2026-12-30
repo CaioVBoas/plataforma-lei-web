@@ -80,7 +80,7 @@ const PasswordForm = ({ role, onDone }: { role: AccessRole; onDone: () => void }
   );
 };
 
-const DeleteAccountModal = ({ role, email, consequence, onClose }: { role: AccessRole; email: string; consequence: string; onClose: () => void }) => {
+export const DeleteAccountModal = ({ role, email, consequence, onClose }: { role: AccessRole; email: string; consequence: string; onClose: () => void }) => {
   const toast = useToast();
   const remove = useDeleteAccount(role);
   const [typed, setTyped] = useState('');

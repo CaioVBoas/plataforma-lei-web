@@ -24,7 +24,7 @@ No modo real (sem `VITE_USE_MOCKS=true`), o portal do docente SHALL obter a list
 
 ### Requirement: Cadastro e edição persistem na API
 
-Criar uma disciplina SHALL enviar à API `name`, `code`, `level`, `students`, `teamSize`, `projectSlots` e `skills`, sem `semester` e sem `coTeachers`. Editar SHALL usar atualização parcial da mesma disciplina. Em sucesso, a lista e o detalhe SHALL ser recarregados com o que a API devolveu. O código da disciplina SHALL ser obrigatório no formulário.
+Criar uma disciplina SHALL enviar à API `name`, `code`, `level`, `students`, `teamSize` e `skills`, sem `semester` e sem `coTeachers`. Editar SHALL usar atualização parcial da mesma disciplina. Em sucesso, a lista e o detalhe SHALL ser recarregados com o que a API devolveu. O código da disciplina SHALL ser obrigatório no formulário.
 
 #### Scenario: Nova disciplina
 - **WHEN** o docente preenche o formulário completo e confirma
@@ -35,7 +35,7 @@ Criar uma disciplina SHALL enviar à API `name`, `code`, `level`, `students`, `t
 - **THEN** o formulário bloqueia o envio com uma mensagem no campo, sem chamar a API
 
 #### Scenario: Regra rejeitada pela API
-- **WHEN** a API responde `400` ou `409` (por exemplo, "A disciplina já tem 2 projetos em curso. As vagas não podem ficar abaixo disso.")
+- **WHEN** a API responde `400` ou `409` (por exemplo, "Informe o código da disciplina.")
 - **THEN** a tela mostra exatamente a mensagem da API e mantém o que o docente digitou
 
 #### Scenario: Sem semestre corrente

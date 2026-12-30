@@ -43,6 +43,8 @@ export const requestSignupCode = async (payload: SignupPayload): Promise<accessS
     email: payload.email,
     password: payload.password,
     department: payload.department,
+    courseKeys: payload.courseKeys,
+    acceptedTermsVersion: payload.acceptedTermsVersion,
   });
   return response.data;
 };
@@ -65,6 +67,8 @@ export const signup = async ({
     email: payload.email,
     password: payload.password,
     department: payload.department,
+    courseKeys: payload.courseKeys,
+    acceptedTermsVersion: payload.acceptedTermsVersion,
     code,
   });
   const role = apiRoleToUserRole(response.data.user.role);
@@ -105,6 +109,8 @@ export const requestOrgSignupCode = async (
     focalRole: payload.position,
     email: payload.email,
     password: payload.password,
+    classLimit: payload.classLimit,
+    acceptedTermsVersion: payload.acceptedTermsVersion,
   });
   return response.data;
 };
@@ -131,6 +137,8 @@ export const signupOrganization = async ({
     focalRole: payload.position,
     email: payload.email,
     password: payload.password,
+    classLimit: payload.classLimit,
+    acceptedTermsVersion: payload.acceptedTermsVersion,
     code,
   });
   const role = apiRoleToUserRole(response.data.user.role);
@@ -172,6 +180,7 @@ export const resetPassword = async ({
 };
 
 export const getMe = async (): Promise<ApiUserResponse> => {
+  if (mocksEnabled) return mockRequest(() => server.getMe());
   const response = await apiClient.get<ApiUserResponse>('/auth/me');
   return response.data;
 };

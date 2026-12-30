@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/feedback/toastContext';
+import { queryKeys } from '@/lib/queryKeys';
 import { paths } from '@/routes/paths';
 import * as authApi from './authApi';
 import { session } from './session';
@@ -30,7 +31,7 @@ export const useResetPassword = () => useMutation({ mutationFn: authApi.resetPas
 /** Obtém os dados do usuário autenticado no backend via /auth/me. */
 export const useCurrentUser = () => {
   return useQuery({
-    queryKey: ['auth', 'me'],
+    queryKey: queryKeys.authMe,
     queryFn: authApi.getMe,
     enabled: session.isAuthenticated(),
     staleTime: 5 * 60 * 1000,

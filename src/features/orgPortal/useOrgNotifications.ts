@@ -5,14 +5,21 @@ import { useOrgDemands, useOrgProjects } from './useOrgPortal';
 
 /** Avisos da organização, derivados das demandas e dos projetos dela. Alimenta o sino e a página de avisos. */
 export const useOrgNotifications = () => {
-  const { data: demands } = useOrgDemands();
-  const { data: projects } = useOrgProjects();
-  const { data: calendar } = useCalendar();
+  const demandsQuery = useOrgDemands();
+  const projectsQuery = useOrgProjects();
+  const calendarQuery = useCalendar();
+  const demands = demandsQuery.data;
+  const projects = projectsQuery.data;
+  const calendar = calendarQuery.data;
 
   const notifications = useMemo(
     () => (demands && projects && calendar ? buildOrgNotifications(demands, projects, calendar.today) : undefined),
     [demands, projects, calendar],
   );
 
-  return { notifications, pending: notifications?.filter((item) => item.actionable).length ?? 0 };
+  return {
+    notifications,
+    queries: [demandsQuery, projectsQuery, calendarQuery],
+    pending: notifications?.filter((item) => item.actionable).length ?? 0,
+  };
 };

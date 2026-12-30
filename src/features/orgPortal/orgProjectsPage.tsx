@@ -1,123 +1,81 @@
+import { CLASS_LABELS } from '@/content/glossary';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { LoadingState } from '@/components/feedback/queryStates';
-import { buttonClassName } from '@/components/ui/buttonStyles';
+import { useSearchParams } from 'react-router-dom';
+import { PendingState } from '@/components/feedback/queryStates';
 import { cardGridClassName } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/emptyState';
 import { FilterBar } from '@/components/ui/filterBar';
 import { FilterDropdown } from '@/components/ui/filterDropdown';
 import { SearchInput } from '@/components/ui/formControls';
-import { FolderIcon } from '@/components/ui/icons';
 import { InfoBanner } from '@/components/ui/infoBanner';
 import { Page } from '@/components/ui/page';
-import { Tag } from '@/components/ui/tag';
-import { formatRelativeDays, formatShortDate } from '@/domain/calendar';
-import { isOverdue, nextMilestone, projectStage, type ProjectStage } from '@/domain/projectLifecycle';
-import type { IsoDate } from '@/domain/types';
+import { projectStage, type ProjectStage } from '@/domain/projectLifecycle';
 import { useCalendar } from '@/features/calendar/useCalendar';
-import { MilestoneTrack } from '@/features/projects/shared/components/milestoneTrack';
-import { STAGE_COPY } from '@/features/projects/shared/utils/projectPresentation';
-import { paths } from '@/routes/paths';
-import { cn } from '@/utils/cn';
 import { normalizeText } from '@/utils/format';
+import { OrgProjectCard } from './components/orgProjectCard';
+import { ProposalSection } from './components/proposalSection';
 import { SubmitDemandLink } from './components/submitDemandLink';
 import type { OrgProjectSummary } from './types';
-import { useOrgProjects } from './useOrgPortal';
-import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from './utils/orgPresentation';
+import { useOrgDemands, useOrgProjects } from './useOrgPortal';
 
-type Filter = 'todos' | 'planejamento' | 'andamento' | 'concluidos';
+type Filter = 'todos' | 'planejamento' | 'andamento' | 'pausados' | 'concluidos';
 
-const FILTERS: Filter[] = ['todos', 'planejamento', 'andamento', 'concluidos'];
-const STAGE_BY_FILTER: Record<Exclude<Filter, 'todos'>, ProjectStage> = { planejamento: 'planning', andamento: 'running', concluidos: 'done' };
-const LABELS: Record<Filter, string> = { todos: 'Todos', planejamento: 'Em planejamento', andamento: 'Em andamento', concluidos: 'Concluídos' };
+const FILTERS: Filter[] = ['todos', 'planejamento', 'andamento', 'pausados', 'concluidos'];
+const STAGE_BY_FILTER: Record<Exclude<Filter, 'todos'>, ProjectStage> = { planejamento: 'planning', andamento: 'running', pausados: 'paused', concluidos: 'done' };
+const LABELS: Record<Filter, string> = { todos: 'Todos', planejamento: 'Em negociação', andamento: 'Em andamento', pausados: 'Pausados', concluidos: 'Concluídos' };
 
 const HELP: Record<Filter, string> = {
-  todos: 'Cada projeto é uma turma trabalhando num problema de vocês. São seis etapas.',
-  planejamento: 'O docente revisa o plano e marca a primeira reunião.',
+  todos: 'Cada turma aceita trabalha num problema de vocês. São seis etapas.',
+  planejamento: 'Vocês aceitaram. O docente revisa o plano e marca a primeira reunião.',
   andamento: 'A turma trabalha. Vocês veem as duas entregas.',
+  pausados: 'O docente saiu da plataforma e o projeto parou.',
   concluidos: 'Já terminaram. Veja o que ficou com vocês.',
-};
-
-/** Um projeto em cartão: estado, quem faz, o andamento em seis traços e o próximo passo em palavras simples. */
-const OrgProjectCard = ({ project, today }: { project: OrgProjectSummary; today: IsoDate }) => {
-  const stage = STAGE_COPY[projectStage(project.milestones)];
-  const next = nextMilestone(project.milestones);
-  const overdue = next ? isOverdue(next, today) : false;
-  const withYou = next ? ORG_FACING_MILESTONES.includes(next.id) : false;
-
-  return (
-    <article className="flex h-full min-w-0 flex-col rounded-lg border border-line bg-surface p-6 sm:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Tag pill tone={stage.tone}>
-          {stage.label}
-        </Tag>
-        {withYou && <span className="text-small font-semibold text-accent">Com a participação de vocês</span>}
-      </div>
-      <h3 className="mt-4 text-h4 font-semibold text-ink">{project.title}</h3>
-      <p className="mt-1.5 text-small text-ink-2">
-        {project.disciplineName}, com {project.teacherName} · {project.semester}
-      </p>
-      <MilestoneTrack milestones={project.milestones} className="mt-5" />
-
-      <div className="mt-auto pt-6">
-        <p className="rounded-md bg-canvas px-4 py-3.5 text-small text-ink">
-          <span className="font-semibold">{next ? 'Próximo passo: ' : 'Resultado: '}</span>
-          {next ? (
-            <>
-              {ORG_MILESTONE_COPY[next.id].title},{' '}
-              <span className={cn(overdue && 'font-semibold text-caution')}>
-                {overdue ? 'atrasado, era para ' : 'até '}
-                {formatShortDate(next.dueAt)} ({formatRelativeDays(today, next.dueAt)})
-              </span>
-              .
-            </>
-          ) : (
-            (project.outcome?.summary ?? 'Projeto concluído.')
-          )}
-        </p>
-        <Link to={paths.orgProject(project.id)} className={cn(buttonClassName({ variant: 'secondary', size: 'xl', fullWidth: true }), 'mt-4')}>
-          <FolderIcon size={20} />
-          Abrir o projeto
-        </Link>
-      </div>
-    </article>
-  );
 };
 
 const TITLE = 'Projetos';
 const SUBTITLE = 'As turmas que trabalham, ou já trabalharam, nos problemas de vocês.';
 
 export const OrgProjectsPage = () => {
-  const { data: projects } = useOrgProjects();
-  const { data: calendar } = useCalendar();
+  const projectsQuery = useOrgProjects();
+  const projects = projectsQuery.data;
+  const calendarQuery = useCalendar();
+  const calendar = calendarQuery.data;
+  const demandsQuery = useOrgDemands();
+  const demands = demandsQuery.data;
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
 
-  if (!projects || !calendar) {
+  if (!projects || !demands || !calendar) {
     return (
       <Page title={TITLE} subtitle={SUBTITLE}>
-        <LoadingState />
+        <PendingState queries={[projectsQuery, demandsQuery, calendarQuery]} />
       </Page>
     );
   }
 
+  const proposals = demands.flatMap((demand) => demand.proposals.map((proposal) => ({ proposal, demandTitle: demand.title })));
+  const proposalSection = proposals.length > 0 && <ProposalSection items={proposals} className="mb-10" />;
+
   if (projects.length === 0) {
     return (
       <Page title={TITLE} subtitle={SUBTITLE}>
-        <EmptyState
-          title="Nenhum projeto ainda"
-          description="Quando um docente levar uma demanda de vocês para a turma, o projeto aparece aqui."
-          action={<SubmitDemandLink />}
-        />
+        {proposalSection || (
+          <EmptyState
+            title="Nenhuma turma aceita ainda"
+            description="Quando um docente pedir uma demanda de vocês para a turma, o pedido aparece aqui para vocês aceitarem ou recusarem."
+            action={<SubmitDemandLink />}
+          />
+        )}
       </Page>
     );
   }
 
   const requested = searchParams.get('estado') as Filter | null;
   const filter: Filter = requested && FILTERS.includes(requested) ? requested : 'todos';
-  const matches = (project: OrgProjectSummary, value: Filter) => value === 'todos' || projectStage(project.milestones) === STAGE_BY_FILTER[value];
+  const matches = (project: OrgProjectSummary, value: Filter) => value === 'todos' || projectStage(project) === STAGE_BY_FILTER[value];
   const count = (value: Filter) => projects.filter((project) => matches(project, value)).length;
-  // Primeiro o que está em curso, depois os concluídos, do mais recente ao mais antigo.
+  const stopped = (project: OrgProjectSummary) => ['paused', 'done'].includes(projectStage(project));
+  // Primeiro o que está em curso, depois os pausados e concluídos, do mais recente ao mais antigo.
   const param = (key: string) => searchParams.get(key) ?? 'todos';
   const setParam = (key: string, value: string) =>
     setSearchParams(
@@ -143,10 +101,11 @@ export const OrgProjectsPage = () => {
   const filtering = narrowing || filter !== 'todos';
   const visible = projects
     .filter((project) => matches(project, filter) && passesRow(project))
-    .sort((a, b) => Number(projectStage(a.milestones) === 'done') - Number(projectStage(b.milestones) === 'done') || b.semester.localeCompare(a.semester));
+    .sort((a, b) => Number(stopped(a)) - Number(stopped(b)) || b.semester.localeCompare(a.semester));
 
   return (
     <Page title={TITLE} subtitle={SUBTITLE}>
+      {proposalSection}
       <FilterBar label="Filtrar projetos" onClear={filtering ? () => {
           setSearch('');
           setSearchParams({}, { replace: true });
@@ -164,7 +123,7 @@ export const OrgProjectsPage = () => {
           options={FILTERS.map((value) => ({ value, label: LABELS[value], count: count(value) }))}
         />
         <FilterDropdown
-          label="Disciplina"
+          label={CLASS_LABELS.class}
           value={discipline}
           onChange={(value) => setParam('disciplina', value)}
           options={[{ value: 'todos', label: 'Todas' }, ...uniq(projects.map((project) => project.disciplineName)).map((name) => ({ value: name, label: name }))]}
@@ -199,7 +158,7 @@ export const OrgProjectsPage = () => {
       ) : (
         <EmptyState
           title={narrowing ? 'Nada com esses filtros' : `Nada em "${LABELS[filter]}"`}
-          description={narrowing ? 'Mude ou limpe os filtros para ver outros projetos.' : 'Nenhum projeto neste estado agora.'}
+          description={narrowing ? 'Mude ou limpe os filtros para ver outras turmas.' : 'Nenhuma turma aceita neste estado agora.'}
         />
       )}
     </Page>

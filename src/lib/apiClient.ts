@@ -37,6 +37,11 @@ apiClient.interceptors.response.use(
       }
     }
 
+    if (error.request && !error.response) {
+      error.message = 'Não foi possível falar com o servidor. Confira a internet e tente de novo.';
+      return Promise.reject(error);
+    }
+
     const rawMessage = error.response?.data?.message;
     const fallbackMessage =
       error.response?.status === 503
@@ -45,6 +50,8 @@ apiClient.interceptors.response.use(
     const customMessage = Array.isArray(rawMessage) ? rawMessage.join(', ') : rawMessage || fallbackMessage;
 
     error.message = customMessage;
+    // O `code` do corpo diz qual regra recusou; sem ele, fica o do axios.
+    error.code = error.response?.data?.code ?? error.code;
     return Promise.reject(error);
   },
 );

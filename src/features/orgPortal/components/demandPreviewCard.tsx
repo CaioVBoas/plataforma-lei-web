@@ -1,19 +1,17 @@
 import { Monogram } from '@/components/ui/monogram';
 import { Tag } from '@/components/ui/tag';
-import type { DemandDraft } from '@/domain/types';
+import type { Demand } from '@/domain/types';
 import { CONSTRAINT_COPY } from '@/features/demands/utils/demandPresentation';
-import { cn } from '@/utils/cn';
 import { pluralize } from '@/utils/format';
 
 /**
- * O cartão como o docente vai ver no cardápio, montado enquanto a organização
- * escreve. A linha de baixo mostra o que ela informou; qual turma combina é
- * calculado para cada docente e não aparece aqui.
+ * O cartão como o docente vê no cardápio. Qual turma combina é calculado para
+ * cada docente e não aparece aqui.
  */
-export const DemandPreviewCard = ({ draft, organization }: { draft: DemandDraft; organization: { name: string; logo?: string } }) => {
+export const DemandPreviewCard = ({ demand, organization }: { demand: Demand; organization: { name: string; logo?: string } }) => {
   const facts = [
-    draft.skills.length > 0 ? pluralize(draft.skills.length, 'competência', 'competências') : 'Competências na triagem',
-    ...draft.constraints.map((constraint) => CONSTRAINT_COPY[constraint].label),
+    demand.skills.length > 0 ? pluralize(demand.skills.length, 'competência', 'competências') : 'Sem competências indicadas',
+    ...demand.constraints.map((constraint) => CONSTRAINT_COPY[constraint].label),
   ];
 
   return (
@@ -26,12 +24,8 @@ export const DemandPreviewCard = ({ draft, organization }: { draft: DemandDraft;
         <Tag tone="accent">Nova</Tag>
       </div>
 
-      <p className={cn('mt-3 text-h4 font-semibold break-words', draft.title.trim() ? 'text-ink' : 'text-ink-3')}>
-        {draft.title.trim() || 'Nome da demanda'}
-      </p>
-      <p className={cn('mt-1.5 line-clamp-3 text-small break-words', draft.problem.trim() ? 'text-ink-2' : 'text-ink-3')}>
-        {draft.problem.trim() || 'O problema em uma frase, do ponto de vista de quem sofre com ele.'}
-      </p>
+      <p className="mt-3 text-h4 font-semibold break-words text-ink">{demand.title}</p>
+      <p className="mt-1.5 line-clamp-3 text-small break-words text-ink-2">{demand.problem}</p>
 
       <div className="mt-5 border-t border-line pt-4">
         <p className="text-small text-ink-3">A turma que combina aparece para cada docente</p>

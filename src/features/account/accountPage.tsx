@@ -13,6 +13,7 @@ import { ProfileHeader } from '@/components/ui/profileHeader';
 import { resizeToSquare } from '@/utils/resizeImage';
 import type { Account } from '@/domain/types';
 import { AccountAccess } from './components/accountAccess';
+import { AccountCourses } from './components/accountCourses';
 import { useAccount, useUpdateAccount } from './useAccount';
 
 /** Trocar ou tirar a foto de perfil. A imagem é reduzida no navegador antes de salvar. */
@@ -69,17 +70,22 @@ const DATA_GROUP = { title: 'Seus dados', hint: 'As organizações veem seu nome
 
 /** Os dados para ler: tudo já preenchido, sem campo aberto. */
 const AccountView = ({ account }: { account: Account }) => (
-  <div className="@container rounded-lg border border-line bg-surface p-6 sm:p-7">
-    <FormGroup {...DATA_GROUP}>
-      <InfoList
-        items={[
-          { label: 'Nome', value: account.name },
-          { label: 'Departamento', value: account.department },
-          { label: 'Telefone', value: account.phone },
-        ]}
-      />
-    </FormGroup>
-  </div>
+  <>
+    <div className="@container rounded-lg border border-line bg-surface p-6 sm:p-7">
+      <FormGroup {...DATA_GROUP}>
+        <InfoList
+          items={[
+            { label: 'Nome', value: account.name },
+            { label: 'Departamento', value: account.department },
+            { label: 'Telefone', value: account.phone },
+          ]}
+        />
+      </FormGroup>
+    </div>
+    <div className="mt-6">
+      <AccountCourses account={account} />
+    </div>
+  </>
 );
 
 /** Os mesmos dados com os campos abertos, depois de "Editar perfil". */
@@ -212,7 +218,7 @@ export const AccountPage = () => {
               role="docente"
               email={account.email}
               emailHint="Vem do seu e-mail institucional e não muda aqui."
-              deleteConsequence="Seu acesso ao PLEI é apagado e você sai na hora. Projetos já registrados no SIGAA continuam com o L.E.I. e com as organizações."
+              deleteConsequence="Seu nome, foto, telefone, e-mail, senha e as cadeiras escolhidas são apagados, e você sai na hora. As propostas que ainda não estão no SIGAA, em turmas só suas, são encerradas. Projeto em andamento numa turma só sua é pausado, e a demanda volta ao cardápio para outra turma. Turmas com co-docente, projetos encerrados e perguntas respondidas ficam, sem o seu nome."
             />
           )}
         </QueryView>
