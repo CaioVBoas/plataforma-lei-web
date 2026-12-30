@@ -25,6 +25,8 @@ const INTRO: Record<Party, { edit: string; read: string }> = {
 interface AgreementPanelProps {
   side: Party;
   project: Pick<Project, 'id' | 'stage' | 'milestones' | 'semester' | 'organizationDeparted'>;
+  /** O fim do semestre da turma, que só o portal do docente conhece. */
+  endsAt?: string;
   className?: string;
 }
 
@@ -32,7 +34,7 @@ interface AgreementPanelProps {
 const DEPARTED_INTRO = 'A organização saiu da plataforma. Até o registro no SIGAA, você ainda pode mudar o combinado.';
 
 /** O combinado de uma turma aceita: ler, mudar, pedir ajuste e ver o que já mudou. */
-export const AgreementPanel = ({ side, project, className }: AgreementPanelProps) => {
+export const AgreementPanel = ({ side, project, endsAt, className }: AgreementPanelProps) => {
   const query = useProjectPanel(side, project.id);
   const { data: calendar } = useCalendar();
   const [editing, setEditing] = useState(false);
@@ -56,8 +58,8 @@ export const AgreementPanel = ({ side, project, className }: AgreementPanelProps
                   side={side}
                   projectId={project.id}
                   panel={panel}
-                  // O site só tem o calendário vigente: turma de outro semestre, quem confere as datas é a API.
-                  semester={calendar.id === project.semester ? calendar : undefined}
+                  // Sem o fim do semestre desta turma, quem confere o limite é a API.
+                  semester={endsAt && calendar.id === project.semester ? { startsAt: calendar.startsAt, endsAt } : undefined}
                   done={done}
                   // Releitura que falha devolve os dados antigos: compará-los daria um conflito sem nada.
                   reload={async () => {

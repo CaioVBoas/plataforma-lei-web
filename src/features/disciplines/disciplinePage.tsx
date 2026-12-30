@@ -80,6 +80,7 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
   const navigate = useNavigate();
   const update = useUpdateDiscipline();
   const remove = useRemoveDiscipline();
+  const calendarQuery = useCalendar();
   const { data: projects = [] } = useProjects();
   const hasRecords = projects.some((project) => project.disciplineId === discipline.id);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
@@ -96,12 +97,17 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
   return (
     <div className="overflow-hidden rounded-lg border border-line">
       <div className="p-5 sm:p-6">
-        <DisciplineForm
-          key={discipline.id}
-          formId={formId}
-          defaultValues={discipline}
-          onSubmit={(input) => update.mutate({ id: discipline.id, input }, { onSuccess: () => toast.show('Turma atualizada.') })}
-        />
+        <QueryView query={calendarQuery}>
+          {(calendar) => (
+            <DisciplineForm
+              key={discipline.id}
+              formId={formId}
+              discipline={discipline}
+              calendar={calendar}
+              onSubmit={(input) => update.mutate({ id: discipline.id, input }, { onSuccess: () => toast.show('Turma atualizada.') })}
+            />
+          )}
+        </QueryView>
         {update.isError && (
           <p role="alert" className="mt-4 text-small text-critical">
             {update.error.message}
@@ -117,7 +123,7 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
         ) : (
           <span className="text-small text-ink-3">Turma com proposta ou projeto não pode ser removida: o histórico fica guardado.</span>
         )}
-        <Button variant="primary" type="submit" form={formId} disabled={update.isPending}>
+        <Button variant="primary" type="submit" form={formId} disabled={update.isPending || !calendarQuery.data}>
           <CheckIcon size={16} />
           Salvar alterações
         </Button>

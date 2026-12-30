@@ -1,6 +1,7 @@
 import { PANEL_LIMITS, panelAccess, panelChanges, PanelOutdatedError, panelProblems, panelValues, isDateField, PANEL_FIELDS, type PanelValues } from '@/domain/projectPanel';
 import type { Party, Project, ProjectPanel } from '@/domain/types';
 import { db, findOrThrow, NotFoundError, RuleError, type PanelRecord } from '../db';
+import { withUsage } from './disciplines';
 
 /** Combinado que ninguém mexeu ainda: o recorte vem da demanda. */
 const recordOf = (project: Project): PanelRecord =>
@@ -48,7 +49,9 @@ export const updatePanel = (id: string, side: Party, version: number, changes: P
   const done = new Set<string>(project.milestones.filter((milestone) => milestone.doneAt).map((milestone) => milestone.id));
   const changing = panelChanges(current, changes);
   const changed = PANEL_FIELDS.filter((field) => changing[field] !== undefined);
-  const semester = project.semester === db.calendar.id ? db.calendar : undefined;
+  const discipline = db.disciplines.find((candidate) => candidate.id === project.disciplineId);
+  const endsAt = discipline && withUsage(discipline).dates?.endsAt;
+  const semester = endsAt && project.semester === db.calendar.id ? { startsAt: db.calendar.startsAt, endsAt } : undefined;
   const problem = Object.values(panelProblems(current, changing, semester, done))[0];
   if (problem) throw new RuleError(problem);
   if (changed.length === 0) return;

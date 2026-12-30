@@ -11,7 +11,7 @@ import { TutorialInvite } from '@/components/ui/tutorialInvite';
 import { WelcomeHero } from '@/components/ui/welcomeHero';
 import { ArrowRightIcon, PlusIcon, TrayIcon } from '@/components/ui/icons';
 import { Page } from '@/components/ui/page';
-import { formatShortDate, isLinkWindowOpen, semesterWeek } from '@/domain/calendar';
+import { closedWindowSince, formatShortDate, isLinkWindowOpen, semesterWeek } from '@/domain/calendar';
 import { activeInvitation, rankDemandsFor } from '@/domain/matching';
 import type { Account, Demand, Project, SemesterCalendar } from '@/domain/types';
 import { useAccount, useUpdateAccount } from '@/features/account/useAccount';
@@ -96,10 +96,14 @@ const inviteText = (count: number) =>
 
 const semesterLine = (calendar: SemesterCalendar, disciplines: DisciplineWithUsage[]) => {
   const week = semesterWeek(calendar);
-  const base = `Semana ${week.current} de ${week.total} do semestre ${calendar.id}.`;
-  if (!isLinkWindowOpen(calendar)) return base;
+  const base = `Semana ${week.current}${week.total ? ` de ${week.total}` : ''} do semestre ${calendar.id}.`;
   if (disciplines.length === 0) return `${base} Cadastre suas turmas para começar.`;
-  return `${base} Suas turmas podem receber demandas até ${formatShortDate(calendar.linkDeadline)}.`;
+  const deadlines = disciplines.flatMap((discipline) => (discipline.dates && isLinkWindowOpen(discipline, calendar.today) ? [discipline.dates.linkDeadline] : [])).sort();
+  if (deadlines.length === 0) return base;
+  const last = formatShortDate(deadlines[deadlines.length - 1]);
+  return deadlines[0] === deadlines[deadlines.length - 1]
+    ? `${base} Suas turmas podem receber demandas até ${last}.`
+    : `${base} Cada turma tem o seu prazo para receber demandas; o último é ${last}.`;
 };
 
 const HomeContent = ({ account, calendar }: { account: Account; calendar: SemesterCalendar }) => {
@@ -137,7 +141,7 @@ const HomeContent = ({ account, calendar }: { account: Account; calendar: Semest
         />
       }
     >
-      {disciplines.length > 0 && isLinkWindowOpen(calendar) && (
+      {disciplines.length > 0 && !closedWindowSince(disciplines, calendar.today) && (
         <MascotInvite
           title="Vamos achar o projeto da sua turma?"
           text={inviteText(fittingCount(demands, disciplines))}

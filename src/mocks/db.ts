@@ -1,4 +1,4 @@
-import type { Demand, OrgAccount, Organization, OrganizationContact, ProjectPanel } from '@/domain/types';
+import type { ClassDates, Demand, Discipline, OrgAccount, Organization, OrganizationContact, ProjectPanel } from '@/domain/types';
 import { ACCOUNT } from './seed/account';
 import { CALENDAR } from './seed/calendar';
 import { DEMANDS } from './seed/demands';
@@ -19,6 +19,9 @@ export type OrganizationRecord = Organization & { contact: OrganizationContact }
  * demonstração não traz como projeto.
  */
 export type DemandRecord = Omit<Demand, 'status' | 'myProposal' | 'match'> & { takenByColleague?: boolean };
+
+/** A turma guarda só as datas informadas nela; as que valem são calculadas na saída. */
+export type DisciplineRecord = Omit<Discipline, 'dates'> & { dates?: ClassDates };
 
 /** As datas do combinado são os prazos das etapas e não se guardam duas vezes. */
 export type PanelRecord = Omit<ProjectPanel, 'calendar' | 'editable'>;

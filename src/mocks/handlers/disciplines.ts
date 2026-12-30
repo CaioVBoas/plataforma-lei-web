@@ -1,45 +1,75 @@
 import { CLASS_LABELS } from '@/content/glossary';
 import { isOngoing } from '@/domain/projectLifecycle';
-import type { Discipline } from '@/domain/types';
-import type { DisciplineInput, DisciplineWithUsage } from '@/features/disciplines/types';
-import { normalizeText } from '@/utils/format';
-import { db, findOrThrow, RuleError } from '../db';
+import { classDateProblem, effectiveDates } from '@/domain/classDates';
+import type { ClassDates } from '@/domain/types';
+import type { DisciplineInput, DisciplineWithUsage, NewClassInput } from '@/features/disciplines/types';
+import { db, findOrThrow, RuleError, type DisciplineRecord } from '../db';
 import { SKILL_CATALOG } from '../seed/disciplines';
 
 const NOT_FOUND = CLASS_LABELS.classNotFound;
 
-export const withUsage = (discipline: Discipline): DisciplineWithUsage => ({
-  ...discipline,
-  activeProjects: db.projects.filter((project) => project.disciplineId === discipline.id && isOngoing(project)).length,
-  isCurrent: discipline.semester === db.calendar.id,
-});
+export const withUsage = (record: DisciplineRecord): DisciplineWithUsage => {
+  const isCurrent = record.semester === db.calendar.id;
+  return {
+    ...record,
+    // O calendário só vale para as turmas do próprio semestre.
+    dates: effectiveDates(record.dates, isCurrent ? db.calendar : undefined),
+    activeProjects: db.projects.filter((project) => project.disciplineId === record.id && isOngoing(project)).length,
+    isCurrent,
+  };
+};
 
 export const listDisciplines = (): DisciplineWithUsage[] => db.disciplines.map(withUsage);
 
 export const getDiscipline = (id: string) => withUsage(findOrThrow(db.disciplines, id, NOT_FOUND));
 
-const validate = (input: DisciplineInput) => {
-  if (!input.name.trim()) throw new RuleError('Informe o nome da turma.');
-  if (input.students < 1) throw new RuleError('A turma precisa ter ao menos um estudante.');
-  if (input.teamSize < 1 || input.teamSize > input.students) throw new RuleError('O tamanho da equipe precisa caber na turma.');
+const checkSize = (students: number, teamSize: number) => {
+  if (students < 1) throw new RuleError('A turma precisa ter ao menos um estudante.');
+  if (teamSize < 1 || teamSize > students) throw new RuleError('O tamanho da equipe precisa caber na turma.');
 };
 
-const slugOf = (name: string) =>
-  normalizeText(name)
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+const checkDates = (dates: ClassDates, previousLinkDeadline?: string) => {
+  const problem = classDateProblem(dates, db.calendar, previousLinkDeadline);
+  if (problem) throw new RuleError(problem.message);
+};
 
-export const createDiscipline = (input: DisciplineInput): DisciplineWithUsage => {
-  validate(input);
-  const discipline: Discipline = { ...input, id: `${slugOf(input.name)}-${Date.now()}`, semester: db.calendar.id, coTeachers: [] };
+export const createDiscipline = ({ courseKey, students, dates }: NewClassInput): DisciplineWithUsage => {
+  const course = db.account.courses?.find((candidate) => candidate.key === courseKey && candidate.status === 'APPROVED');
+  if (!course) throw new RuleError('Escolha uma das suas cadeiras aprovadas.');
+  const teamSize = Math.min(5, students);
+  checkSize(students, teamSize);
+  checkDates(dates);
+  const current = db.disciplines.filter((discipline) => discipline.semester === db.calendar.id);
+  if (current.some((discipline) => discipline.courseKey === courseKey)) throw new RuleError('Você já tem uma turma desta cadeira neste semestre.');
+  if (course.code && current.some((discipline) => discipline.code === course.code)) throw new RuleError('Você já tem uma turma com este código neste semestre.');
+
+  const discipline: DisciplineRecord = {
+    id: `${courseKey}-${Date.now()}`,
+    courseKey,
+    name: course.name,
+    code: course.code ?? '',
+    semester: db.calendar.id,
+    dates,
+    // O catálogo da demonstração não tem períodos; sem eles, a turma fica no meio do curso.
+    level: 'intermediate',
+    students,
+    teamSize,
+    skills: [],
+    coTeachers: [],
+  };
   db.disciplines.unshift(discipline);
   return withUsage(discipline);
 };
 
-export const updateDiscipline = (id: string, input: DisciplineInput): DisciplineWithUsage => {
+export const updateDiscipline = (id: string, { dates, ...input }: DisciplineInput): DisciplineWithUsage => {
   const discipline = findOrThrow(db.disciplines, id, NOT_FOUND);
-  validate(input);
-  Object.assign(discipline, input);
+  if (discipline.courseKey && (input.name !== undefined || input.code !== undefined)) {
+    throw new RuleError('O nome e o código desta turma vêm do catálogo e não mudam.');
+  }
+  if (input.name !== undefined && !input.name.trim()) throw new RuleError('Informe o nome da turma.');
+  checkSize(input.students, input.teamSize);
+  if (dates) checkDates(dates, withUsage(discipline).dates?.linkDeadline);
+  Object.assign(discipline, input, dates && { dates });
   // A turma mudou: a sugestão fica pendente e vale a regra por competências.
   Object.entries(db.matches).forEach(([demandId, match]) => match.disciplineId === id && delete db.matches[demandId]);
   return withUsage(discipline);

@@ -2,6 +2,7 @@ import { MAX_COURSES_PER_TEACHER } from '@/domain/courses';
 import type { Account, AccountCourse } from '@/domain/types';
 import type { ApiUserResponse, LoginPayload, SignupPayload } from '@/features/auth/types';
 import { db, RuleError } from '../db';
+import { CALENDAR, CALENDAR_WITHOUT_DATES, EMAIL_WITHOUT_DATES } from '../seed/calendar';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
 import { findCourses } from './courseCatalog';
 import { checkTermsAcceptance } from './terms';
@@ -14,6 +15,7 @@ export const DEMO_TOKEN = 'demo-token';
 export const login = ({ email, password }: LoginPayload) => {
   if (!INSTITUTIONAL_EMAIL.test(email.trim())) throw new RuleError('Use seu e-mail @ufpe.br ou @cin.ufpe.br.');
   checkLogin('docente', email, password);
+  db.calendar = structuredClone(email.trim().toLowerCase() === EMAIL_WITHOUT_DATES ? CALENDAR_WITHOUT_DATES : CALENDAR);
   return DEMO_TOKEN;
 };
 

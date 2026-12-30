@@ -27,11 +27,13 @@ import type {
 } from '@/features/orgPortal/types';
 import { normalizeText } from '@/utils/format';
 import { db, findOrThrow, NotFoundError, RuleError, type DemandRecord } from '../db';
+import { withUsage } from './disciplines';
 import { checkLogin, checkPasswordRules, isRegistered, resetAccess, sendCode, verifyCode, type CodeSent } from './access';
 import { checkTermsAcceptance } from './terms';
 import { conversationOf, nextTime } from '@/domain/questions';
 import { canConfirmDelivery, DELIVERY_COMMENT_LIMIT, isAccepted, isOngoing } from '@/domain/projectLifecycle';
 import { isLinkWindowOpen } from '@/domain/calendar';
+import { effectiveDates } from '@/domain/classDates';
 import { classLimitOf, isOnMenu, projectsOfDemand, projectsOfOrganization } from './demandView';
 import { endProposal, startProject } from './projects';
 import { ORG_ACCOUNT_WITHOUT_LIMIT, ORG_WITHOUT_LIMIT } from '../seed/orgAccount';
@@ -513,7 +515,9 @@ const findMyProposal = (id: string) => {
 
 export const acceptProposal = (id: string) => {
   const project = findMyProposal(id);
-  if (!isLinkWindowOpen(db.calendar)) throw new RuleError('O prazo deste semestre para aceitar turmas terminou.');
+  const record = db.disciplines.find((candidate) => candidate.id === project.disciplineId);
+  const dates = record ? withUsage(record).dates : effectiveDates(undefined, db.calendar);
+  if (dates && !isLinkWindowOpen({ dates }, db.calendar.today)) throw new RuleError('O prazo desta turma para aceitar propostas terminou.');
   startProject(project);
 };
 

@@ -15,8 +15,9 @@ import {
   panelProblems,
   panelValues,
   type PanelValues,
+  type SemesterRange,
 } from '@/domain/projectPanel';
-import type { PanelField, Party, ProjectPanel, SemesterCalendar } from '@/domain/types';
+import type { PanelField, Party, ProjectPanel } from '@/domain/types';
 import { useUpdatePanel } from '../hooks/useProjectPanel';
 import { panelValueText } from './panelText';
 
@@ -24,8 +25,8 @@ interface PanelFormProps {
   side: Party;
   projectId: string;
   panel: ProjectPanel;
-  /** O calendário do semestre da turma, quando o site o tem. */
-  semester?: SemesterCalendar;
+  /** O início e o fim do semestre da turma, quando o site os tem. */
+  semester?: SemesterRange;
   /** Etapas já feitas: a data delas não muda. */
   done: ReadonlySet<string>;
   /** Relê o combinado depois que o servidor recusa uma versão antiga. */

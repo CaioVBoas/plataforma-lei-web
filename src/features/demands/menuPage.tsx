@@ -10,7 +10,7 @@ import { FilterBar } from '@/components/ui/filterBar';
 import { FilterDropdown } from '@/components/ui/filterDropdown';
 import { SearchInput } from '@/components/ui/formControls';
 import { Page } from '@/components/ui/page';
-import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
+import { closedWindowSince, formatShortDate } from '@/domain/calendar';
 import { isListedFor, rankDisciplines } from '@/domain/matching';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useCurrentDisciplines } from '@/features/disciplines/useDisciplines';
@@ -67,6 +67,7 @@ export const MenuPage = () => {
     );
   }
 
+  const closedSince = closedWindowSince(disciplines, calendar.today);
   const byScope = {
     turmas: ranked.filter(({ best }) => best && isListedFor(best)),
     todas: ranked,
@@ -108,8 +109,8 @@ export const MenuPage = () => {
 
   return (
     <Page title={TITLE} subtitle={SUBTITLE}>
-      {!isLinkWindowOpen(calendar) && (
-        <WarningNote title={`O prazo para propor demandas às turmas de ${calendar.id} terminou em ${formatShortDate(calendar.linkDeadline)}`} className="mb-6">
+      {closedSince && (
+        <WarningNote title={`O prazo para propor demandas às suas turmas de ${calendar.id} terminou em ${formatShortDate(closedSince)}`} className="mb-6">
           Você ainda pode explorar as demandas e perguntar às organizações.
         </WarningNote>
       )}

@@ -1,5 +1,5 @@
 import { formatShortDate } from './calendar';
-import type { PanelField, Project, ProjectPanel, SemesterCalendar } from './types';
+import type { ClassDates, PanelField, Project, ProjectPanel, SemesterCalendar } from './types';
 
 export const PANEL_LIMITS = { scope: 2000, deliverables: 2000, request: 1000 };
 
@@ -32,15 +32,17 @@ export const panelValues = ({ scope, deliverables, calendar }: ProjectPanel): Pa
 export const panelChanges = (base: PanelValues, edits: Partial<PanelValues>): Partial<PanelValues> =>
   Object.fromEntries(PANEL_FIELDS.filter((field) => edits[field] !== undefined && edits[field].trim() !== base[field].trim()).map((field) => [field, edits[field]]));
 
+export type SemesterRange = Pick<SemesterCalendar, 'startsAt'> & Pick<ClassDates, 'endsAt'>;
+
 /**
  * O que impede salvar. Só se cobra o que a pessoa está mudando: uma data antiga
  * fora do lugar não trava a mudança de um texto. Etapa feita não muda de data.
- * Sem o calendário do semestre da turma, o limite do semestre fica com a API.
+ * Sem o fim do semestre da turma, o limite do semestre fica com a API.
  */
 export const panelProblems = (
   base: PanelValues,
   changes: Partial<PanelValues>,
-  semester: Pick<SemesterCalendar, 'startsAt' | 'endsAt'> | undefined,
+  semester: SemesterRange | undefined,
   done: ReadonlySet<string>,
 ) => {
   const problems: Partial<PanelValues> = {};

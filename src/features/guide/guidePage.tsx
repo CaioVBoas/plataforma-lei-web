@@ -30,7 +30,7 @@ const useJourney = (): GuideStep[] => {
   return [
     {
       title: 'Cadastre as turmas',
-      text: 'Diga quantos estudantes cada turma tem e o que ela trabalha. É isso que decide quais demandas combinam com ela.',
+      text: 'Escolha uma das suas cadeiras aprovadas, diga quantos estudantes a turma tem e as datas dela. Marque também o que ela trabalha: é o que ajuda a dizer quais demandas combinam.',
       aside: goTo(paths.disciplines, CLASS_LABELS.classes),
       done: disciplines.length > 0,
     },
@@ -69,7 +69,7 @@ const RULE_GROUPS: RuleGroup[] = [
     icon: <CheckIcon size={20} />,
     title: 'Quando combina',
     rules: [
-      'Só turmas do semestre atual recebem demandas, até o prazo do semestre.',
+      'Só turmas do semestre atual recebem demandas, até o prazo do SIGAA de cada turma.',
       'A turma precisa cobrir metade das competências e estar na altura do curso que a demanda pede.',
       'Dúvidas vão pela própria demanda, e a resposta fica para todos.',
     ],
@@ -150,7 +150,9 @@ export const GuidePage = () => {
 
       <Section
         title="As seis etapas do projeto"
-        description={`Clique numa etapa para ver o que acontece nela.${calendar ? ` Em ${calendar.id}, o prazo para propor e registrar é ${formatShortDate(calendar.linkDeadline)}.` : ''}`}
+        description={`Clique numa etapa para ver o que acontece nela. ${
+          calendar?.linkDeadline ? `Em ${calendar.id}, o prazo para propor e registrar é ${formatShortDate(calendar.linkDeadline)}.` : 'O prazo para propor e registrar é o do SIGAA, informado em cada turma.'
+        }`}
       >
         <Stages copy={MILESTONE_COPY} />
       </Section>

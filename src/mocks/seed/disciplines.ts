@@ -1,4 +1,4 @@
-import type { Discipline } from '@/domain/types';
+import type { DisciplineRecord } from '../db';
 
 /** Vocabulário comum a demandas e disciplinas. Sem ele, a compatibilidade dependeria de grafia. */
 export const SKILL_CATALOG = [
@@ -17,12 +17,14 @@ export const SKILL_CATALOG = [
   'Visualização de dados',
 ];
 
-export const DISCIPLINES: Discipline[] = [
+export const DISCIPLINES: DisciplineRecord[] = [
   {
     id: 'ds',
+    courseKey: null,
     name: 'Desenvolvimento de Software',
     code: 'IF1006',
     semester: '2026.2',
+    dates: { linkDeadline: '2026-09-12', midtermAt: '2026-10-09', finalAt: '2026-11-27', endsAt: '2026-12-04' },
     level: 'intermediate',
     students: 60,
     teamSize: 5,
@@ -32,18 +34,35 @@ export const DISCIPLINES: Discipline[] = [
   },
   {
     id: 'es1',
+    courseKey: null,
     name: 'Engenharia de Software 1',
     code: 'IF1007',
     semester: '2026.2',
+    dates: { linkDeadline: '2026-09-19', midtermAt: '2026-10-16', finalAt: '2026-11-27', endsAt: '2026-12-04' },
     level: 'intermediate',
     students: 42,
     teamSize: 6,
     skills: ['Levantamento de requisitos', 'Modelagem de processos', 'Testes de software', 'Interação humano computador'],
     coTeachers: [],
   },
+  // Turma do catálogo com o prazo já vencido.
+  {
+    id: 'redes',
+    courseKey: 'redes-computadores',
+    name: 'Redes de Computadores',
+    code: 'IF1043',
+    semester: '2026.2',
+    dates: { linkDeadline: '2026-08-14', midtermAt: '2026-10-09', finalAt: '2026-11-27', endsAt: '2026-12-04' },
+    level: 'intermediate',
+    students: 35,
+    teamSize: 5,
+    skills: [],
+    coTeachers: [],
+  },
   // Semestres anteriores: guardam os projetos concluídos.
   {
     id: 'ds-2025-2',
+    courseKey: null,
     name: 'Desenvolvimento de Software',
     code: 'IF1006',
     semester: '2025.2',
@@ -55,6 +74,7 @@ export const DISCIPLINES: Discipline[] = [
   },
   {
     id: 'es1-2025-1',
+    courseKey: null,
     name: 'Engenharia de Software 1',
     code: 'IF1007',
     semester: '2025.1',
@@ -66,6 +86,7 @@ export const DISCIPLINES: Discipline[] = [
   },
   {
     id: 'ds-2024-2',
+    courseKey: null,
     name: 'Desenvolvimento de Software',
     code: 'IF1006',
     semester: '2024.2',

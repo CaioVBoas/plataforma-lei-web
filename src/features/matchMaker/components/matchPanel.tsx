@@ -36,7 +36,7 @@ interface MatchPanelProps {
 export const MatchPanel = ({ item, discipline, calendar, onPropose }: MatchPanelProps) => {
   const { demand, match } = item;
   const scope = SCOPE_COPY[demand.scopeFit];
-  const windowOpen = isLinkWindowOpen(calendar);
+  const windowOpen = isLinkWindowOpen(discipline, calendar.today);
   const { data: projects = [] } = useProjects();
   const block = proposalBlock(projects, demand.id, discipline.id);
   const canTake = windowOpen && !match.aboveLevel && !block;
@@ -47,7 +47,9 @@ export const MatchPanel = ({ item, discipline, calendar, onPropose }: MatchPanel
     : block === 'refused'
       ? `A organização já recusou ${discipline.name} nesta demanda.`
       : !windowOpen
-    ? `O prazo de ${calendar.id} para propor demandas terminou em ${formatShortDate(calendar.linkDeadline)}.`
+    ? discipline.dates
+      ? `O prazo de ${discipline.name} para propor demandas terminou em ${formatShortDate(discipline.dates.linkDeadline)}.`
+      : `Faltam as datas de ${discipline.name}. Informe na página da turma.`
     : match.aboveLevel
       ? `Esta demanda pede mais do que a altura do curso de ${discipline.name}, que está no ${LEVEL_COPY[discipline.level].label.toLowerCase()}.`
       : undefined;
