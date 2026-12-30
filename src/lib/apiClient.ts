@@ -37,6 +37,11 @@ apiClient.interceptors.response.use(
       }
     }
 
+    if (error.request && !error.response) {
+      error.message = 'Não foi possível falar com o servidor. Confira a internet e tente de novo.';
+      return Promise.reject(error);
+    }
+
     const rawMessage = error.response?.data?.message;
     const fallbackMessage =
       error.response?.status === 503

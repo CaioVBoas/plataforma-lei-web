@@ -1,5 +1,5 @@
 import heroPhoto from '@/assets/portal/capa/ponte-capibaribe.webp';
-import { LoadingState } from '@/components/feedback/queryStates';
+import { PendingState } from '@/components/feedback/queryStates';
 import { ActionTile } from '@/components/ui/actionTile';
 import { cardGridClassName, tileGridClassName } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/emptyState';
@@ -29,32 +29,30 @@ const count = (demands: OrgDemandSummary[], ...stages: OrgDemandSummary['stage']
 
 const heroLine = (organizationName: string, demands: OrgDemandSummary[]) => {
   if (demands.length === 0) return `Boas-vindas ao PLEI. Conte o primeiro problema de ${organizationName} e o L.E.I. ajuda a levar para uma turma do CIn.`;
-  const onMenu = count(demands, 'open', 'reserved');
-  const evaluating = count(demands, 'reserved');
+  const onMenu = count(demands, 'open');
   const base = `${organizationName} no PLEI.`;
-  if (evaluating > 0) {
-    return `${base} ${evaluating === 1 ? 'Uma demanda está sendo avaliada por um docente' : `${evaluating} demandas estão sendo avaliadas por docentes`} agora.`;
-  }
   if (onMenu > 0) return `${base} ${onMenu === 1 ? 'Uma demanda está' : `${onMenu} demandas estão`} no cardápio, à vista dos docentes do CIn.`;
   return `${base} Acompanhe aqui cada pedido, do envio ao fim do projeto.`;
 };
 
 const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAccount; organizationName: string; today: IsoDate }) => {
-  const { data: demands } = useOrgDemands();
-  const { data: projects } = useOrgProjects();
+  const demandsQuery = useOrgDemands();
+  const projectsQuery = useOrgProjects();
+  const demands = demandsQuery.data;
+  const projects = projectsQuery.data;
   const firstName = account.name.split(' ')[0];
   const markSeen = useMarkOrgTutorialSeen();
 
   if (!demands || !projects) {
     return (
       <Page title={`Olá, ${firstName}`}>
-        <LoadingState />
+        <PendingState queries={[demandsQuery, projectsQuery]} />
       </Page>
     );
   }
 
   const inReview = count(demands, 'in-review', 'needs-changes');
-  const onMenu = count(demands, 'open', 'reserved');
+  const onMenu = count(demands, 'open');
   const running = count(demands, 'in-project');
   const draft = demands.find((demand) => demand.stage === 'draft');
   const waiting = demands.filter((demand) => demandGuidance(demand).yourTurn && demand.stage !== 'draft');
@@ -154,9 +152,12 @@ const OrgHomeContent = ({ account, organizationName, today }: { account: OrgAcco
 };
 
 export const OrgHomePage = () => {
-  const { data: account } = useOrgAccount();
-  const { data: profile } = useOrgProfile();
-  const { data: calendar } = useCalendar();
-  if (!account || !profile || !calendar) return <LoadingState />;
+  const accountQuery = useOrgAccount();
+  const profileQuery = useOrgProfile();
+  const calendarQuery = useCalendar();
+  const account = accountQuery.data;
+  const profile = profileQuery.data;
+  const calendar = calendarQuery.data;
+  if (!account || !profile || !calendar) return <PendingState queries={[accountQuery, profileQuery, calendarQuery]} />;
   return <OrgHomeContent account={account} organizationName={profile.organization.name} today={calendar.today} />;
 };

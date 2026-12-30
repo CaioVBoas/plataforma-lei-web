@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { PlusIcon, TrayIcon } from '@/components/ui/icons';
 import { Link, useSearchParams } from 'react-router-dom';
-import { LoadingState } from '@/components/feedback/queryStates';
+import { PendingState } from '@/components/feedback/queryStates';
 import { Button } from '@/components/ui/button';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { EmptyState } from '@/components/ui/emptyState';
@@ -11,8 +11,6 @@ import { SearchInput } from '@/components/ui/formControls';
 import { Page } from '@/components/ui/page';
 import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
 import { rankDisciplines } from '@/domain/matching';
-import { isMyReservation, MAX_ACTIVE_RESERVATIONS, RESERVATION_DAYS } from '@/domain/reservation';
-import type { Demand } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useCurrentDisciplines } from '@/features/disciplines/useDisciplines';
 import { paths } from '@/routes/paths';
@@ -21,23 +19,23 @@ import { DemandCard } from './components/demandCard';
 import { useMenu } from './useDemands';
 import { WarningNote } from '@/components/ui/warningNote';
 
-type Scope = 'turmas' | 'reservas' | 'todas';
+type Scope = 'turmas' | 'todas';
 
 const TITLE = 'Cardápio';
 const SUBTITLE = 'Problemas reais de organizações parceiras, prontos para virar o projeto de uma turma sua.';
 
-/** Livres primeiro, depois as suas reservas, e por último as reservadas por colegas. */
-const availabilityRank = (demand: Demand) => (demand.status === 'open' ? 0 : isMyReservation(demand) ? 1 : 2);
-
 export const MenuPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('ver');
-  const scope: Scope = requested === 'reservas' || requested === 'todas' ? requested : 'turmas';
+  const scope: Scope = requested === 'todas' ? requested : 'turmas';
   const search = searchParams.get('busca') ?? '';
 
-  const { data: demands } = useMenu();
-  const { data: disciplines } = useCurrentDisciplines();
-  const { data: calendar } = useCalendar();
+  const demandsQuery = useMenu();
+  const demands = demandsQuery.data;
+  const disciplinesQuery = useCurrentDisciplines();
+  const disciplines = disciplinesQuery.data;
+  const calendarQuery = useCalendar();
+  const calendar = calendarQuery.data;
 
   // Filtro e busca moram na URL para que voltar do detalhe devolva o mesmo cardápio.
   // Parte sempre da URL mais recente, para trocar de aba e digitar logo em seguida não perder nada.
@@ -58,21 +56,20 @@ export const MenuPage = () => {
     () =>
       (demands ?? [])
         .map((demand) => ({ demand, best: rankDisciplines(demand, disciplines ?? [])[0] }))
-        .sort((a, b) => availabilityRank(a.demand) - availabilityRank(b.demand) || Number(b.best?.fits ?? false) - Number(a.best?.fits ?? false)),
+        .sort((a, b) => Number(b.best?.fits ?? false) - Number(a.best?.fits ?? false)),
     [demands, disciplines],
   );
 
   if (!demands || !disciplines || !calendar) {
     return (
       <Page title={TITLE} subtitle={SUBTITLE}>
-        <LoadingState />
+        <PendingState queries={[demandsQuery, disciplinesQuery, calendarQuery]} />
       </Page>
     );
   }
 
   const byScope = {
     turmas: ranked.filter(({ best }) => best?.fits),
-    reservas: ranked.filter(({ demand }) => isMyReservation(demand)),
     todas: ranked,
   };
   const term = normalizeText(search.trim());
@@ -82,14 +79,6 @@ export const MenuPage = () => {
 
   const renderEmpty = () => {
     if (term) return <EmptyState title="Nada encontrado" description={`Nenhuma demanda com "${search}".`} />;
-    if (scope === 'reservas') {
-      return (
-        <EmptyState
-          title="Nenhuma reserva"
-          description={`Reservar guarda uma demanda por ${RESERVATION_DAYS} dias enquanto você decide. Ninguém mais consegue levá-la nesse tempo.`}
-        />
-      );
-    }
     if (disciplines.length === 0) {
       return (
         <EmptyState
@@ -122,11 +111,11 @@ export const MenuPage = () => {
     <Page title={TITLE} subtitle={SUBTITLE}>
       {!isLinkWindowOpen(calendar) && (
         <WarningNote title={`O prazo para levar demandas às turmas de ${calendar.id} terminou em ${formatShortDate(calendar.linkDeadline)}`} className="mb-6">
-          Você ainda pode explorar e reservar.
+          Você ainda pode explorar as demandas e perguntar às organizações.
         </WarningNote>
       )}
 
-      <FilterBar label="Filtrar o cardápio" onClear={search || scope !== 'turmas' ? () => setSearchParams({}, { replace: true }) : undefined} className="mb-4">
+      <FilterBar label="Filtrar o cardápio" onClear={search || scope !== 'turmas' ? () => setSearchParams({}, { replace: true }) : undefined}>
         <SearchInput
           aria-label="Buscar no cardápio"
           placeholder="Buscar no cardápio"
@@ -139,15 +128,10 @@ export const MenuPage = () => {
           onChange={(ver) => updateParams({ ver })}
           options={[
             { value: 'turmas', label: 'Para minhas turmas', count: byScope.turmas.length },
-            { value: 'reservas', label: 'Minhas reservas', count: byScope.reservas.length },
             { value: 'todas', label: 'Todas', count: byScope.todas.length },
           ]}
         />
       </FilterBar>
-      <p className="mb-6 text-small text-ink-2">
-        Você tem {byScope.reservas.length} de {MAX_ACTIVE_RESERVATIONS} reservas. Cada uma guarda a demanda por {RESERVATION_DAYS} dias enquanto você decide.
-      </p>
-
       {visible.length > 0 ? (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {visible.map(({ demand, best }) => (

@@ -12,7 +12,6 @@ import { EmptyState } from '@/components/ui/emptyState';
 import { PlusIcon, TrashIcon } from '@/components/ui/icons';
 import { aboveRowLink, Item, ItemList } from '@/components/ui/itemList';
 import { Page } from '@/components/ui/page';
-import { freeSlots } from '@/domain/disciplineRules';
 import type { Demand, Project } from '@/domain/types';
 import { StatTiles } from '@/components/ui/profileHeader';
 import { useMenu } from '@/features/demands/useDemands';
@@ -23,7 +22,7 @@ import { joinWithAnd, pluralize } from '@/utils/format';
 import { NewDisciplineModal } from './components/newDisciplineModal';
 import { useDisciplines, useRemoveDiscipline } from './useDisciplines';
 import type { DisciplineWithUsage } from './types';
-import { disciplineFacts, slotsLabel } from './utils/disciplinePresentation';
+import { disciplineFacts, projectsLabel } from './utils/disciplinePresentation';
 import { matchingDemands } from './utils/matchingDemands';
 
 type SemesterTab = 'atual' | 'anteriores';
@@ -70,7 +69,7 @@ const DisciplineItem = ({ discipline, matches, projects }: DisciplineItemProps) 
       <p className="mt-1 truncate text-small text-ink-2">
         {discipline.isCurrent ? (
           <>
-            <span className={freeSlots(discipline) === 0 ? 'text-ink-3' : undefined}>{slotsLabel(discipline)}</span>
+            <span className={discipline.activeProjects === 0 ? 'text-ink-3' : undefined}>{projectsLabel(discipline)}</span>
             <span aria-hidden="true"> · </span>
             {matches === 0 ? (
               <span className="text-ink-3">{matchesText}</span>
@@ -151,11 +150,10 @@ const DisciplineList = ({ disciplines, menu, projects, tab, onCreate }: GroupsPr
   );
 };
 
-/** O semestre em números: o que as turmas ainda podem receber. */
+/** O semestre em números: as turmas, o que está em curso e o que combina com elas. */
 const SemesterSummary = ({ disciplines, menu }: { disciplines: DisciplineWithUsage[]; menu: Demand[] }) => {
   const current = disciplines.filter((discipline) => discipline.isCurrent);
   if (current.length === 0) return null;
-  const slots = current.reduce((sum, discipline) => sum + freeSlots(discipline), 0);
   const running = current.reduce((sum, discipline) => sum + discipline.activeProjects, 0);
   // Uma demanda que combina com duas turmas conta uma vez só.
   const demands = new Set(current.flatMap((discipline) => matchingDemands(menu, discipline).map(({ demand }) => demand.id)));
@@ -166,7 +164,6 @@ const SemesterSummary = ({ disciplines, menu }: { disciplines: DisciplineWithUsa
         items={[
           { value: current.length, label: current.length === 1 ? 'disciplina ativa' : 'disciplinas ativas' },
           { value: running, label: running === 1 ? 'projeto em curso' : 'projetos em curso' },
-          { value: slots, label: slots === 1 ? 'vaga livre' : 'vagas livres' },
           { value: demands.size, label: demands.size === 1 ? 'demanda compatível' : 'demandas compatíveis' },
         ]}
       />

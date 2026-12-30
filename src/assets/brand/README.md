@@ -16,4 +16,4 @@ Cores de cada versão do logo:
 - `escuro`: sobre fundo grafite, caranguejo vermelho e "PLEI" branco.
 - `branco`: sobre o vermelho ou sobre fotos escuras.
 
-Tamanho mínimo do logo horizontal: 120px de largura (por isso o `BrandMark` tem 36px de altura). O laranja da reserva nunca entra na marca.
+Tamanho mínimo do logo horizontal: 120px de largura (por isso o `BrandMark` tem 36px de altura).
