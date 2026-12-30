@@ -137,7 +137,7 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
         <p className="mt-1 text-small text-ink-2">
           {best.noVerdict
             ? best.aboveLevel
-              ? 'A demanda pede mais do que a altura do curso das suas turmas. As competências dela ainda não foram definidas.'
+              ? 'A demanda pede mais do que a altura do curso das suas turmas. Ainda não há competências para comparar.'
               : 'Sem elas não dá para dizer se combina com as suas turmas. Leia o problema para decidir.'
             : best.aboveLevel && !best.fits
             ? `A turma cobre ${best.covered.length} de ${demand.skills.length} competências, mas a demanda pede mais do que a altura do curso dela.`

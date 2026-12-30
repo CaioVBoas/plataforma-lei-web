@@ -53,7 +53,15 @@ const MatchingDemands = ({ discipline }: { discipline: DisciplineWithUsage }) =>
   const { data: calendar } = useCalendar();
   const matches = matchingDemands(menu, discipline);
   if (!calendar) return null;
-  if (matches.length === 0) return <Empty>Nenhuma demanda livre combina agora. Revise as competências da turma, logo abaixo, se ela trabalha mais coisas.</Empty>;
+  if (matches.length === 0) {
+    return (
+      <Empty>
+        {discipline.skills.length === 0
+          ? 'Marque as competências da turma, logo abaixo, para ver aqui as demandas que combinam.'
+          : 'Nenhuma demanda livre combina agora. Revise as competências da turma, logo abaixo, se ela trabalha mais coisas.'}
+      </Empty>
+    );
+  }
 
   return (
     <ul className={cardGridClassName}>

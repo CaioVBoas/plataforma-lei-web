@@ -42,7 +42,7 @@ interface DisciplineOptionProps {
 
 const DisciplineOption = ({ match, demand, block, selected, name, onSelect }: DisciplineOptionProps) => {
   const { discipline } = match;
-  const counted = match.covered.length + match.missing.length === 0 ? NO_SKILLS_LABEL : `Cobre ${match.covered.length} de ${demand.skills.length} competências`;
+  const counted = match.noVerdict ? NO_SKILLS_LABEL : `Cobre ${match.covered.length} de ${demand.skills.length} competências`;
   // Turma abaixo do nível pedido não pode receber (RN-03).
   const blocked = match.aboveLevel || Boolean(block);
   return (

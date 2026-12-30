@@ -65,13 +65,19 @@ export const SkillsCoverage = ({ skills, matches }: SkillsCoverageProps) => {
                 <p className="min-w-0 text-body font-semibold text-ink">{match.discipline.name}</p>
                 {!suggested && index === 0 && match.fits && <Tag tone="positive">Combina mais</Tag>}
               </div>
-              <div className="mt-2 flex items-center gap-2.5">
-                <CoverageMeter covered={match.covered.length} total={skills.length} fits={match.countedFits} />
-                <span className="text-small text-ink-2 tabular-nums">
-                  {match.covered.length} de {skills.length}
-                </span>
-              </div>
-              <SkillChecklist skills={skills} covered={covered} className="mt-3" />
+              {match.discipline.skills.length === 0 ? (
+                <p className="mt-2 text-small text-ink-2">A turma ainda não tem competências marcadas. Marque na página da turma.</p>
+              ) : (
+                <>
+                  <div className="mt-2 flex items-center gap-2.5">
+                    <CoverageMeter covered={match.covered.length} total={skills.length} fits={match.countedFits} />
+                    <span className="text-small text-ink-2 tabular-nums">
+                      {match.covered.length} de {skills.length}
+                    </span>
+                  </div>
+                  <SkillChecklist skills={skills} covered={covered} className="mt-3" />
+                </>
+              )}
               {match.aboveLevel && (
                 <p className="mt-3 text-small text-caution">
                   Pede mais do que a turma, que está no {LEVEL_COPY[match.discipline.level].label.toLowerCase()}.

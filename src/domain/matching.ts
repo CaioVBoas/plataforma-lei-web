@@ -3,7 +3,7 @@ import type { CourseLevel, Demand, DemandSuggestion, Discipline, MatchStrength }
 /**
  * A compatibilidade é contada, não estimada (regra 9 do docs/fluxos.md):
  * a disciplina combina com a demanda quando trabalha pelo menos metade das
- * competências que a demanda pede. Demanda sem competências não tem veredito:
+ * competências que a demanda pede. Demanda ou turma sem competências não tem veredito:
  * não é "combina" nem "não combina", e não some das listas por causa disso.
  *
  * A demanda combina quando a contagem combina OU a sugestão automática para a
@@ -36,8 +36,8 @@ export interface DisciplineMatch<D extends Discipline = Discipline> {
 /** Entra na lista padrão da turma (cardápio e Match Maker): combina, ou ainda não há veredito. A altura do curso vale sempre. */
 export const isListedFor = (match: DisciplineMatch) => !match.aboveLevel && (match.fits || match.noVerdict);
 
-/** Não combinar não bloqueia (regra 9), mas pede confirmação. Demanda sem competências não tem o que confirmar. */
-export const needsConfirmation = (match: DisciplineMatch) => !match.fits && match.covered.length + match.missing.length > 0;
+/** Não combinar não bloqueia (regra 9), mas pede confirmação. Sem veredito não há o que confirmar. */
+export const needsConfirmation = (match: DisciplineMatch) => !match.fits && !match.noVerdict;
 
 const normalize = (skill: string) => skill.trim().toLocaleLowerCase('pt-BR');
 
@@ -51,7 +51,7 @@ export const matchDiscipline = <D extends Discipline>(demand: Pick<Demand, 'skil
   // A API manda o id como número e a disciplina pode vir como texto.
   const suggestion = demand.match && String(demand.match.disciplineId) === String(discipline.id) ? demand.match : undefined;
   const fits = countedFits || (!aboveLevel && suggestion !== undefined && suggestion.strength !== 'weak');
-  return { discipline, covered, missing, aboveLevel, fits, countedFits, suggestion, noVerdict: demand.skills.length === 0 && !suggestion };
+  return { discipline, covered, missing, aboveLevel, fits, countedFits, suggestion, noVerdict: (demand.skills.length === 0 || discipline.skills.length === 0) && !suggestion };
 };
 
 const STRENGTH_ORDER: Record<MatchStrength, number> = { strong: 2, good: 1, weak: 0 };
@@ -90,7 +90,7 @@ export interface DemandMatch {
 /**
  * O que o Match Maker sugere para uma turma: demandas livres, primeiro as da
  * sugestão automática e depois das que mais combinam para as que menos. Demanda acima da altura do curso nunca entra (RN-03) e demanda sem
- * nenhuma competência em comum nem sugestão não ajuda a decidir. Sem competências definidas ela entra, sem veredito. Em empate, mantém a ordem do cardápio.
+ * nenhuma competência em comum nem sugestão não ajuda a decidir. Sem competências definidas, na demanda ou na turma, ela entra sem veredito. Em empate, mantém a ordem do cardápio.
  */
 export const rankDemandsFor = (demands: Demand[], discipline: Discipline): DemandMatch[] =>
   demands

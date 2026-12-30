@@ -29,7 +29,7 @@ export const SUGGESTION_ORIGIN = 'Sugestão automática';
 /** Versão curta para tag: a disciplina que mais combina, ou por que nenhuma combina. */
 export const matchTag = (demand: Pick<Demand, 'skills'>, best: DisciplineMatch | undefined): { label: string; tone: StatusTone } => {
   if (best?.suggestion && !best.aboveLevel) return { label: `${STRENGTH_COPY[best.suggestion.strength]} com ${best.discipline.name}`, tone: best.fits ? 'accent' : 'neutral' };
-  if (demand.skills.length === 0 && !best?.aboveLevel) return { label: NO_SKILLS_LABEL, tone: 'neutral' };
+  if ((demand.skills.length === 0 || best?.noVerdict) && !best?.aboveLevel) return { label: NO_SKILLS_LABEL, tone: 'neutral' };
   if (!best) return { label: 'Sem turma cadastrada', tone: 'neutral' };
   if (best.fits) return { label: best.discipline.name, tone: 'accent' };
   return { label: best.aboveLevel ? 'Acima do nível das suas turmas' : 'Não combina com suas turmas', tone: 'neutral' };
