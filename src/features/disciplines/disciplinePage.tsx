@@ -76,8 +76,8 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
   const navigate = useNavigate();
   const update = useUpdateDiscipline();
   const remove = useRemoveDiscipline();
-  const { data: projects = [] } = useProjects();
-  const hasRecords = projects.some((project) => project.disciplineId === discipline.id);
+  const { data: projects } = useProjects();
+  const hasRecords = projects?.some((project) => project.disciplineId === discipline.id);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   const removeDiscipline = () =>
@@ -105,7 +105,9 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas px-5 py-3.5 sm:px-6">
-        {!hasRecords ? (
+        {hasRecords === undefined ? (
+          <span />
+        ) : !hasRecords ? (
           <Button variant="destructive" size="sm" onClick={() => setConfirmingRemove(true)}>
             <TrashIcon size={16} />
             Remover turma
@@ -141,8 +143,8 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
  * projetos, as demandas que combinam, quem divide a turma e o formulário.
  */
 const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => {
-  const { data: projects = [] } = useProjects();
-  const projectCount = projects.filter((project) => project.disciplineId === discipline.id && isAccepted(project)).length;
+  const { data: projects } = useProjects();
+  const projectCount = projects?.filter((project) => project.disciplineId === discipline.id && isAccepted(project)).length;
   useScrollToHash();
 
   return (
@@ -169,7 +171,7 @@ const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => 
         items={[
           { label: 'Estudantes', value: `${discipline.students} em equipes de ${discipline.teamSize}` },
           { label: 'Altura do curso', value: `${LEVEL_COPY[discipline.level].label}, ${LEVEL_COPY[discipline.level].periods}` },
-          { label: 'Projetos', value: discipline.isCurrent ? projectsLabel(discipline) : pluralize(projectCount, 'projeto', 'projetos') },
+          { label: 'Projetos', value: discipline.isCurrent ? projectsLabel(discipline) : projectCount === undefined ? 'Sem informação agora' : pluralize(projectCount, 'projeto', 'projetos') },
         ]}
       />
       <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Competências da turma">
