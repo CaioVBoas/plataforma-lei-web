@@ -1,14 +1,12 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClassName } from '@/components/ui/buttonStyles';
-import { ArrowRightIcon, BookmarkIcon, CheckIcon, FolderIcon, TrayIcon } from '@/components/ui/icons';
+import { ArrowRightIcon, CheckIcon, FolderIcon, TrayIcon } from '@/components/ui/icons';
 import { Page, Section } from '@/components/ui/page';
 import { formatShortDate } from '@/domain/calendar';
 import { projectStage } from '@/domain/projectLifecycle';
-import { isMyReservation, MAX_ACTIVE_RESERVATIONS, RESERVATION_DAYS } from '@/domain/reservation';
 import { useAccount, useUpdateAccount } from '@/features/account/useAccount';
 import { useCalendar } from '@/features/calendar/useCalendar';
-import { useMenu } from '@/features/demands/useDemands';
 import { useCurrentDisciplines } from '@/features/disciplines/useDisciplines';
 import { useProjects } from '@/features/projects/shared/hooks/useProjects';
 import { MILESTONE_COPY } from '@/features/projects/shared/utils/projectPresentation';
@@ -26,9 +24,8 @@ const goTo = (to: string, label: string) => (
 /** O caminho do docente, marcando o que ele já fez a partir dos dados dele. */
 const useJourney = (): GuideStep[] => {
   const { data: disciplines = [] } = useCurrentDisciplines();
-  const { data: menu = [] } = useMenu();
   const { data: projects = [] } = useProjects();
-  const hasProject = projects.length > 0;
+  const hasProposal = projects.length > 0;
   return [
     {
       title: 'Cadastre as disciplinas',
@@ -37,45 +34,41 @@ const useJourney = (): GuideStep[] => {
       done: disciplines.length > 0,
     },
     {
-      title: 'Reserve no cardápio',
-      text: `Achou um problema que serve? Reserve: ele fica guardado para você por ${RESERVATION_DAYS} dias enquanto conversa com a turma.`,
+      title: 'Proponha uma demanda para a turma',
+      text: 'Achou no cardápio um problema que serve? Pergunte à organização o que precisar, escolha a disciplina e quantas equipes e envie a proposta. Se ela aceitar, o plano vem escrito e o contato é liberado.',
       aside: goTo(paths.menu, 'Cardápio'),
-      done: hasProject || menu.some(isMyReservation),
-    },
-    {
-      title: 'Leve para a turma',
-      text: 'Escolha a disciplina e quantas equipes. O projeto nasce com o plano escrito e o contato da organização liberado.',
-      done: hasProject,
+      done: hasProposal,
     },
     {
       title: 'Planeje e registre',
       text: 'Revise o plano, faça a reunião de abertura e registre no SIGAA. Até o registro, dá para desistir sem custo.',
-      done: projects.some((project) => projectStage(project.milestones) !== 'planning'),
+      done: projects.some((project) => project.stage === 'registered'),
     },
     {
       title: 'Entregue e encerre',
       text: 'A turma faz uma entrega parcial e uma final. No fim, você conta em duas linhas o que ficou com a organização.',
       aside: goTo(paths.projects, 'Projetos'),
-      done: projects.some((project) => projectStage(project.milestones) === 'done'),
+      done: projects.some((project) => projectStage(project) === 'done'),
     },
   ];
 };
 
 const RULE_GROUPS: RuleGroup[] = [
   {
-    icon: <BookmarkIcon size={20} />,
-    title: 'Reserva',
+    icon: <TrayIcon size={20} />,
+    title: 'Propor para a turma',
     rules: [
-      `Vale ${RESERVATION_DAYS} dias, até ${MAX_ACTIVE_RESERVATIONS} por docente. Se não virar projeto, volta sozinha para o cardápio.`,
-      'Reservada por um colega, aparece com o nome dele, e você pode pedir aviso para quando voltar.',
-      'Cada demanda vai para uma única turma.',
+      'Propor não reserva: outra turma também pode propor, e a organização aceita ou recusa cada uma.',
+      'Cada organização diz com quantas turmas trabalha. No limite, as demandas dela saem do cardápio, e você pode pedir aviso para quando voltarem.',
+      'Se a organização recusar, essa turma não propõe a mesma demanda de novo. Outra turma sua pode.',
+      'Você e a organização podem desistir antes do registro no SIGAA.',
     ],
   },
   {
     icon: <CheckIcon size={20} />,
     title: 'Quando combina',
     rules: [
-      'Só turmas do semestre atual e com vaga recebem demandas.',
+      'Só turmas do semestre atual recebem demandas, até o prazo do semestre.',
       'A turma precisa cobrir metade das competências e estar na altura do curso que a demanda pede.',
       'Dúvidas vão pela própria demanda, e a resposta fica para todos.',
     ],
@@ -84,7 +77,7 @@ const RULE_GROUPS: RuleGroup[] = [
     icon: <FolderIcon size={20} />,
     title: 'Durante o projeto',
     rules: [
-      'O contato da organização aparece quando a demanda vira projeto seu.',
+      'O contato da organização aparece quando ela aceita sua proposta.',
       'Depois do registro no SIGAA, o plano fica travado e não dá mais para desistir.',
       'O resultado do encerramento vai para o histórico da organização e para o relatório que libera as horas.',
     ],
@@ -93,9 +86,9 @@ const RULE_GROUPS: RuleGroup[] = [
 
 const FAQ: FaqItem[] = [
   {
-    question: 'Para que serve reservar?',
+    question: 'Posso pensar antes de propor?',
     answer:
-      'Para pensar sem pressa e sem perder a demanda. Enquanto a reserva vale, ninguém mais consegue levá-la. Se desistir, libere a reserva: outra turma pode aproveitar.',
+      'Pode. Leia com calma e pergunte à organização pela própria demanda. Enquanto você pensa, outro docente pode propor e ser aceito.',
   },
   {
     question: 'Isso é um projeto de extensão?',
@@ -130,8 +123,8 @@ const FAQ: FaqItem[] = [
     answer: 'Você e as equipes, pelo canal que a organização prefere. O ponto focal e o e-mail ficam no card Organização, ao lado das etapas do projeto.',
   },
   {
-    question: 'Posso levar duas demandas para a mesma turma?',
-    answer: 'Pode, se a disciplina comportar. Cada disciplina tem um número de vagas que você define no cadastro, e cada projeto ocupa uma.',
+    question: 'Posso propor duas demandas para a mesma turma?',
+    answer: 'Pode. Uma turma pode ter vários projetos; o número de equipes de cada um precisa caber na turma.',
   },
 ];
 
@@ -148,14 +141,14 @@ export const GuidePage = () => {
   }, [account, markSeen]);
 
   return (
-    <Page title="Como funciona" subtitle="Uma organização traz um problema real, o L.E.I. faz a triagem e a sua turma resolve durante o semestre.">
+    <Page title="Como funciona" subtitle="Uma organização traz um problema real, o pedido é analisado e a sua turma resolve durante o semestre.">
       <Section title="Seu caminho" description="Clique num número para ver o passo.">
         <Journey />
       </Section>
 
       <Section
         title="As seis etapas do projeto"
-        description={`Clique numa etapa para ver o que acontece nela.${calendar ? ` Em ${calendar.id}, o prazo para levar e registrar é ${formatShortDate(calendar.linkDeadline)}.` : ''}`}
+        description={`Clique numa etapa para ver o que acontece nela.${calendar ? ` Em ${calendar.id}, o prazo para propor e registrar é ${formatShortDate(calendar.linkDeadline)}.` : ''}`}
       >
         <Stages copy={MILESTONE_COPY} />
       </Section>

@@ -26,21 +26,21 @@ const TAB_LABELS: Record<OrgDemandsTab, string> = { vez: 'Sua vez', todas: 'Toda
 
 /** Uma frase por aba, logo abaixo dela: o que aparece aqui e por quê. */
 const TAB_HELP: Record<OrgDemandsTab, string> = {
-  vez: 'O que espera por vocês: rascunho, ajuste ou pergunta.',
+  vez: 'O que espera por vocês: turma, rascunho, demanda devolvida ou pergunta.',
   todas: 'Todas, da mais nova para a mais antiga.',
-  preparo: 'Rascunhos, em leitura no L.E.I. e com ajuste pedido.',
-  cardapio: 'Aprovadas. Os docentes já podem ver e escolher.',
-  projeto: 'Uma turma está trabalhando nelas agora.',
+  preparo: 'Rascunhos, em análise e esperando vocês.',
+  cardapio: 'Aprovadas, ainda sem turma aceita. No limite de turmas, ficam fora do cardápio até um lugar voltar.',
+  projeto: 'Vocês aceitaram uma turma para elas.',
   concluidas: 'Já terminaram. Veja o que ficou com vocês.',
 };
 
 const EMPTY: Record<OrgDemandsTab, string> = {
   vez: 'Tudo em dia. Quando algo precisar de vocês, aparece aqui.',
   todas: 'Nenhuma demanda ainda.',
-  preparo: 'Nenhum rascunho nem demanda na triagem.',
-  cardapio: 'Quando o L.E.I. aprova uma demanda, ela entra no cardápio e aparece aqui.',
-  projeto: 'Quando um docente leva uma demanda para a disciplina, ela vira projeto e aparece aqui.',
-  concluidas: 'Os projetos encerrados ficam aqui.',
+  preparo: 'Nenhum rascunho nem demanda em análise.',
+  cardapio: 'Quando uma demanda é aprovada, ela entra no cardápio e aparece aqui.',
+  projeto: 'Quando vocês aceitam a turma de um docente, a demanda aparece aqui.',
+  concluidas: 'Demandas antigas que saíram da plataforma ficam aqui. Os projetos encerrados estão em Projetos.',
 };
 
 const inTab = (demand: OrgDemandSummary, tab: OrgDemandsTab) =>

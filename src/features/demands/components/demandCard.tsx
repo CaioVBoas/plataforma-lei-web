@@ -5,8 +5,9 @@ import { Tag } from '@/components/ui/tag';
 import type { DisciplineMatch } from '@/domain/matching';
 import type { Demand, IsoDate } from '@/domain/types';
 import { paths } from '@/routes/paths';
+import { useActiveInvitation } from '../useActiveInvitation';
 import { cn } from '@/utils/cn';
-import { CONSTRAINT_COPY, isNew, matchTag, reservationBadge, SCOPE_COPY } from '../utils/demandPresentation';
+import { CONSTRAINT_COPY, isNew, matchTag, MY_PROPOSAL_TAG, NO_SKILLS_LABEL, SCOPE_COPY, SUGGESTION_ORIGIN } from '../utils/demandPresentation';
 
 interface DemandCardProps {
   demand: Demand;
@@ -21,29 +22,34 @@ interface DemandCardProps {
  * competências uma a uma ficam no detalhe, onde há espaço para explicá-las.
  */
 export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
+  const invitation = useActiveInvitation(demand);
   const scope = SCOPE_COPY[demand.scopeFit];
-  const reservation = reservationBadge(demand, today);
-  const takenByOther = demand.status === 'reserved' && !demand.reservation?.mine;
-  const match = matchTag(best);
+  const match = matchTag(demand, best);
+  const hasSkills = demand.skills.length > 0;
+  // Sem competências não há o que contar. Se o título da linha fala da altura do curso, o aviso vem aqui.
+  // Com sugestão automática, a contagem sai do cartão para não haver dois vereditos.
+  const suggested = Boolean(best?.suggestion && !best.aboveLevel);
+  const counted = !hasSkills ? (match.label === NO_SKILLS_LABEL ? undefined : NO_SKILLS_LABEL) : best && `${best.covered.length} de ${demand.skills.length} competências`;
+  // A etiqueta "Indicação automática" já diz a origem.
+  const coverage = suggested ? (invitation?.automatic ? undefined : SUGGESTION_ORIGIN) : counted;
   const facts = [scope.label, ...demand.constraints.map((constraint) => CONSTRAINT_COPY[constraint].label)];
 
   return (
     <Link
       to={paths.demand(demand.id)}
-      className={cn(
-        'group flex h-full min-w-0 flex-col rounded-lg border bg-surface p-5 transition-[border-color,box-shadow] duration-150 hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)]',
-        demand.reservation?.mine ? 'border-reserve-dot/40' : 'border-line hover:border-line-strong',
-      )}
+      className="group flex h-full min-w-0 flex-col rounded-lg border border-line bg-surface p-5 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
     >
       <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <Monogram name={demand.organization.name} logo={demand.organization.logo} size="sm" />
           <p className="truncate text-small font-semibold text-ink-2">{demand.organization.name}</p>
         </div>
-        {reservation ? (
-          <Tag tone={takenByOther ? 'neutral' : 'reserve'}>{reservation}</Tag>
-        ) : demand.invitation ? (
-          <Tag tone="accent">Indicada para você</Tag>
+        {demand.myProposal ? (
+          <Tag tone={demand.myProposal.stage === 'refused' || demand.myProposal.stage === 'withdrawn' ? 'neutral' : 'positive'}>
+            {MY_PROPOSAL_TAG[demand.myProposal.stage]}
+          </Tag>
+        ) : invitation ? (
+          <Tag tone="accent">{invitation.automatic ? 'Indicação automática' : 'Indicada para você'}</Tag>
         ) : (
           isNew(demand, today) && <Tag tone="accent">Nova</Tag>
         )}
@@ -54,11 +60,11 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
 
       <div className="mt-5 border-t border-line pt-4">
         <div className="flex items-center justify-between gap-3">
-          <p className={cn('min-w-0 truncate text-small', match.tone === 'accent' ? 'font-medium text-ink' : 'text-ink-3')}>{match.label}</p>
-          {best && <CoverageMeter covered={best.covered.length} total={demand.skills.length} fits={best.fits} />}
+          <p className={cn('min-w-0 text-small', suggested ? 'line-clamp-2' : 'truncate', match.tone === 'accent' ? 'font-medium text-ink' : 'text-ink-3')}>{match.label}</p>
+          {best && hasSkills && !suggested && <CoverageMeter covered={best.covered.length} total={demand.skills.length} fits={best.fits} />}
         </div>
         <p className="mt-1 truncate text-small text-ink-3">
-          {best && `${best.covered.length} de ${demand.skills.length} competências · `}
+          {coverage && `${coverage} · `}
           <span className={scope.tone === 'caution' ? 'text-caution' : undefined}>{facts[0]}</span>
           {facts.length > 1 && ` · ${facts.slice(1).join(' · ')}`}
         </p>

@@ -3,8 +3,9 @@ import type { DemandSubmission } from '@/domain/types';
 const HC = { id: 'hospital-das-clinicas', name: 'Hospital das Clínicas', type: 'Órgão público' };
 
 /**
- * Pedidos do Hospital das Clínicas que ainda não estão no cardápio: um
- * devolvido pelo L.E.I. para ajuste, um na triagem e um rascunho pela metade.
+ * Pedidos do Hospital das Clínicas que ainda não estão no cardápio: um com
+ * pergunta da análise, um que não pôde ser publicado, um em análise, um
+ * rascunho antigo e um rascunho novo, ainda sem título.
  */
 export const SUBMISSIONS: DemandSubmission[] = [
   {
@@ -25,8 +26,9 @@ export const SUBMISSIONS: DemandSubmission[] = [
     updatedAt: '2026-08-14',
     submittedAt: '2026-08-14',
     review: {
-      note: 'O problema da confirmação está muito claro e cabe numa turma. O aplicativo de resultados e o painel dos técnicos são outros dois projetos. Sugiro deixar só a confirmação e os horários vagos nesta demanda; os outros dois podem virar demandas separadas.',
-      by: 'Kiev Santos da Gama, L.E.I.',
+      kind: 'question',
+      note: 'O que mais atrapalha hoje: o paciente não atender o telefone ou não conseguir ir no dia marcado? Ex.: "quase sempre não atende".',
+      by: 'Análise automática',
       at: '2026-08-19',
     },
   },
@@ -63,5 +65,45 @@ export const SUBMISSIONS: DemandSubmission[] = [
     offers: [],
     references: [],
     updatedAt: '2026-08-23',
+  },
+  {
+    id: 'hc-prontuario',
+    organization: HC,
+    stage: 'needs-changes',
+    title: '',
+    problem: '',
+    description:
+      'Uma paciente da nossa ala, cujo nome e CPF estão na planilha que anexamos, falta sempre às consultas. Queremos que a turma descubra o motivo e acompanhe o caso dela.',
+    affectedPublic: 'Uma paciente da cardiologia',
+    expectedOutcome: 'Saber por que ela falta.',
+    skills: [],
+    constraints: [],
+    meetingCadence: '',
+    offers: ['Os dados do prontuário'],
+    references: [],
+    updatedAt: '2026-08-20',
+    submittedAt: '2026-08-20',
+    review: {
+      kind: 'blocked',
+      note: 'O texto fala de uma paciente específica e oferece o prontuário dela. Reescrevam contando o problema das faltas em geral, sem dados de ninguém.',
+      by: 'Análise automática',
+      at: '2026-08-20',
+    },
+  },
+  {
+    id: 'hc-macas',
+    organization: HC,
+    stage: 'draft',
+    title: '',
+    problem: '',
+    description: 'Quando precisamos de uma maca, alguém tem que procurar de andar em andar até achar uma livre.',
+    affectedPublic: '',
+    expectedOutcome: '',
+    skills: [],
+    constraints: [],
+    meetingCadence: '',
+    offers: [],
+    references: [],
+    updatedAt: '2026-08-22',
   },
 ];

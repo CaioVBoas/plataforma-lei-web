@@ -1,11 +1,11 @@
-import type { Demand } from '@/domain/types';
+import type { DemandRecord } from '../db';
 
 /**
- * Demandas reais já triadas pelo L.E.I. Na demonstração, a fila do HC está
- * reservada pela docente (a farmácia do HC está livre, com conversa), a da Várzea por um colega, e as duas últimas já
- * viraram projetos dela, por isso estão fora do cardápio.
+ * Demandas reais já triadas pelo L.E.I. Na demonstração, a da Várzea está com a
+ * turma de um colega e as duas últimas com turmas da docente. Essas
+ * organizações não definiram limite, então cada demanda comporta uma turma.
  */
-export const DEMANDS: Demand[] = [
+export const DEMANDS: DemandRecord[] = [
   {
     id: 'nase',
     organization: { id: 'nase', name: 'NASE', type: 'Unidade da UFPE' },
@@ -22,7 +22,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião semanal de 30 minutos, no campus',
     offers: ['As três planilhas anonimizadas na primeira reunião', 'Acesso da turma ao núcleo, no mesmo campus'],
     publishedAt: '2026-08-22',
-    status: 'open',
     watching: false,
     references: [
       { name: 'Baserow', description: 'Base colaborativa que substitui planilha dispersa.', url: 'https://baserow.io' },
@@ -53,8 +52,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal de 1 hora, por vídeo',
     offers: ['Dados de 2024 e 2025 já anonimizados', 'Recorte de três meses da fila para a turma trabalhar', 'Visita à central de regulação'],
     publishedAt: '2026-08-18',
-    status: 'reserved',
-    reservation: { teacherName: 'Paola Accioly', mine: true, until: '2026-08-26' },
     watching: false,
     references: [
       { name: 'SISREG', description: 'Sistema nacional de regulação já usado por parte da rede pública.', url: 'https://sisregiii.saude.gov.br' },
@@ -76,6 +73,7 @@ export const DEMANDS: Demand[] = [
             at: '2026-08-20',
             time: '09:05',
             by: 'Renata Vasconcelos, Hospital das Clínicas',
+            technicalText: 'A regra de distribuição depende de perfil e agenda por médico (parte atende só retorno, parte só primeira consulta). Essa regra não está em sistema: precisa ser levantada com a equipe.',
           },
           {
             id: 'hc-q1-r2',
@@ -139,7 +137,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião semanal de 30 minutos, por vídeo',
     offers: ['Planilha de estoque de 2025, anonimizada', 'Acompanhamento de um dia de atendimento na farmácia'],
     publishedAt: '2026-08-10',
-    status: 'open',
     watching: false,
     references: [{ name: 'Hórus', description: 'Sistema público de gestão da assistência farmacêutica.', url: 'https://www.gov.br/saude' }],
     questions: [
@@ -179,6 +176,26 @@ export const DEMANDS: Demand[] = [
     ],
   },
   {
+    id: 'hc-retornos',
+    organization: { id: 'hospital-das-clinicas', name: 'Hospital das Clínicas', type: 'Órgão público' },
+    title: 'Aviso de retorno aos pacientes',
+    problem: 'Paciente do interior perde o retorno porque o aviso da data depende de uma ligação que nem sempre acontece.',
+    description:
+      'A data do retorno é anotada no cartão do paciente e confirmada por telefone na véspera, quando há quem ligue. Quem mora longe e não recebe a ligação perde a consulta ou viaja à toa. A primeira turma organizou a agenda de retornos; a equipe agora quer avisar o paciente com antecedência.',
+    affectedPublic: 'Pacientes em acompanhamento que moram fora do Recife',
+    skills: ['Levantamento de requisitos', 'Banco de dados', 'Desenvolvimento web'],
+    level: 'intermediate',
+    constraints: ['sensitive-data'],
+    scopeFit: 'fits',
+    scopeNote: 'Continuidade da agenda de retornos entregue em 2025.2.',
+    meetingCadence: 'Reunião quinzenal de 1 hora, por vídeo',
+    offers: ['Agenda de retornos sem dados de pacientes', 'Acompanhamento de um turno da central'],
+    publishedAt: '2025-07-15',
+    watching: false,
+    references: [],
+    questions: [],
+  },
+  {
     id: 'varzea',
     organization: { id: 'coletivo-grio', name: 'Coletivo Griô', type: 'Organização social' },
     title: 'Mapa dos alagamentos da Várzea',
@@ -194,8 +211,7 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal na comunidade, à noite ou no fim de semana',
     offers: ['Caderno de registros desde 2023', 'Encontro com moradores na sede do coletivo'],
     publishedAt: '2026-08-21',
-    status: 'reserved',
-    reservation: { teacherName: 'Prof. Luiz Morais', mine: false, until: '2026-08-28' },
+    takenByColleague: true,
     watching: false,
     references: [
       { name: 'uMap', description: 'Mapas colaborativos sobre o OpenStreetMap, sem servidor próprio.', url: 'https://umap.openstreetmap.fr' },
@@ -220,7 +236,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião mensal presencial na secretaria',
     offers: ['Acompanhamento de uma equipe em campo', 'Formulário atual, com 22 campos'],
     publishedAt: '2026-08-12',
-    status: 'open',
     watching: false,
     references: [
       { name: 'KoboToolbox', description: 'Coleta de dados em campo que funciona sem conexão.', url: 'https://www.kobotoolbox.org' },
@@ -262,7 +277,6 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal por vídeo',
     offers: ['Caderno de entrada e saída de doações', 'Visita ao centro de distribuição'],
     publishedAt: '2026-07-10',
-    status: 'in-project',
     watching: false,
     references: [
       { name: 'Sahana Eden', description: 'Gestão de estoque para organizações humanitárias.', url: 'https://sahanafoundation.org' },
@@ -286,9 +300,55 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal presencial ou por vídeo',
     offers: ['Modelo de ficha atual, sem dados reais', 'Orientação da equipe sobre sigilo antes da primeira visita'],
     publishedAt: '2026-08-05',
-    status: 'in-project',
     watching: false,
     references: [{ name: 'OpenMRS', description: 'Registro de atendimento com controle de acesso por perfil.', url: 'https://openmrs.org' }],
+    questions: [],
+  },
+  {
+    id: 'mesa-rotas',
+    organization: { id: 'mesa-brasil-recife', name: 'Mesa Brasil Recife', type: 'Organização social' },
+    title: 'Rotas de coleta das doações',
+    problem: 'O caminhão sai sem saber o que cada mercado separou, e parte do alimento vence antes de ser recolhida.',
+    description:
+      'Os mercados avisam por telefone o que vão doar, e a rota do dia é montada de cabeça. A equipe quer que cada doador registre o que separou e até quando vale, e que o motorista veja a ordem das coletas.',
+    affectedPublic: '60 instituições que recebem os alimentos e a equipe de coleta',
+    skills: ['Banco de dados', 'Desenvolvimento web', 'Levantamento de requisitos'],
+    level: 'intermediate',
+    constraints: [],
+    scopeFit: 'fits',
+    scopeNote: 'Cabe em um semestre começando pelo registro das doações de dez mercados.',
+    meetingCadence: 'Reunião quinzenal por vídeo',
+    offers: ['Anotações de um mês de coletas', 'Visita ao centro de distribuição'],
+    publishedAt: '2026-08-20',
+    watching: false,
+    references: [],
+    questions: [],
+    invitation: {
+      to: 'paola.accioly@ufpe.br',
+      from: '',
+      message: 'A turma trabalha desenvolvimento web e banco de dados, que é o que as rotas de coleta pedem.',
+      sentAt: '2026-08-21',
+      automatic: true,
+    },
+  },
+  {
+    id: 'grio-hortas',
+    organization: { id: 'coletivo-grio', name: 'Coletivo Griô', type: 'Organização social' },
+    title: 'Mapa das hortas comunitárias',
+    problem: 'Quem quer plantar ou doar muda não sabe onde ficam as hortas do bairro nem do que cada uma precisa.',
+    description:
+      'As hortas são cuidadas por grupos de moradores que não se conhecem. O coletivo quer um mapa com o que cada horta planta, do que precisa e quando recebe voluntários.',
+    affectedPublic: 'Moradores e grupos que cuidam das hortas',
+    skills: ['Visualização de dados', 'Ciência de dados', 'Georreferenciamento'],
+    level: 'intro',
+    constraints: [],
+    scopeFit: 'fits',
+    scopeNote: 'Cabe em um semestre com o mapa das hortas de um bairro.',
+    meetingCadence: 'Reunião quinzenal por vídeo',
+    offers: ['Lista das hortas com endereço', 'Visita a duas delas'],
+    publishedAt: '2026-08-12',
+    watching: false,
+    references: [],
     questions: [],
   },
 ];

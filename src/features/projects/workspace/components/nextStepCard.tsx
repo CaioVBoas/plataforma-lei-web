@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { CheckIcon, CopyIcon } from '@/components/ui/icons';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { formatShortDate } from '@/domain/calendar';
 import { isOverdue, nextMilestone } from '@/domain/projectLifecycle';
 import type { IsoDate, Milestone, Project } from '@/domain/types';
 import { cn } from '@/utils/cn';
@@ -26,6 +27,12 @@ const FinalReportCard = ({ project }: { project: Project }) => {
         <p className="text-small font-medium text-ink-3">Resultado</p>
         <p className="mt-1.5 text-h4">{summary ?? 'Projeto concluído.'}</p>
         {project.outcome && <p className="mt-1 text-small text-ink-2">{ADOPTION_COPY[project.outcome.adoption]}.</p>}
+        {project.deliveryConfirmedAt && (
+          <div className="mt-3 border-l-2 border-accent pl-4">
+            <p className="text-small font-semibold text-ink">A organização confirmou a entrega em {formatShortDate(project.deliveryConfirmedAt)}.</p>
+            {project.deliveryComment && <p className="mt-1 text-small break-words whitespace-pre-line text-ink-2">{project.deliveryComment}</p>}
+          </div>
+        )}
         <p className="mt-3 text-small text-ink-2">
           Envie o relatório final no SIGAA com este resultado. É a aprovação dele pela PROExC que libera o certificado de horas dos estudantes.
         </p>

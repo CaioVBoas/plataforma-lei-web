@@ -92,7 +92,10 @@ interface FieldProps {
  * Rótulo sempre visível acima do campo: placeholder nunca faz papel de label.
  * Com erro, a borda fica vermelha e a mensagem diz o que corrigir.
  */
-export const Field = ({ label, htmlFor, hint, error, required, help, invalid, className, children }: FieldProps) => (
+export const Field = ({ label, htmlFor, hint, error, required, help, invalid, className, children }: FieldProps) => {
+  // Para o campo apontar, com aria-describedby, o erro ou o exemplo logo abaixo dele.
+  const descriptionId = htmlFor ? `${htmlFor}-desc` : undefined;
+  return (
   <div className={cn(className, (error || invalid) && '[&_input]:border-critical! [&_select]:border-critical! [&_textarea]:border-critical!')}>
     <div className="mb-1.5 flex flex-wrap items-center gap-x-1.5">
       <label htmlFor={htmlFor} className="text-small font-medium text-ink-2">
@@ -103,15 +106,20 @@ export const Field = ({ label, htmlFor, hint, error, required, help, invalid, cl
     </div>
     {children}
     {error ? (
-      <p role="alert" className="mt-1.5 flex items-start gap-1.5 text-small font-medium text-critical">
+      <p id={descriptionId} role="alert" className="mt-1.5 flex items-start gap-1.5 text-small font-medium text-critical">
         <InfoIcon size={16} className="mt-0.5 shrink-0" />
         {error}
       </p>
     ) : (
-      hint && <p className="mt-1.5 text-small text-ink-3">{hint}</p>
+      hint && (
+        <p id={descriptionId} className="mt-1.5 text-small text-ink-3">
+          {hint}
+        </p>
+      )
     )}
   </div>
-);
+  );
+};
 
 interface FormGroupProps {
   title: string;

@@ -30,7 +30,7 @@ export const AuthShell = ({ children }: { children: ReactNode }) => (
         <div>
           <p className="text-h1 text-balance text-white">Aperte o play num problema real.</p>
           <p className="mt-3 max-w-[36ch] text-body text-white/85">
-            Organizações de Pernambuco trazem o problema, o L.E.I. faz a triagem e a turma resolve durante o semestre.
+            Organizações de Pernambuco trazem o problema, o pedido passa por uma análise e a turma resolve durante o semestre.
           </p>
         </div>
         <PhotoCreditLine credit={AUTH_PHOTO.credit} onDark />

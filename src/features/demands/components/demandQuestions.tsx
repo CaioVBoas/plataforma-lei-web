@@ -32,6 +32,13 @@ const Exchange = ({ question }: { question: DemandQuestion }) => (
               {reply.by} · {formatShortDate(reply.at)}, {reply.time}
             </p>
             <p className="rounded-lg rounded-tr-sm bg-accent-soft px-3.5 py-2.5 text-small text-ink">{reply.text}</p>
+            {/* O original vem primeiro e completo; a versão técnica só acompanha. */}
+            {reply.technicalText && (
+              <div className="mt-1.5 rounded-lg border border-line bg-surface px-3.5 py-2.5">
+                <p className="text-caption font-medium text-ink-3">Em linguagem técnica, escrito por IA. A organização não vê esta versão.</p>
+                <p className="mt-1 text-small text-ink-2">{reply.technicalText}</p>
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -49,7 +56,7 @@ const Exchange = ({ question }: { question: DemandQuestion }) => (
  * fixa e rola por dentro, com o campo de escrever sempre embaixo: a página não
  * cresce com o número de mensagens. O histórico fica para o próximo docente.
  */
-export const DemandQuestions = ({ demand, canAsk }: { demand: Demand; canAsk: boolean }) => {
+export const DemandQuestions = ({ demand, isMyProject }: { demand: Demand; isMyProject: boolean }) => {
   const toast = useToast();
   const fieldId = useId();
   const ask = useAskQuestion();
@@ -117,7 +124,7 @@ export const DemandQuestions = ({ demand, canAsk }: { demand: Demand; canAsk: bo
         )}
       </div>
 
-      {canAsk ? (
+      {demand.status === 'open' ? (
         <form onSubmit={submit} className="border-t border-line bg-surface p-3">
           <label htmlFor={fieldId} className="sr-only">
             Sua pergunta para {demand.organization.name}
@@ -155,7 +162,9 @@ export const DemandQuestions = ({ demand, canAsk }: { demand: Demand; canAsk: bo
         </form>
       ) : (
         <p className="border-t border-line bg-surface px-4 py-3 text-small text-ink-3">
-          Esta demanda virou projeto. Fale com a organização pelo contato do projeto.
+          {isMyProject
+            ? 'A organização aceitou sua proposta. Fale com ela pelo contato que aparece na proposta.'
+            : 'A organização está no limite de turmas. As perguntas voltam a abrir quando a demanda voltar para o cardápio.'}
         </p>
       )}
     </section>

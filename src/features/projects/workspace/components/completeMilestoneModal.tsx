@@ -3,9 +3,10 @@ import { useToast } from '@/components/feedback/toastContext';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Textarea } from '@/components/ui/formControls';
 import { Modal } from '@/components/ui/modal';
+import { WarningNote } from '@/components/ui/warningNote';
 import type { Milestone, OutcomeAdoption, Project } from '@/domain/types';
 import { cn } from '@/utils/cn';
-import { useCompleteMilestone } from '../useProjectWorkspace';
+import { useCompleteMilestone, useOpenRequests } from '../useProjectWorkspace';
 import { ADOPTION_COPY, MILESTONE_COPY } from '../../shared/utils/projectPresentation';
 import { DialogActions } from '@/components/ui/confirmDialog';
 import { CheckIcon, CloseIcon } from '@/components/ui/icons';
@@ -29,6 +30,7 @@ export const CompleteMilestoneModal = ({ project, milestone, onClose }: Complete
   const toast = useToast();
   const complete = useCompleteMilestone();
   const formId = useId();
+  const openRequests = useOpenRequests(project);
   const [note, setNote] = useState('');
   const [sigaaCode, setSigaaCode] = useState('');
   const [summary, setSummary] = useState('');
@@ -76,6 +78,18 @@ export const CompleteMilestoneModal = ({ project, milestone, onClose }: Complete
       }
     >
       <form id={formId} onSubmit={submit} className="flex flex-col gap-5">
+        {milestone.id === 'sigaa' && (
+          <p className="text-small text-ink-2">
+            Ao registrar aqui, a proposta vira projeto: o plano e o combinado travam e nem você nem a organização conseguem mais desistir pela plataforma.
+          </p>
+        )}
+
+        {milestone.id === 'sigaa' && openRequests > 0 && (
+          <WarningNote title={openRequests === 1 ? 'Há um pedido de ajuste sem resolver' : `Há ${openRequests} pedidos de ajuste sem resolver`}>
+            Você pode registrar mesmo assim, mas depois o combinado não muda mais. Veja os pedidos na aba Combinado.
+          </WarningNote>
+        )}
+
         {milestone.id === 'sigaa' && (
           <Field label="Código do registro" htmlFor={`${formId}-code`} hint="A plataforma não acessa o SIGAA. Ela só guarda o que você informar.">
             <div className="w-60">
