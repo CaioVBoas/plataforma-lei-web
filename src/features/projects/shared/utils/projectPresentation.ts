@@ -1,6 +1,7 @@
 import { formatRelativeDays, formatShortDate } from '@/domain/calendar';
+import { ORGANIZATION_LEFT } from '@/domain/deletedAccount';
 import type { ProjectStage } from '@/domain/projectLifecycle';
-import type { IsoDate, Milestone, MilestoneId, OutcomeAdoption } from '@/domain/types';
+import type { IsoDate, Milestone, MilestoneId, OutcomeAdoption, Project } from '@/domain/types';
 import type { StatusTone } from '@/components/ui/statusLabel';
 
 interface MilestoneCopy {
@@ -28,9 +29,9 @@ export const MILESTONE_COPY: Record<MilestoneId, MilestoneCopy> = {
   },
   sigaa: {
     title: 'Registro no SIGAA',
-    description: 'Copie as seções do plano para o cadastro de ação de extensão no SIGAA e informe a data do registro.',
+    description: 'Copie as seções do plano para o cadastro de ação de extensão no SIGAA e informe o código do registro.',
     action: 'Informar registro',
-    doneMessage: 'Registro no SIGAA informado. O projeto está em andamento.',
+    doneMessage: 'Registro no SIGAA informado. A proposta agora é um projeto.',
   },
   midterm: {
     title: 'Entrega parcial',
@@ -54,9 +55,21 @@ export const MILESTONE_COPY: Record<MilestoneId, MilestoneCopy> = {
 };
 
 export const STAGE_COPY: Record<ProjectStage, { label: string; tone: StatusTone }> = {
-  planning: { label: 'Planejamento', tone: 'accent' },
+  sent: { label: 'Aguardando resposta', tone: 'caution' },
+  planning: { label: 'Em negociação', tone: 'accent' },
   running: { label: 'Em andamento', tone: 'positive' },
   done: { label: 'Concluído', tone: 'neutral' },
+  refused: { label: 'Recusada', tone: 'neutral' },
+  withdrawn: { label: 'Desistência', tone: 'neutral' },
+};
+
+/** O que dizer numa linha quando a proposta não tem etapas: esperando ou encerrada. */
+export const proposalLine = ({ stage, endedBy, organizationDeparted }: Pick<Project, 'stage' | 'endedBy' | 'organizationDeparted'>) => {
+  if (stage === 'sent') return 'Esperando a resposta da organização';
+  if (stage === 'refused') return 'A organização recusou a proposta';
+  if (stage === 'withdrawn' && endedBy === 'organization') return organizationDeparted ? ORGANIZATION_LEFT : 'A organização desistiu';
+  if (stage === 'withdrawn') return 'Você desistiu';
+  return undefined;
 };
 
 export const ADOPTION_COPY: Record<OutcomeAdoption, string> = {

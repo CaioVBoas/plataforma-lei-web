@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useMenu } from '@/features/demands/useDemands';
+import { useCurrentDisciplines } from '@/features/disciplines/useDisciplines';
 import { useAgenda } from '@/features/projects/shared/hooks/useAgenda';
 import { buildNotifications } from './buildNotifications';
 
@@ -9,10 +10,11 @@ export const useNotifications = () => {
   const { agenda } = useAgenda();
   const { data: menu } = useMenu();
   const { data: calendar } = useCalendar();
+  const { data: disciplines } = useCurrentDisciplines();
 
   const notifications = useMemo(
-    () => (agenda && menu && calendar ? buildNotifications(agenda, menu, calendar.today) : undefined),
-    [agenda, menu, calendar],
+    () => (agenda && menu && calendar && disciplines ? buildNotifications(agenda, menu, disciplines, calendar.today) : undefined),
+    [agenda, menu, calendar, disciplines],
   );
 
   return {

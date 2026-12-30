@@ -1,25 +1,22 @@
-import { matchDiscipline, type DemandMatch } from '@/domain/matching';
-import { isMyReservation } from '@/domain/reservation';
-import type { Demand, Discipline } from '@/domain/types';
+import { isListedFor, type DemandMatch } from '@/domain/matching';
 import type { MatchMakerView } from '@/routes/paths';
 import { normalizeText } from '@/utils/format';
 
-export const MATCH_MAKER_VIEWS = ['combinam', 'parte', 'reservas'] as const satisfies readonly MatchMakerView[];
+export const MATCH_MAKER_VIEWS = ['combinam', 'parte'] as const satisfies readonly MatchMakerView[];
 
-export const VIEW_HELP: Record<MatchMakerView, string> = {
-  combinam: 'A turma cobre pelo menos metade das competências e a demanda cabe na altura do curso.',
-  parte: 'A turma cobre menos da metade. Dá para levar, mas a janela pede que você confirme.',
-  reservas: 'Demandas que você guardou. Leve para uma disciplina ou libere para os colegas.',
+const COUNTED_HELP: Record<MatchMakerView, string> = {
+  combinam: 'A turma cobre pelo menos metade das competências e a demanda cabe na altura do curso. As sem competências definidas também aparecem aqui.',
+  parte: 'A turma cobre menos da metade. Dá para propor, mas a janela pede que você confirme.',
 };
 
-/** As reservas do docente ficam todas à vista, combinem ou não com a turma escolhida. */
-export const myReservationsFor = (menu: Demand[], discipline: Discipline): DemandMatch[] =>
-  menu.filter(isMyReservation).map((demand) => ({ demand, match: matchDiscipline(demand, discipline) }));
-
-export const itemsForView = (view: MatchMakerView, suggestions: DemandMatch[], reservations: DemandMatch[]) => {
-  if (view === 'reservas') return reservations;
-  return suggestions.filter(({ match }) => match.fits === (view === 'combinam'));
+const SUGGESTED_HELP: Record<MatchMakerView, string> = {
+  combinam: 'Primeiro as que a sugestão automática aponta. Depois, as demandas em que a turma cobre pelo menos metade das competências, na altura do curso.',
+  parte: 'A turma cobre menos da metade. Dá para propor, mas a janela pede que você confirme.',
 };
+
+export const viewHelp = (view: MatchMakerView, suggestions: DemandMatch[]) => (suggestions.some(({ match }) => match.suggestion) ? SUGGESTED_HELP : COUNTED_HELP)[view];
+
+export const itemsForView = (view: MatchMakerView, suggestions: DemandMatch[]) => suggestions.filter(({ match }) => isListedFor(match) === (view === 'combinam'));
 
 /** Só competências que a turma trabalha e que alguma demanda da lista pede: todo chip leva a algum resultado. */
 export const filterableSkills = (items: DemandMatch[]) => [...new Set(items.flatMap(({ match }) => match.covered))].sort((a, b) => a.localeCompare(b, 'pt-BR'));

@@ -1,6 +1,6 @@
 # PLEI · Portal público, portal do docente e portal da organização
 
-Organizações de fora da UFPE submetem problemas reais. O L.E.I. faz a triagem e as demandas aprovadas entram no cardápio. O docente do CIn leva uma delas para uma disciplina que está lecionando, e a turma resolve o problema com a organização dentro do semestre.
+Organizações de fora da UFPE submetem problemas reais. O pedido passa por uma análise e as demandas aprovadas entram no cardápio. O docente do CIn propõe uma disciplina que está lecionando para uma delas; aceita a proposta, a turma resolve o problema com a organização dentro do semestre.
 
 **Antes de mudar qualquer tela, leia [`docs/fluxos.md`](docs/fluxos.md).** O inventário do que está pronto e do que falta está em [`docs/requisitos.md`](docs/requisitos.md). Ele é a especificação do produto: os três objetos, as seis etapas do projeto, as regras de negócio e as regras de design.
 
@@ -26,7 +26,7 @@ Em produção na VM do CIn (`/srv/plataforma-lei/web`), o container é orquestra
 | `npm run build` | Typecheck (`tsc -b`) + build de produção |
 | `npm run lint` | Oxlint |
 
-A página inicial (`/`) é o portal público do L.E.I. Para entrar como docente, use qualquer e-mail `@ufpe.br` ou `@cin.ufpe.br` com qualquer senha, ou crie uma conta em **Criar conta**. Para entrar como organização, escolha **Organização** na entrada e use qualquer e-mail e senha: a demonstração abre a conta do Hospital das Clínicas. Em **Criar conta** dá para cadastrar uma organização nova. O estudante aparece como "em breve".
+A página inicial (`/`) é o portal público do L.E.I. Para entrar como docente, use qualquer e-mail `@ufpe.br` ou `@cin.ufpe.br` com qualquer senha, ou crie uma conta em **Criar conta**. Para entrar como organização, escolha **Organização** na entrada e use qualquer e-mail e senha: a demonstração abre a conta do Hospital das Clínicas. Com `marcos.lima@exemplo.org.br` ela abre uma organização que ainda não informou o limite de turmas, para ver a pergunta do primeiro acesso (recarregar a página volta ao Hospital das Clínicas). Em **Criar conta** dá para cadastrar uma organização nova. O estudante aparece como "em breve".
 
 ## E-mails
 
@@ -56,12 +56,12 @@ O front não envia e-mail: o envio (nodemailer) fica na API, em `plataforma-lei-
 | --- | --- |
 | Início | O que pede minha atenção: ajuste do L.E.I., pergunta de docente, rascunho, etapa do projeto? |
 | Avisos (sino) | O que mudou nas minhas demandas e projetos? |
-| Demandas | Em que pé está cada pedido: em preparo, no cardápio, em projeto ou concluído? |
+| Demandas | Em que pé está cada pedido: em preparo, no cardápio, com turma ou concluído? |
 | Submeter demanda | Como conto o problema para uma turma do CIn? |
 | Projetos | Que turma está trabalhando no meu problema e em que etapa? |
 | Perfil da organização | O que os docentes leem sobre nós e quem é o ponto focal? |
 
-No cardápio, o docente reserva uma demanda por 7 dias enquanto decide e depois a leva para uma disciplina. Todo projeto passa pelas mesmas seis etapas: revisar o plano, reunião de abertura, registro no SIGAA, entrega parcial, entrega final e encerramento. O estado do projeto (planejamento, em andamento, concluído) é calculado a partir delas.
+No cardápio, o docente escolhe uma demanda e propõe uma disciplina; a organização aceita ou recusa, até o limite de turmas que ela definiu. Toda turma aceita passa pelas mesmas seis etapas: revisar o plano, reunião de abertura, registro no SIGAA, entrega parcial, entrega final e encerramento. O registro no SIGAA transforma a proposta em projeto.
 
 ## Stack
 
@@ -71,7 +71,7 @@ React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, React
 
 ```
 src/
-├── domain/          # Entidades e regras puras, sem React: calendário, reserva, compatibilidade, ciclo do projeto
+├── domain/          # Entidades e regras puras, sem React: calendário, compatibilidade, ciclo do projeto
 ├── assets/brand/    # Logotipo oficial em SVG (horizontal, empilhado, centralizado, caixa alta e símbolo). Ver o README da pasta
 ├── assets/portal/   # Fotos do portal público, do Início e da entrada, com origem e crédito no README
 ├── assets/covers/   # Capas de organizações e demandas, pelo id; crédito em lib/covers.ts
@@ -96,10 +96,10 @@ src/
 | Feature | Telas |
 | --- | --- |
 | `home` | Início: próximos passos e demandas sugeridas |
-| `demands` | Cardápio, detalhe com a reserva e a janela "Levar para uma disciplina" |
+| `demands` | Cardápio, detalhe da demanda e a janela "Propor para uma disciplina" |
 | `projects` | `list/` (lista de projetos), `workspace/` (próximo passo, etapas, plano e organização) e `shared/` (o que outras telas usam) |
 | `disciplines` | Disciplinas, cadastro e detalhe com as demandas que combinam |
-| `matchMaker` | Match Maker: escolher a turma, ver as demandas que combinam e reservar ou levar, com o mascote guiando |
+| `matchMaker` | Match Maker: escolher a turma, ver as demandas que combinam e propor para a turma, com o mascote guiando |
 | `organizations` | Organizações e detalhe com contato e histórico |
 | `landing` | Portal público: abertura com fotos, perfis, boas-vindas, carrossel e como funciona |
 | `notifications` | Sino e página de avisos, derivados do cardápio, dos projetos e do calendário |
@@ -113,17 +113,17 @@ src/
 - **Páginas só falam com hooks.** Uma página nunca importa `mocks/` nem `lib/api-client` diretamente.
 - **Features podem usar hooks e componentes de outra feature**, mas nunca os handlers do mock. Em `projects`, o que é usado de fora fica em `projects/shared/`.
 - **Padrão de pastas:** página, hook primário, API e tipos na raiz da feature; subpasta só para `components/`, `utils/` e hooks auxiliares. Detalhes em [`docs/plano-reestruturacao-frontend.md`](docs/plano-reestruturacao-frontend.md).
-- **Taxonomia de elementos:** rótulo estático e estado (livre, reservada, combina, cabe no semestre) são `Tag`, com `tone` suave dos tokens, link de texto usa `textLinkClassName`, ação é `Button` (ou `buttonClassName` num `Link`) e menu de ações é `ActionMenu`. Contagem é texto puro, nunca pílula. Detalhes na seção 7 do [`docs/fluxos.md`](docs/fluxos.md).
+- **Taxonomia de elementos:** rótulo estático e estado (no cardápio, com turma, combina, cabe no semestre) são `Tag`, com `tone` suave dos tokens, link de texto usa `textLinkClassName`, ação é `Button` (ou `buttonClassName` num `Link`) e menu de ações é `ActionMenu`. Contagem é texto puro, nunca pílula. Detalhes na seção 7 do [`docs/fluxos.md`](docs/fluxos.md).
 - **Listas usam `ItemList` e `Item`:** âncora de 40px, até três linhas e linha inteira clicável. Link ou botão dentro do item leva `aboveRowLink`.
 - **Datas só com `formatShortDate`** ("21 ago 2026").
 - **Fotos com licença que exige crédito** levam o crédito junto da foto (`PhotoCreditLine`). Fotos esperando crédito ou autorização ficam em `image/pendentes`, fora do código.
 - **Marca:** use só os SVGs de `src/assets/brand` pelo componente `BrandMark`; o favicon é o ícone da marca (`src/assets/brand/icone/plei-icone.svg`, copiado em `public/favicon.svg`).
-- **Identidade visual:** paleta do CIn, nos arquivos de `src/assets/brand` (ver o `LEIA-ME.txt` de lá). Vermelho CIn (`accent`, `cin`) para ação e marca, Grafite (`brand`, `nav-active`) para identidade e "onde estou", Cinza claro (`canvas`, `brand-50`) nos fundos, branco como base e laranja âmbar (`reserve`) só na reserva. Regras 13 a 16 da seção 7 do `docs/fluxos.md`.
+- **Identidade visual:** paleta do CIn, nos arquivos de `src/assets/brand` (ver o `LEIA-ME.txt` de lá). Vermelho CIn (`accent`, `cin`) para ação e marca, Grafite (`brand`, `nav-active`) para identidade e "onde estou", Cinza claro (`canvas`, `brand-50`) nos fundos, branco como base. Regras 13 a 16 da seção 7 do `docs/fluxos.md`.
 - **Cor, fonte, raio e movimento vêm dos tokens** do `index.css`. Não use hex solto nos componentes.
 - **URLs só em `routes/paths.ts`, chaves de cache só em `lib/queryKeys.ts`.**
 - **Arquivos em camelCase** (`projectPage.tsx`, `useProjects.ts`, `demandPresentation.ts`).
 - **Comentários explicam o porquê**, não o que o código já diz.
-- **Texto de interface sem travessão e sem emoji**, na linguagem da sala de aula ("levar para a disciplina", não "vincular demanda").
+- **Texto de interface sem travessão e sem emoji**, na linguagem da sala de aula ("propor para a disciplina", não "vincular demanda").
 
 ## Backend simulado e integração com a API
 
@@ -142,7 +142,7 @@ export const getMenu = () => api.get<Demand[]>('/menu').then((response) => respo
 
 - **Propor um projeto a uma organização**, sem partir de uma demanda do cardápio, ainda não tem fluxo. Por isso a página da organização não tem esse botão.
 - **Ementa, carga horária e nível da disciplina**, e as ações de duplicar, pausar e arquivar disciplina, dependem do modelo `Course` da API (seção 5 do plano de reestruturação).
-- A **triagem do L.E.I.** ainda não tem painel. A demanda enviada pela organização fica "Na triagem do L.E.I." e não chega sozinha ao cardápio; o pedido de ajuste e a aprovação vêm do seed. O Match Maker do docente usa só a compatibilidade contada de `src/domain/matching.ts`; o matchmaking por IA entre demandas, docentes e disciplinas fica de fora deste repositório.
+- A **análise da demanda** é simulada na demonstração: ela publica a demanda alguns segundos depois do envio. A análise por IA é da API. O Match Maker do docente usa só a compatibilidade contada de `src/domain/matching.ts`; o matchmaking por IA entre demandas, docentes e disciplinas fica de fora deste repositório.
 - O **portal dos estudantes** (participar da turma, contar horas) ainda não foi desenhado; entrada e cadastro mostram esse perfil como "em breve".
 - O **plano gerado** vem pronto do seed. Na versão real ele sai de um modelo de linguagem alimentado pela demanda e pela disciplina.
 - O **prazo de vinculação** e o calendário do semestre precisam vir do calendário acadêmico oficial.

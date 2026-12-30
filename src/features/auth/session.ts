@@ -1,4 +1,5 @@
 import { tokenStorage } from '@/lib/tokenStorage';
+import { clearCopies } from '@/lib/typedCopy';
 import type { UserRole } from './types';
 
 export const session = {
@@ -10,5 +11,6 @@ export const session = {
   },
   end: () => {
     tokenStorage.clearSession();
+    clearCopies();
   },
 };

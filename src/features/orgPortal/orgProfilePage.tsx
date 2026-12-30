@@ -49,8 +49,8 @@ const toInput = ({ organization, contact }: OrgProfile): OrgProfileInput => ({
 
 const GROUPS = {
   who: { title: 'Quem são vocês', hint: 'Aparece no perfil da organização e no detalhe de cada demanda.' },
-  how: { title: 'Como trabalham com a turma', hint: 'O docente lê isso para saber se a rotina de vocês cabe na da disciplina.' },
-  focal: { title: 'Ponto focal', hint: 'Quem fala com o docente. Só quem leva a demanda vê o contato.' },
+  how: { title: 'Como trabalham com a turma', hint: 'O docente lê isso para saber se a rotina de vocês cabe na da turma.' },
+  focal: { title: 'Ponto focal', hint: 'Quem fala com o docente. Só o docente cuja turma vocês aceitarem vê o contato.' },
   you: { title: 'Quem usa esta conta', hint: 'Seu nome e cargo aparecem nas respostas às perguntas dos docentes.' },
 };
 
@@ -306,7 +306,7 @@ export const OrgProfilePage = () => {
               role="organizacao"
               email={account.email}
               emailHint="É com ele que você entra. Para trocar, fale com o L.E.I."
-              deleteConsequence="Seu acesso ao PLEI é apagado e você sai na hora. O perfil da organização, as demandas e os projetos continuam com o L.E.I. e com os docentes."
+              deleteConsequence="O acesso, os dados de quem representa a organização, a logo e a capa são apagados, e você sai na hora. Demandas que ainda não viraram projeto saem do cardápio. As que já viraram continuam com a turma. O perfil da organização e as respostas ficam, sem o seu nome."
             />
           )}
         </QueryView>
