@@ -9,8 +9,7 @@
  *
  * A identidade segue a paleta do CIn (arquivos e LEIA-ME em src/assets/brand):
  * Vermelho CIn nas ações e na marca, Grafite na identidade da navegação e nas
- * faixas escuras, Cinza claro nos fundos e branco como base. Laranja âmbar só
- * na reserva.
+ * faixas escuras, Cinza claro nos fundos e branco como base.
  */
 @theme {
   /* Onest (Google Fonts, OFL), variável; a interface usa 400, 500, 600 e, só nos títulos grandes, 700. */
@@ -114,11 +113,6 @@
   --color-accent-soft: #fdeeef;
   /* Vermelho legível sobre o fundo escuro do aviso. */
   --color-accent-on-dark: #ff8f99;
-
-  /* Reserva: laranja âmbar, exclusivo da reserva, puxado para o amarelo para não se confundir com o vermelho da ação. */
-  --color-reserve: #9a4a00;
-  --color-reserve-dot: #f08a00;
-  --color-reserve-soft: #fff4e5;
 
   /* Estados, dessaturados para não competir com o conteúdo. */
   --color-positive: #2b7a3d;
@@ -284,9 +278,6 @@
   --color-accent: #d42a3a;
   --color-accent-hover: #e8505e;
   --color-accent-soft: #3a1a1e;
-
-  --color-reserve: #ffb347;
-  --color-reserve-soft: #3a2a12;
 
   --color-positive: #6cc581;
   --color-positive-soft: #16301d;

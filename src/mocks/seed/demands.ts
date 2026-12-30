@@ -1,9 +1,9 @@
 import type { Demand } from '@/domain/types';
 
 /**
- * Demandas reais já triadas pelo L.E.I. Na demonstração, a fila do HC está
- * reservada pela docente (a farmácia do HC está livre, com conversa), a da Várzea por um colega, e as duas últimas já
- * viraram projetos dela, por isso estão fora do cardápio.
+ * Demandas reais já triadas pelo L.E.I. Na demonstração, a da Várzea está em
+ * projeto de um colega e as duas últimas já viraram projetos da docente, por
+ * isso estão fora do cardápio.
  */
 export const DEMANDS: Demand[] = [
   {
@@ -53,8 +53,7 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal de 1 hora, por vídeo',
     offers: ['Dados de 2024 e 2025 já anonimizados', 'Recorte de três meses da fila para a turma trabalhar', 'Visita à central de regulação'],
     publishedAt: '2026-08-18',
-    status: 'reserved',
-    reservation: { teacherName: 'Paola Accioly', mine: true, until: '2026-08-26' },
+    status: 'open',
     watching: false,
     references: [
       { name: 'SISREG', description: 'Sistema nacional de regulação já usado por parte da rede pública.', url: 'https://sisregiii.saude.gov.br' },
@@ -194,8 +193,7 @@ export const DEMANDS: Demand[] = [
     meetingCadence: 'Reunião quinzenal na comunidade, à noite ou no fim de semana',
     offers: ['Caderno de registros desde 2023', 'Encontro com moradores na sede do coletivo'],
     publishedAt: '2026-08-21',
-    status: 'reserved',
-    reservation: { teacherName: 'Prof. Luiz Morais', mine: false, until: '2026-08-28' },
+    status: 'in-project',
     watching: false,
     references: [
       { name: 'uMap', description: 'Mapas colaborativos sobre o OpenStreetMap, sem servidor próprio.', url: 'https://umap.openstreetmap.fr' },
