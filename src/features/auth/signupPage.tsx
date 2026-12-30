@@ -70,7 +70,7 @@ const serverErrorFor = (error: Error | null, field: 'email' | 'organizationName'
   const { message } = error;
   const about = /e-mail/i.test(message)
     ? 'email'
-    : /organização já tem cadastro/i.test(message)
+    : /cadastro com o nome desta organização/i.test(message)
       ? 'organizationName'
       : /cadeira/i.test(message)
         ? 'courseKeys'
