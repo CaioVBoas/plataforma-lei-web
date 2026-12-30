@@ -127,7 +127,7 @@ src/
 
 ## Backend simulado e integração com a API
 
-Ainda não existe backend, então `src/mocks` faz esse papel. O `db.ts` guarda o estado em memória, semeado com as demandas reais do L.E.I. Os `handlers/` aplicam as regras de negócio e o `mockRequest` simula a latência de uma chamada HTTP. Recarregar a página volta ao cenário de demonstração, com a data fixa em 24 de agosto de 2026. Como os dois portais leem o mesmo banco em memória, dá para responder uma pergunta como organização, sair e entrar como docente (sem recarregar) para ver a resposta na demanda.
+Ainda não existe backend, então `src/mocks` faz esse papel. O `db.ts` guarda o estado em memória, semeado com as demandas reais do L.E.I. Os `handlers/` aplicam as regras de negócio e o `mockRequest` simula a latência de uma chamada HTTP. Recarregar a página volta ao cenário de demonstração, com a data fixa em 24 de agosto de 2026. O calendário de 2026.2 vem com todas as datas; entrando como docente com `sem.datas@cin.ufpe.br` ele fica só com o início, como quando as datas são definidas em cada turma. Entre as turmas de exemplo há uma com o prazo já vencido. Como os dois portais leem o mesmo banco em memória, dá para responder uma pergunta como organização, sair e entrar como docente (sem recarregar) para ver a resposta na demanda.
 
 Para integrar a API real, basta trocar o corpo das funções nos arquivos `*Api.ts` de cada feature. Hooks, páginas e componentes não mudam:
 
@@ -141,8 +141,8 @@ export const getMenu = () => api.get<Demand[]>('/menu').then((response) => respo
 ## O que ainda depende de decisão
 
 - **Propor um projeto a uma organização**, sem partir de uma demanda do cardápio, ainda não tem fluxo. Por isso a página da organização não tem esse botão.
-- **Ementa, carga horária e nível da disciplina**, e as ações de duplicar, pausar e arquivar disciplina, dependem do modelo `Course` da API (seção 5 do plano de reestruturação).
+- **Ementa e carga horária** na tela da disciplina, e as ações de duplicar, pausar e arquivar disciplina, dependem da API (seção 5 do plano de reestruturação).
 - A **análise da demanda** é simulada na demonstração: ela publica a demanda alguns segundos depois do envio. A análise por IA é da API. O Match Maker do docente usa só a compatibilidade contada de `src/domain/matching.ts`; o matchmaking por IA entre demandas, docentes e disciplinas fica de fora deste repositório.
 - O **portal dos estudantes** (participar da turma, contar horas) ainda não foi desenhado; entrada e cadastro mostram esse perfil como "em breve".
 - O **plano gerado** vem pronto do seed. Na versão real ele sai de um modelo de linguagem alimentado pela demanda e pela disciplina.
-- O **prazo de vinculação** e o calendário do semestre precisam vir do calendário acadêmico oficial.
+- O calendário acadêmico traz o início do semestre; o prazo do SIGAA, as entregas e o fim são informados pelo docente em cada turma quando o calendário não os tem.
