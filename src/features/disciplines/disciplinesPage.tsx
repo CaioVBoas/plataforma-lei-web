@@ -12,7 +12,6 @@ import { EmptyState } from '@/components/ui/emptyState';
 import { PlusIcon, TrashIcon } from '@/components/ui/icons';
 import { aboveRowLink, Item, ItemList } from '@/components/ui/itemList';
 import { Page } from '@/components/ui/page';
-import { freeSlots } from '@/domain/disciplineRules';
 import type { Demand, Project } from '@/domain/types';
 import { StatTiles } from '@/components/ui/profileHeader';
 import { useMenu } from '@/features/demands/useDemands';
@@ -23,7 +22,8 @@ import { joinWithAnd, pluralize } from '@/utils/format';
 import { NewDisciplineModal } from './components/newDisciplineModal';
 import { useDisciplines, useRemoveDiscipline } from './useDisciplines';
 import type { DisciplineWithUsage } from './types';
-import { disciplineFacts, slotsLabel } from './utils/disciplinePresentation';
+import { isAccepted } from '@/domain/projectLifecycle';
+import { disciplineFacts, projectsLabel } from './utils/disciplinePresentation';
 import { matchingDemands } from './utils/matchingDemands';
 
 type SemesterTab = 'atual' | 'anteriores';
@@ -32,10 +32,12 @@ interface DisciplineItemProps {
   discipline: DisciplineWithUsage;
   matches: number;
   projects: number;
+  /** Proposta ou projeto em qualquer estado: o servidor guarda o registro e não remove a turma. */
+  hasRecords: boolean;
 }
 
 /** Três linhas: nome, fatos da turma e ocupação. Ementa, competências e formulário ficam no detalhe. */
-const DisciplineItem = ({ discipline, matches, projects }: DisciplineItemProps) => {
+const DisciplineItem = ({ discipline, matches, projects, hasRecords }: DisciplineItemProps) => {
   const navigate = useNavigate();
   const toast = useToast();
   const remove = useRemoveDiscipline();
@@ -44,7 +46,7 @@ const DisciplineItem = ({ discipline, matches, projects }: DisciplineItemProps) 
   const actions: ActionMenuItem[] = [];
   // Só turmas do semestre atual têm formulário; as antigas guardam o histórico como está.
   if (discipline.isCurrent) actions.push({ label: 'Editar', onSelect: () => navigate(paths.disciplineEdit(discipline.id)) });
-  if (projects === 0) {
+  if (!hasRecords) {
     actions.push({
       label: 'Remover',
       destructive: true,
@@ -70,7 +72,7 @@ const DisciplineItem = ({ discipline, matches, projects }: DisciplineItemProps) 
       <p className="mt-1 truncate text-small text-ink-2">
         {discipline.isCurrent ? (
           <>
-            <span className={freeSlots(discipline) === 0 ? 'text-ink-3' : undefined}>{slotsLabel(discipline)}</span>
+            <span className={discipline.activeProjects === 0 ? 'text-ink-3' : undefined}>{projectsLabel(discipline)}</span>
             <span aria-hidden="true"> · </span>
             {matches === 0 ? (
               <span className="text-ink-3">{matchesText}</span>
@@ -89,7 +91,7 @@ const DisciplineItem = ({ discipline, matches, projects }: DisciplineItemProps) 
       <ConfirmDialog
         icon={<TrashIcon size={26} />}
         title={`Remover ${discipline.name}?`}
-        description="A disciplina sai da sua lista e deixa de receber indicações. Os projetos já encerrados continuam no histórico."
+        description="A disciplina sai da sua lista e deixa de receber indicações."
         confirmLabel="Sim, remover"
         confirmIcon={<TrashIcon size={20} />}
         cancelLabel="Não, manter"
@@ -144,18 +146,18 @@ const DisciplineList = ({ disciplines, menu, projects, tab, onCreate }: GroupsPr
           key={discipline.id}
           discipline={discipline}
           matches={discipline.isCurrent ? matchingDemands(menu, discipline).length : 0}
-          projects={projects.filter((project) => project.disciplineId === discipline.id).length}
+          projects={projects.filter((project) => project.disciplineId === discipline.id && isAccepted(project)).length}
+          hasRecords={projects.some((project) => project.disciplineId === discipline.id)}
         />
       ))}
     </ItemList>
   );
 };
 
-/** O semestre em números: o que as turmas ainda podem receber. */
+/** O semestre em números: as turmas, o que está em curso e o que combina com elas. */
 const SemesterSummary = ({ disciplines, menu }: { disciplines: DisciplineWithUsage[]; menu: Demand[] }) => {
   const current = disciplines.filter((discipline) => discipline.isCurrent);
   if (current.length === 0) return null;
-  const slots = current.reduce((sum, discipline) => sum + freeSlots(discipline), 0);
   const running = current.reduce((sum, discipline) => sum + discipline.activeProjects, 0);
   // Uma demanda que combina com duas turmas conta uma vez só.
   const demands = new Set(current.flatMap((discipline) => matchingDemands(menu, discipline).map(({ demand }) => demand.id)));
@@ -166,7 +168,6 @@ const SemesterSummary = ({ disciplines, menu }: { disciplines: DisciplineWithUsa
         items={[
           { value: current.length, label: current.length === 1 ? 'disciplina ativa' : 'disciplinas ativas' },
           { value: running, label: running === 1 ? 'projeto em curso' : 'projetos em curso' },
-          { value: slots, label: slots === 1 ? 'vaga livre' : 'vagas livres' },
           { value: demands.size, label: demands.size === 1 ? 'demanda compatível' : 'demandas compatíveis' },
         ]}
       />

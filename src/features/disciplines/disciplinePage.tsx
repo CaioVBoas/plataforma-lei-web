@@ -22,7 +22,8 @@ import { CoTeachers } from './components/coTeachers';
 import { DisciplineForm } from './components/disciplineForm';
 import { useDiscipline, useRemoveDiscipline, useUpdateDiscipline } from './useDisciplines';
 import type { DisciplineWithUsage } from './types';
-import { LEVEL_COPY, slotsLabel } from './utils/disciplinePresentation';
+import { isAccepted } from '@/domain/projectLifecycle';
+import { LEVEL_COPY, projectsLabel } from './utils/disciplinePresentation';
 import { matchingDemands } from './utils/matchingDemands';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 
@@ -31,7 +32,8 @@ const Empty = ({ children }: { children: string }) => <p className="text-small t
 const DisciplineProjects = ({ discipline }: { discipline: DisciplineWithUsage }) => {
   const { data: projects = [] } = useProjects();
   const { data: calendar } = useCalendar();
-  const own = projects.filter((project) => project.disciplineId === discipline.id);
+  // Recusadas e desistências ficam só em Projetos.
+  const own = projects.filter((project) => project.disciplineId === discipline.id && (isAccepted(project) || project.stage === 'sent'));
   if (!calendar) return null;
   if (own.length === 0) return <Empty>Nenhum projeto nesta turma ainda. Veja as demandas que combinam logo abaixo.</Empty>;
 
@@ -69,6 +71,8 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
   const navigate = useNavigate();
   const update = useUpdateDiscipline();
   const remove = useRemoveDiscipline();
+  const { data: projects = [] } = useProjects();
+  const hasRecords = projects.some((project) => project.disciplineId === discipline.id);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   const removeDiscipline = () =>
@@ -96,13 +100,13 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas px-5 py-3.5 sm:px-6">
-        {discipline.activeProjects === 0 ? (
+        {!hasRecords ? (
           <Button variant="destructive" size="sm" onClick={() => setConfirmingRemove(true)}>
             <TrashIcon size={16} />
             Remover disciplina
           </Button>
         ) : (
-          <span className="text-small text-ink-3">Com projeto em curso, a disciplina não pode ser removida.</span>
+          <span className="text-small text-ink-3">Turma com proposta ou projeto não pode ser removida: o histórico fica guardado.</span>
         )}
         <Button variant="primary" type="submit" form={formId} disabled={update.isPending}>
           <CheckIcon size={16} />
@@ -113,7 +117,7 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
         <ConfirmDialog
           icon={<TrashIcon size={26} />}
           title={`Remover ${discipline.name}?`}
-          description="A disciplina sai da sua lista e deixa de receber indicações. Os projetos já encerrados continuam no histórico."
+          description="A disciplina sai da sua lista e deixa de receber indicações."
           confirmLabel="Sim, remover"
           confirmIcon={<TrashIcon size={20} />}
           cancelLabel="Não, manter"
@@ -133,7 +137,7 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
  */
 const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => {
   const { data: projects = [] } = useProjects();
-  const projectCount = projects.filter((project) => project.disciplineId === discipline.id).length;
+  const projectCount = projects.filter((project) => project.disciplineId === discipline.id && isAccepted(project)).length;
   useScrollToHash();
 
   return (
@@ -160,7 +164,7 @@ const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => 
         items={[
           { label: 'Estudantes', value: `${discipline.students} em equipes de ${discipline.teamSize}` },
           { label: 'Altura do curso', value: `${LEVEL_COPY[discipline.level].label}, ${LEVEL_COPY[discipline.level].periods}` },
-          { label: 'Vagas de projeto', value: discipline.isCurrent ? `${slotsLabel(discipline)} de ${discipline.projectSlots}` : pluralize(projectCount, 'projeto', 'projetos') },
+          { label: 'Projetos', value: discipline.isCurrent ? projectsLabel(discipline) : pluralize(projectCount, 'projeto', 'projetos') },
         ]}
       />
       <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Competências da turma">

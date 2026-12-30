@@ -1,3 +1,4 @@
+import { submissionTitle } from '@/domain/submission';
 import type { Demand, DemandSubmission, OrgAccount } from '@/domain/types';
 import { mapOrgTypeToTipoParceiro, mapTipoParceiroToOrgType, type TipoParceiro } from '@/features/auth/types';
 import { api, apiClient, mocksEnabled } from '@/lib/apiClient';
@@ -12,6 +13,7 @@ import type {
   OrgProfile,
   OrgProfileInput,
   SaveDraftPayload,
+  SubmitDemandPayload,
 } from './types';
 
 /** O backend trafega o tipo como enum; a tela mostra o rótulo do seletor. */
@@ -40,6 +42,11 @@ export const markOrgTutorialSeen = () =>
     ? mockRequest(() => server.markTutorialSeen())
     : api.patch<OrgAccount>('/org-portal/account', { tutorialSeen: true }).then((response) => response.data);
 
+export const defineClassLimit = async (classLimit: number): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.defineClassLimit(classLimit));
+  await apiClient.post('/org-portal/account/class-limit', { classLimit });
+};
+
 export const getOrgProfile = () =>
   mocksEnabled
     ? mockRequest(() => server.getProfile())
@@ -58,9 +65,10 @@ export const updateOrgImages = (input: OrgImagesInput) =>
     : api.patch<ApiOrgProfile>('/org-portal/profile/images', input).then((response) => toOrgProfile(response.data));
 
 export const getOrgDemands = async (): Promise<OrgDemandSummary[]> => {
-  if (mocksEnabled) return mockRequest(() => server.listDemands());
-  const response = await apiClient.get<OrgDemandSummary[]>('/org-portal/demands');
-  return response.data;
+  const demands = mocksEnabled
+    ? await mockRequest(() => server.listDemands())
+    : (await apiClient.get<OrgDemandSummary[]>('/org-portal/demands')).data;
+  return demands.map((demand) => ({ ...demand, title: submissionTitle(demand) }));
 };
 
 export const getOrgDemand = async (id: string): Promise<OrgDemandDetail> => {
@@ -75,10 +83,16 @@ export const saveDraft = async (payload: SaveDraftPayload): Promise<DemandSubmis
   return response.data;
 };
 
-export const submitForReview = async (payload: SaveDraftPayload): Promise<DemandSubmission> => {
+export const submitForReview = async (payload: SubmitDemandPayload): Promise<DemandSubmission> => {
   if (mocksEnabled) return mockRequest(() => server.submitForReview(payload));
   const response = await apiClient.post<DemandSubmission>('/org-portal/demands/submit', payload);
   return response.data;
+};
+
+/** Responde a pergunta da análise. A demanda volta para a análise. */
+export const answerTriage = async ({ demandId, answer, consent }: { demandId: string; answer: string; consent: boolean }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.answerTriage(demandId, answer, consent));
+  await apiClient.post(`/org-portal/demands/${demandId}/triage-answer`, { answer, consent });
 };
 
 export const deleteDraft = async (id: string): Promise<{ id: string }> => {
@@ -115,3 +129,24 @@ export const getOrgProject = (id: string) =>
   mocksEnabled
     ? mockRequest(() => server.getProject(id))
     : api.get<ApiOrgProject>(`/org-portal/projects/${id}`).then((response) => orgProjectFromApi(response.data));
+
+/** Aceitar, recusar e desistir da turma; o motivo é opcional. */
+export const acceptProposal = async (id: string): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.acceptProposal(id));
+  await apiClient.post(`/org-portal/proposals/${id}/accept`);
+};
+
+export const refuseProposal = async ({ id, reason }: { id: string; reason?: string }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.refuseProposal(id, reason));
+  await apiClient.post(`/org-portal/proposals/${id}/refuse`, { reason: reason?.trim() || undefined });
+};
+
+export const withdrawFromProject = async ({ id, reason }: { id: string; reason?: string }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.withdrawFromProject(id, reason));
+  await apiClient.post(`/org-portal/projects/${id}/withdraw`, { reason: reason?.trim() || undefined });
+};
+
+export const confirmDelivery = async ({ id, comment }: { id: string; comment?: string }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.confirmDelivery(id, comment));
+  await apiClient.post(`/org-portal/projects/${id}/confirm-delivery`, { comment: comment?.trim() || undefined });
+};

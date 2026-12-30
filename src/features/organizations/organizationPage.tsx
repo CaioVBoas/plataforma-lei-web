@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { QueryView } from '@/components/feedback/queryStates';
-import { buttonClassName, textLinkClassName } from '@/components/ui/buttonStyles';
+import { buttonClassName } from '@/components/ui/buttonStyles';
+import { ContactEmail } from '@/components/ui/contactEmail';
 import { FolderIcon, TrayIcon } from '@/components/ui/icons';
 import { AnchorIcon, Item, ItemList } from '@/components/ui/itemList';
 import { Monogram } from '@/components/ui/monogram';
@@ -8,6 +9,7 @@ import { FactGrid, Page } from '@/components/ui/page';
 import { ProfileHeader } from '@/components/ui/profileHeader';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { UnderlineTabs } from '@/components/ui/underlineTabs';
+import { ADOPTION_COPY } from '@/features/projects/shared/utils/projectPresentation';
 import { organizationCover } from '@/lib/covers';
 import { useTabParam } from '@/hooks/useTabParam';
 import { paths } from '@/routes/paths';
@@ -109,17 +111,15 @@ const OrganizationView = ({ detail }: { detail: OrganizationDetail }) => {
               <dl>
                 <SideFact label="Ponto focal">
                   {contact.focalName}
-                  <span className="block text-small text-ink-2">{contact.focalRole}</span>
+                  {contact.focalRole && <span className="block text-small text-ink-2">{contact.focalRole}</span>}
                 </SideFact>
                 <SideFact label="E-mail">
-                  <a href={`mailto:${contact.email}`} className={textLinkClassName}>
-                    {contact.email}
-                  </a>
+                  <ContactEmail email={contact.email} name={contact.focalName} />
                 </SideFact>
-                <SideFact label="Canal preferido">{contact.channel}</SideFact>
+                {contact.channel && <SideFact label="Canal preferido">{contact.channel}</SideFact>}
               </dl>
             ) : (
-              <p className="text-small text-ink-2">Aparece quando uma demanda desta organização virar projeto seu.</p>
+              <p className="text-small text-ink-2">Aparece quando esta organização aceitar uma proposta sua.</p>
             )}
           </SideCard>
         </aside>
@@ -169,6 +169,10 @@ const OrganizationView = ({ detail }: { detail: OrganizationDetail }) => {
               <Item key={`${entry.title}-${entry.semester}`} anchor={<span className="pt-0.5 text-small font-semibold text-brand-strong tabular-nums">{entry.semester}</span>}>
                 <p className="text-body font-semibold text-ink">{entry.title}</p>
                 <p className="mt-1 text-small text-ink-2">{entry.result}</p>
+                {entry.adoption && <p className="mt-1 text-small text-ink-2">{ADOPTION_COPY[entry.adoption]}.</p>}
+                {entry.deliveryConfirmed !== undefined && (
+                  <p className="mt-1 text-small text-ink-3">{entry.deliveryConfirmed ? 'Entrega confirmada pela organização' : 'Entrega sem confirmação da organização'}</p>
+                )}
                 <p className="mt-1 truncate text-small text-ink-3">
                   {entry.disciplineName} · {entry.teacherName}
                 </p>

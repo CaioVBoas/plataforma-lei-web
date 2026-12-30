@@ -6,14 +6,17 @@ import { UnderlineTabs } from '@/components/ui/underlineTabs';
 import { useTabParam } from '@/hooks/useTabParam';
 import { ArrowUpRightIcon } from '@/components/ui/icons';
 import { rankDisciplines } from '@/domain/matching';
-import type { SemesterCalendar } from '@/domain/types';
+import { isAccepted, isOpenProposal, projectStage } from '@/domain/projectLifecycle';
+import type { Project, SemesterCalendar } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useCurrentDisciplines } from '@/features/disciplines/useDisciplines';
+import { useProjects } from '@/features/projects/shared/hooks/useProjects';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { CoverBanner } from '@/components/ui/coverBanner';
 import { demandCover } from '@/lib/covers';
 import { paths } from '@/routes/paths';
-import { AdoptDemandModal } from './components/adoptDemandModal';
+import { ProposeDemandModal } from './components/proposeDemandModal';
+import { Clarifications } from './components/clarifications';
 import { DecisionPanel } from './components/decisionPanel';
 import { useDemand } from './useDemands';
 import type { DemandDetail } from './types';
@@ -22,7 +25,7 @@ import { InvitationNote } from './components/invitationNote';
 import { OrganizationBrief } from './components/organizationBrief';
 import { SkillsCoverage } from './components/skillsCoverage';
 import { LEVEL_COPY } from '@/features/disciplines/utils/disciplinePresentation';
-import { CONSTRAINT_COPY, SCOPE_COPY, SEMESTER_DELIVERY } from './utils/demandPresentation';
+import { CONSTRAINT_COPY, EXPECTED_OUTCOME_TITLE, ownScopeNote, SCOPE_COPY, SEMESTER_DELIVERY } from './utils/demandPresentation';
 
 const TABS = ['problema', 'competencias', 'perguntas', 'inspiracao', 'organizacao'] as const;
 
@@ -33,24 +36,51 @@ const SubBlock = ({ title, children }: { title: string; children: ReactNode }) =
   </section>
 );
 
-const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; disciplines: DisciplineWithUsage[]; calendar: SemesterCalendar }) => {
-  const [adopting, setAdopting] = useState(false);
+const BulletList = ({ items }: { items: string[] }) => (
+  <ul className="space-y-2 text-body text-ink-2">
+    {items.map((item) => (
+      <li key={item} className="flex gap-2.5">
+        <span aria-hidden="true" className="mt-2.5 size-1 shrink-0 rounded-full bg-ink-3" />
+        {item}
+      </li>
+    ))}
+  </ul>
+);
+
+interface DemandViewProps {
+  detail: DemandDetail;
+  disciplines: DisciplineWithUsage[];
+  calendar: SemesterCalendar;
+  projects: Project[];
+}
+
+const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps) => {
+  const [proposing, setProposing] = useState(false);
   const [tab, setTab] = useTabParam(TABS);
   const { demand, organization } = detail;
   const matches = rankDisciplines(demand, disciplines);
   const best = matches[0];
   const scope = SCOPE_COPY[demand.scopeFit];
+  const scopeNote = ownScopeNote(demand);
   const cover = demandCover(demand.id, organization.id, organization.cover);
+  const mine = projects.filter((project) => project.demandId === demand.id);
+  // A lista de projetos pode ser mais antiga que a demanda: a proposta que ainda não está nela vale como veio.
+  const listed = mine.find((project) => project.id === demand.myProposal?.id);
+  // Recusada, desistida ou encerrada não ocupa a coluna da decisão: a demanda pode receber outra proposta.
+  const ended = demand.myProposal?.stage === 'refused' || demand.myProposal?.stage === 'withdrawn' || (listed && !isOpenProposal(listed));
+  const proposal = ended ? undefined : demand.myProposal;
+  const accepted = Boolean(proposal && proposal.stage !== 'sent');
+  const previous = mine.find((project) => projectStage(project) === 'done');
 
   return (
     <Page
       title={demand.title}
       eyebrow={`${demand.organization.name} · ${demand.organization.type}`}
-      back={detail.projectId ? { to: paths.project(detail.projectId), label: 'Projeto' } : { to: paths.menu, label: 'Cardápio' }}
+      back={proposal ? { to: paths.project(proposal.id), label: proposal.stage === 'registered' ? 'Projeto' : 'Proposta' } : { to: paths.menu, label: 'Cardápio' }}
       subtitle={demand.problem}
     >
       {cover && <CoverBanner cover={cover} />}
-      {demand.invitation && !detail.projectId && <InvitationNote invitation={demand.invitation} />}
+      {demand.invitation && demand.status === 'open' && <InvitationNote invitation={demand.invitation} />}
 
       <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
@@ -82,21 +112,40 @@ const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; d
             <>
               <p className="text-body text-ink-2">{demand.description}</p>
 
+              {demand.clarifications && demand.clarifications.length > 0 && (
+                <SubBlock title="Perguntas da análise">
+                  <Clarifications items={demand.clarifications} />
+                </SubBlock>
+              )}
+
               <SubBlock title="O que a organização oferece">
-                <ul className="space-y-2 text-body text-ink-2">
-                  {demand.offers.map((offer) => (
-                    <li key={offer} className="flex gap-2.5">
-                      <span aria-hidden="true" className="mt-2.5 size-1 shrink-0 rounded-full bg-ink-3" />
-                      {offer}
-                    </li>
-                  ))}
-                </ul>
+                <BulletList items={demand.offers} />
               </SubBlock>
 
+              {demand.expectedOutcome && (
+                <SubBlock title={EXPECTED_OUTCOME_TITLE}>
+                  <p className="text-body text-ink-2">{demand.expectedOutcome}</p>
+                </SubBlock>
+              )}
+
               <SubBlock title="O que cabe no semestre">
-                <p className="text-body text-ink-2">{demand.scopeNote}</p>
-                <p className="mt-2 text-body text-ink-2">{SEMESTER_DELIVERY}</p>
+                <div className="space-y-2 text-body text-ink-2">
+                  {scopeNote && <p>{scopeNote}</p>}
+                  <p>{SEMESTER_DELIVERY}</p>
+                </div>
               </SubBlock>
+
+              {demand.limitations && demand.limitations.length > 0 && (
+                <SubBlock title="Limites que a organização contou">
+                  <BulletList items={demand.limitations} />
+                </SubBlock>
+              )}
+
+              {demand.risks && demand.risks.length > 0 && (
+                <SubBlock title="Riscos apontados pela análise">
+                  <BulletList items={demand.risks} />
+                </SubBlock>
+              )}
 
               {demand.constraints.length > 0 && (
                 <SubBlock title="Antes de aceitar">
@@ -114,7 +163,7 @@ const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; d
 
           {tab === 'competencias' && <SkillsCoverage skills={demand.skills} matches={matches} />}
 
-          {tab === 'perguntas' && <DemandQuestions demand={demand} canAsk={!detail.projectId} />}
+          {tab === 'perguntas' && <DemandQuestions demand={demand} isMyProject={accepted} />}
 
           {tab === 'inspiracao' && (
             <>
@@ -140,15 +189,23 @@ const DemandView = ({ detail, disciplines, calendar }: { detail: DemandDetail; d
             </>
           )}
 
-          {tab === 'organizacao' && <OrganizationBrief organization={organization} hasProject={Boolean(detail.projectId)} />}
+          {tab === 'organizacao' && <OrganizationBrief organization={organization} hasProject={mine.some(isAccepted)} />}
         </div>
 
         <aside className="-order-1 lg:sticky lg:top-20 lg:order-none lg:self-start">
-          <DecisionPanel detail={detail} best={best} calendar={calendar} hasDisciplines={disciplines.length > 0} onAdopt={() => setAdopting(true)} />
+          <DecisionPanel
+            detail={detail}
+            proposal={proposal}
+            previousProjectId={previous?.id}
+            best={best}
+            calendar={calendar}
+            hasDisciplines={disciplines.length > 0}
+            onPropose={() => setProposing(true)}
+          />
         </aside>
       </div>
 
-      {adopting && <AdoptDemandModal demand={demand} disciplines={disciplines} calendar={calendar} onClose={() => setAdopting(false)} />}
+      {proposing && <ProposeDemandModal demand={demand} disciplines={disciplines} calendar={calendar} onClose={() => setProposing(false)} />}
     </Page>
   );
 };
@@ -158,12 +215,19 @@ export const DemandPage = () => {
   const demandQuery = useDemand(demandId);
   const disciplinesQuery = useCurrentDisciplines();
   const calendarQuery = useCalendar();
+  const projectsQuery = useProjects();
 
   return (
     <QueryView query={demandQuery}>
       {(detail) => (
         <QueryView query={disciplinesQuery}>
-          {(disciplines) => <QueryView query={calendarQuery}>{(calendar) => <DemandView detail={detail} disciplines={disciplines} calendar={calendar} />}</QueryView>}
+          {(disciplines) => (
+            <QueryView query={calendarQuery}>
+              {(calendar) => (
+                <QueryView query={projectsQuery}>{(projects) => <DemandView detail={detail} disciplines={disciplines} calendar={calendar} projects={projects} />}</QueryView>
+              )}
+            </QueryView>
+          )}
         </QueryView>
       )}
     </QueryView>

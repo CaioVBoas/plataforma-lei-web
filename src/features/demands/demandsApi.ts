@@ -16,18 +16,6 @@ export const getDemand = async (id: string): Promise<DemandDetail> => {
   return response.data;
 };
 
-export const reserveDemand = async (id: string): Promise<Demand> => {
-  if (mocksEnabled) return mockRequest(() => server.reserveDemand(id));
-  const response = await apiClient.post<Demand>(`/demands/${id}/reserve`);
-  return response.data;
-};
-
-export const releaseReservation = async (id: string): Promise<Demand> => {
-  if (mocksEnabled) return mockRequest(() => server.releaseReservation(id));
-  const response = await apiClient.post<Demand>(`/demands/${id}/release`);
-  return response.data;
-};
-
 export const toggleWatch = async (id: string): Promise<Demand> => {
   if (mocksEnabled) return mockRequest(() => server.toggleWatch(id));
   const response = await apiClient.post<Demand>(`/demands/${id}/watch`);

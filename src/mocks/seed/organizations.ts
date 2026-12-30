@@ -30,6 +30,13 @@ export const ORGANIZATIONS: OrganizationRecord[] = [
         teacherName: 'Paola Accioly',
         result: 'Painel de triagem em uso pela equipe do ambulatório desde janeiro.',
       },
+      {
+        title: 'Agenda de retornos da central',
+        semester: '2025.2',
+        disciplineName: 'Desenvolvimento de Software',
+        teacherName: 'Paola Accioly',
+        result: 'A central passou a registrar os retornos numa agenda única.',
+      },
     ],
   },
   {

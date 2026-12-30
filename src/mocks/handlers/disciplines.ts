@@ -1,4 +1,4 @@
-import { occupiesSlot } from '@/domain/projectLifecycle';
+import { isOngoing } from '@/domain/projectLifecycle';
 import type { Discipline } from '@/domain/types';
 import type { DisciplineInput, DisciplineWithUsage } from '@/features/disciplines/types';
 import { normalizeText } from '@/utils/format';
@@ -9,7 +9,7 @@ const NOT_FOUND = 'Disciplina não encontrada.';
 
 export const withUsage = (discipline: Discipline): DisciplineWithUsage => ({
   ...discipline,
-  activeProjects: db.projects.filter((project) => project.disciplineId === discipline.id && occupiesSlot(project)).length,
+  activeProjects: db.projects.filter((project) => project.disciplineId === discipline.id && isOngoing(project)).length,
   isCurrent: discipline.semester === db.calendar.id,
 });
 
@@ -21,7 +21,6 @@ const validate = (input: DisciplineInput) => {
   if (!input.name.trim()) throw new RuleError('Informe o nome da disciplina.');
   if (input.students < 1) throw new RuleError('A turma precisa ter ao menos um estudante.');
   if (input.teamSize < 1 || input.teamSize > input.students) throw new RuleError('O tamanho da equipe precisa caber na turma.');
-  if (input.projectSlots < 1) throw new RuleError('A disciplina precisa comportar ao menos um projeto.');
 };
 
 const slugOf = (name: string) =>
@@ -39,10 +38,6 @@ export const createDiscipline = (input: DisciplineInput): DisciplineWithUsage =>
 export const updateDiscipline = (id: string, input: DisciplineInput): DisciplineWithUsage => {
   const discipline = findOrThrow(db.disciplines, id, NOT_FOUND);
   validate(input);
-  const active = withUsage(discipline).activeProjects;
-  if (input.projectSlots < active) {
-    throw new RuleError(`A disciplina já tem ${active} projetos em curso. As vagas não podem ficar abaixo disso.`);
-  }
   Object.assign(discipline, input);
   return withUsage(discipline);
 };

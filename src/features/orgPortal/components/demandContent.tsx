@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { ArrowUpRightIcon } from '@/components/ui/icons';
 import { FactGrid } from '@/components/ui/page';
 import { Tag } from '@/components/ui/tag';
-import type { DemandConstraint, Reference } from '@/domain/types';
+import type { Clarification, DemandConstraint, Reference } from '@/domain/types';
+import { Clarifications } from '@/features/demands/components/clarifications';
 import { CONSTRAINT_COPY } from '@/features/demands/utils/demandPresentation';
 
 const SubBlock = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -16,42 +17,45 @@ const Empty = () => <span className="text-ink-3">Ainda não preenchido</span>;
 
 interface DemandContentProps {
   description: string;
-  affectedPublic: string;
-  meetingCadence: string;
+  clarifications?: Clarification[];
   offers: string[];
   constraints: DemandConstraint[];
   skills: string[];
   references: Reference[];
-  /** No pedido, o que a organização espera; no cardápio, o recorte que o L.E.I. escreveu. */
+  /** No pedido, o que a organização espera; no cardápio, o recorte escrito pela análise. */
   outcome: { title: string; text: string };
-  /** Quem sente e reuniões em mini cards. No detalhe, eles sobem para o topo, acima das abas. */
-  facts?: boolean;
 }
 
-export const DemandFacts = ({ affectedPublic, meetingCadence }: Pick<DemandContentProps, 'affectedPublic' | 'meetingCadence'>) => (
+/** Quem sofre e reuniões em mini cards, no topo do detalhe. */
+export const DemandFacts = ({ affectedPublic, meetingCadence }: { affectedPublic: string; meetingCadence: string }) => (
   <FactGrid
     columns={2}
     items={[
-      { label: 'Quem sente', value: affectedPublic || <Empty /> },
-      { label: 'Reuniões', value: meetingCadence || <Empty /> },
+      { label: 'Quem sofre com isso', value: affectedPublic || <Empty /> },
+      // A organização já não escreve o ritmo em cada demanda: ele fica no perfil.
+      ...(meetingCadence ? [{ label: 'Reuniões', value: meetingCadence }] : []),
     ]}
   />
 );
 
 /** O que a organização escreveu, na mesma ordem em que o docente lê no detalhe da demanda. */
-export const DemandContent = ({ description, affectedPublic, meetingCadence, offers, constraints, skills, references, outcome, facts = true }: DemandContentProps) => (
+export const DemandContent = ({ description, clarifications = [], offers, constraints, skills, references, outcome }: DemandContentProps) => (
   <div className="[&>section:first-child]:mt-0">
-    {facts && <DemandFacts affectedPublic={affectedPublic} meetingCadence={meetingCadence} />}
-
-    <SubBlock title="Contexto">
+    <SubBlock title="O que acontece hoje">
       <p className="text-body whitespace-pre-line text-ink-2">{description || <Empty />}</p>
     </SubBlock>
+
+    {clarifications.length > 0 && (
+      <SubBlock title="Perguntas da análise">
+        <Clarifications items={clarifications} />
+      </SubBlock>
+    )}
 
     <SubBlock title={outcome.title}>
       <p className="text-body text-ink-2">{outcome.text || <Empty />}</p>
     </SubBlock>
 
-    <SubBlock title="O que vocês oferecem à turma">
+    <SubBlock title="O que vocês podem oferecer à turma">
       {offers.length > 0 ? (
         <ul className="space-y-2 text-body text-ink-2">
           {offers.map((offer) => (
@@ -80,8 +84,8 @@ export const DemandContent = ({ description, affectedPublic, meetingCadence, off
       </SubBlock>
     )}
 
-    <SubBlock title="Competências">
-      {skills.length > 0 ? (
+    {skills.length > 0 && (
+      <SubBlock title="Competências">
         <ul className="flex flex-wrap gap-1.5">
           {skills.map((skill) => (
             <li key={skill}>
@@ -89,10 +93,8 @@ export const DemandContent = ({ description, affectedPublic, meetingCadence, off
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-body text-ink-3">O L.E.I. indica as competências na triagem.</p>
-      )}
-    </SubBlock>
+      </SubBlock>
+    )}
 
     {references.length > 0 && (
       <SubBlock title="Para se inspirar">

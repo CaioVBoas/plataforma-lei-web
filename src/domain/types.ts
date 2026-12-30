@@ -41,6 +41,9 @@ export interface OrganizationHistoryEntry {
   teacherName: string;
   /** Texto do encerramento do projeto (regra 10): o que ficou com a organização. */
   result: string;
+  adoption?: OutcomeAdoption;
+  /** A organização disse que recebeu. O recado dela não entra no histórico. */
+  deliveryConfirmed?: boolean;
 }
 
 export interface Organization extends OrganizationRef {
@@ -105,22 +108,20 @@ export interface DemandInvitation {
   sentAt: IsoDate;
 }
 
-/** Aberta no cardápio, guardada por um docente enquanto ele decide, ou já em projeto. */
-export type DemandStatus = 'open' | 'reserved' | 'in-project';
-
-export interface Reservation {
-  teacherName: string;
-  /** Calculado pelo backend a partir de quem pergunta. */
-  mine: boolean;
-  /** Último dia da reserva. No dia seguinte a demanda volta ao cardápio. */
-  until: IsoDate;
-}
+/** No cardápio, ou fora dele porque a organização está no limite de turmas. */
+export type DemandStatus = 'open' | 'full';
 
 /** Solução parecida que já existe, para a turma não começar do zero. */
 export interface Reference {
   name: string;
   description: string;
   url: string;
+}
+
+/** Pergunta da análise à organização e a resposta. Fica fora do texto da demanda. */
+export interface Clarification {
+  question: string;
+  answer: string;
 }
 
 export interface Demand {
@@ -137,18 +138,26 @@ export interface Demand {
   constraints: DemandConstraint[];
   scopeFit: ScopeFit;
   scopeNote: string;
+  /** O que a organização disse que ajudaria. Só a demanda enviada pelo formulário curto tem. */
+  expectedOutcome?: string;
   meetingCadence: string;
   /** O que a organização põe na mesa: dados, visita, tempo da equipe. */
   offers: string[];
   publishedAt: IsoDate;
   status: DemandStatus;
-  reservation?: Reservation;
-  /** O docente pediu aviso caso a reserva de outra pessoa acabe. */
+  /** O docente pediu aviso para quando a demanda voltar ao cardápio. */
   watching: boolean;
   references: Reference[];
   questions: DemandQuestion[];
+  clarifications?: Clarification[];
+  /** O que a análise acha que pode atrapalhar a turma, inclusive o que ficou sem resposta. */
+  risks?: string[];
+  /** Condições que a organização contou no texto, como "só aos sábados". */
+  limitations?: string[];
   /** Só vem para o docente indicado. */
   invitation?: DemandInvitation;
+  /** A proposta em aberto do docente que está lendo. Proposta de colega não aparece. */
+  myProposal?: { id: string; stage: ProposalStage };
 }
 
 /** Docente que divide a disciplina e os projetos dela. */
@@ -168,8 +177,6 @@ export interface Discipline {
   teamSize: number;
   /** Quem divide a disciplina com o docente. Todos veem e editam os projetos dela. */
   coTeachers: CoTeacher[];
-  /** Quantos projetos a turma comporta ao mesmo tempo. */
-  projectSlots: number;
   /** O que a disciplina trabalha. É a base da compatibilidade com as demandas. */
   skills: string[];
 }
@@ -203,6 +210,15 @@ export interface ProjectOutcome {
   adoption: OutcomeAdoption;
 }
 
+/**
+ * Onde a proposta está. Proposta e projeto são o mesmo registro: é "projeto"
+ * depois do registro no SIGAA. Recusada e desistida ficam guardadas.
+ */
+export type ProposalStage = 'sent' | 'negotiating' | 'registered' | 'refused' | 'withdrawn';
+
+/** Os dois lados de uma proposta. */
+export type Party = 'teacher' | 'organization';
+
 export interface Project {
   id: string;
   demandId: string;
@@ -213,12 +229,26 @@ export interface Project {
   disciplineName: string;
   semester: string;
   teams: number;
+  /** O dia em que a proposta foi enviada. */
   createdAt: IsoDate;
+  stage: ProposalStage;
+  /** O recado do docente junto da proposta. */
+  message?: string;
+  /** Quem recusou ou desistiu, e o motivo, se disse. */
+  endedBy?: Party;
+  endReason?: string;
+  /** A organização excluiu a conta. Só o docente recebe, em qualquer estado. */
+  organizationDeparted?: boolean;
+  /** Vazio enquanto a organização não aceita: as etapas e o plano nascem no aceite. */
   milestones: Milestone[];
   plan: PlanSection[];
   workload: WorkloadRow[];
   sigaaCode?: string;
   outcome?: ProjectOutcome;
+  /** Só depois do encerramento, quando a organização confirma que recebeu. */
+  deliveryConfirmedAt?: IsoDate;
+  /** O recado dela ao docente da turma. */
+  deliveryComment?: string;
 }
 
 export interface Account {
@@ -242,20 +272,22 @@ export interface OrgAccount {
   phone: string;
   /** Já abriu ou dispensou o Como funciona: o convite some do Início. */
   tutorialSeen?: boolean;
+  /** Já disse com quantas turmas quer trabalhar. O número não volta para a tela. */
+  classLimitDefined: boolean;
 }
 
 /**
- * O que a organização escreve ao submeter uma demanda. Altura do curso e
- * recorte do semestre ficam com a triagem do L.E.I., que conhece as turmas.
+ * Uma demanda antes do cardápio. A organização responde só `description`,
+ * `affectedPublic`, `expectedOutcome` e `offers`. Os outros campos vêm da
+ * análise ou de demandas antigas, e precisam ser preservados ao salvar.
  */
 export interface DemandDraft {
   title: string;
   problem: string;
   description: string;
   affectedPublic: string;
-  /** O que já ajudaria ao fim de um semestre. Na triagem vira o "O que cabe no semestre". */
+  /** O que já ajudaria ao fim de um semestre. Na análise vira o "O que cabe no semestre". */
   expectedOutcome: string;
-  /** Opcional para a organização: o L.E.I. completa na triagem. */
   skills: string[];
   constraints: DemandConstraint[];
   meetingCadence: string;
@@ -263,13 +295,15 @@ export interface DemandDraft {
   references: Reference[];
 }
 
-/** Rascunho, na triagem do L.E.I. ou devolvida para ajuste. Aprovada, vira uma demanda do cardápio. */
+/** Rascunho, em análise ou devolvida para a organização. Aprovada, vira uma demanda do cardápio. */
 export type SubmissionStage = 'draft' | 'in-review' | 'needs-changes';
 
 export interface SubmissionReview {
   note: string;
   by: string;
   at: IsoDate;
+  /** `question`, ou ausente: falta uma informação. `blocked`: não pôde ser publicada. */
+  kind?: 'question' | 'blocked';
 }
 
 export interface DemandSubmission extends DemandDraft {
@@ -278,6 +312,39 @@ export interface DemandSubmission extends DemandDraft {
   stage: SubmissionStage;
   updatedAt: IsoDate;
   submittedAt?: IsoDate;
-  /** Presente quando o L.E.I. devolveu a demanda pedindo ajuste. */
+  clarifications?: Clarification[];
+  /** Presente quando a demanda voltou: com uma pergunta ou com o motivo de não ter sido publicada. */
   review?: SubmissionReview;
+}
+
+/** Um pedido da organização para mudar o combinado. */
+export interface AdjustmentRequest {
+  id: string;
+  text: string;
+  createdAt: IsoDate;
+  resolvedAt?: IsoDate;
+}
+
+export type PanelField = 'scope' | 'deliverables' | 'kickoff' | 'midterm' | 'final';
+
+/** Uma linha do histórico. Guarda o lado que mudou, nunca o nome da pessoa. */
+export interface PanelChange {
+  id: string;
+  at: IsoDate;
+  side: Party;
+  field: PanelField;
+  before: string;
+  after: string;
+}
+
+/** O combinado de uma turma aceita, que docente e organização editam. */
+export interface ProjectPanel {
+  version: number;
+  editable: boolean;
+  scope: string;
+  deliverables: string;
+  /** Os prazos das três etapas feitas com a organização. */
+  calendar: { kickoff: IsoDate; midterm: IsoDate; final: IsoDate };
+  requests: AdjustmentRequest[];
+  history: PanelChange[];
 }

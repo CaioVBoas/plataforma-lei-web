@@ -1,9 +1,15 @@
 import type { IsoDate, MilestoneId, ProjectOutcome } from '@/domain/types';
 
-export interface AdoptDemandInput {
+export interface ProposalInput {
   demandId: string;
   disciplineId: string;
   teams: number;
+  message?: string;
+}
+
+export interface WithdrawInput {
+  id: string;
+  reason?: string;
 }
 
 export interface CompleteMilestoneInput {

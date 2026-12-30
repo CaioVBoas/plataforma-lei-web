@@ -1,7 +1,6 @@
-import { formatShortDate } from '@/domain/calendar';
 import type { DemandMatch } from '@/domain/matching';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
-import { slotsLabel } from '@/features/disciplines/utils/disciplinePresentation';
+import { projectsLabel } from '@/features/disciplines/utils/disciplinePresentation';
 import type { MatchMakerView } from '@/routes/paths';
 import { joinWithAnd, pluralize } from '@/utils/format';
 import type { StageState } from '../components/mascotStage';
@@ -34,9 +33,9 @@ export const chooseStage = (discipline: DisciplineWithUsage | undefined, fits: n
         // Na primeira tela o caranguejo chama: os anéis saem do botão de play.
         variant: 'calling',
         title: discipline.name,
-        text: `${pluralize(fits, 'demanda combina', 'demandas combinam')} com o que a turma trabalha, e ${slotsLabel(discipline)}. Escolha Ver sugestões para continuar.`,
+        text: `${pluralize(fits, 'demanda combina', 'demandas combinam')} com o que a turma trabalha. ${projectsLabel(discipline)} nela. Escolha Ver sugestões para continuar.`,
       }
-    : { tone: 'identity', pose: 'idle', variant: 'calling', title: 'Qual turma vai receber um projeto?', text: 'Escolha uma turma e o PLEI mostra as demandas que combinam com ela.' };
+    : { tone: 'identity', pose: 'idle', variant: 'calling', title: 'Qual turma vai propor?', text: 'Escolha uma turma e o PLEI mostra as demandas que combinam com ela.' };
 
 export interface SearchFacts {
   skills: number;
@@ -63,22 +62,15 @@ export const searchStage = (step: number, discipline: DisciplineWithUsage, facts
 const EMPTY_STAGE: Record<MatchMakerView, Pick<StageState, 'title' | 'text'>> = {
   combinam: { title: 'Nada combina por enquanto', text: 'Veja as que combinam em parte ou revise as competências da turma.' },
   parte: { title: 'Nada combina em parte', text: 'Tudo o que tem algo em comum com a turma já aparece em Combinam.' },
-  reservas: { title: 'Nenhuma reserva sua', text: 'Reserve uma sugestão para guardá-la enquanto decide.' },
 };
 
-/** O palco acompanha a sugestão escolhida: vermelho para agir, âmbar quando ela já é sua reserva. */
+/** O palco acompanha a sugestão escolhida. */
 export const resultsStage = (selected: DemandMatch | undefined, view: MatchMakerView, discipline: DisciplineWithUsage): StageState => {
   if (!selected) return { tone: 'identity', pose: 'idle', ...EMPTY_STAGE[view] };
   const { demand, match } = selected;
   const total = demand.skills.length;
-  if (demand.reservation?.mine) {
-    return {
-      tone: 'reserve',
-      pose: 'idle',
-      variant: 'found',
-      title: `Reservada até ${formatShortDate(demand.reservation.until)}`,
-      text: 'Ninguém mais consegue levar esta demanda. Leve para a turma ou libere quando decidir.',
-    };
+  if (match.noVerdict) {
+    return { tone: 'action', pose: 'think', title: 'Sem competências definidas', text: `${demand.title} ainda não diz quais competências pede. Leia o problema para decidir se é da turma.` };
   }
   return {
     tone: 'action',

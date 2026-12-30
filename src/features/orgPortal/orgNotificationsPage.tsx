@@ -11,7 +11,7 @@ export const OrgNotificationsPage = () => {
       empty={
         <EmptyState
           title="Nenhum aviso"
-          description="Perguntas de docentes, pedidos de ajuste do L.E.I. e as etapas dos projetos aparecem aqui."
+          description="Perguntas de docentes, respostas da análise e as etapas dos projetos aparecem aqui."
           action={<SubmitDemandLink />}
         />
       }
