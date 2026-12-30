@@ -14,9 +14,10 @@ export const LoadingState = ({ label = 'Carregando' }: { label?: string }) => (
 interface ErrorStateProps {
   error: Error | null;
   onRetry?: () => void;
+  retryLabel?: string;
 }
 
-export const ErrorState = ({ error, onRetry }: ErrorStateProps) => (
+export const ErrorState = ({ error, onRetry, retryLabel = 'Tentar de novo' }: ErrorStateProps) => (
   <div role="alert" className="mx-auto my-16 max-w-md text-center">
     <Mascot tone="vermelho" variant="error" size="sm" className="mb-4" />
     <p className="text-h4">Não deu para carregar</p>
@@ -24,7 +25,7 @@ export const ErrorState = ({ error, onRetry }: ErrorStateProps) => (
     {onRetry && (
       <Button variant="secondary" size="sm" className="mt-4" onClick={onRetry}>
         <UndoIcon size={16} />
-        Tentar de novo
+        {retryLabel}
       </Button>
     )}
   </div>
