@@ -1,7 +1,7 @@
 import { CLASS_LABELS } from '@/content/glossary';
 import { useId, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { QueryView } from '@/components/feedback/queryStates';
+import { PendingState, QueryView } from '@/components/feedback/queryStates';
 import { useToast } from '@/components/feedback/toastContext';
 import { Button } from '@/components/ui/button';
 import { buttonClassName } from '@/components/ui/buttonStyles';
@@ -31,11 +31,13 @@ import { ConfirmDialog } from '@/components/ui/confirmDialog';
 const Empty = ({ children }: { children: string }) => <p className="text-small text-ink-3">{children}</p>;
 
 const DisciplineProjects = ({ discipline }: { discipline: DisciplineWithUsage }) => {
-  const { data: projects = [] } = useProjects();
-  const { data: calendar } = useCalendar();
+  const projectsQuery = useProjects();
+  const calendarQuery = useCalendar();
+  const projects = projectsQuery.data;
+  const calendar = calendarQuery.data;
+  if (!projects || !calendar) return <PendingState queries={[projectsQuery, calendarQuery]} />;
   // Recusadas e desistências ficam só em Projetos.
   const own = projects.filter((project) => project.disciplineId === discipline.id && (isAccepted(project) || project.stage === 'sent'));
-  if (!calendar) return null;
   if (own.length === 0) return <Empty>Nenhum projeto nesta turma ainda. Veja as demandas que combinam logo abaixo.</Empty>;
 
   return (
@@ -49,10 +51,12 @@ const DisciplineProjects = ({ discipline }: { discipline: DisciplineWithUsage })
 
 /** Demandas livres em que a turma cobre metade das competências e que cabem na altura do curso, como no cardápio. */
 const MatchingDemands = ({ discipline }: { discipline: DisciplineWithUsage }) => {
-  const { data: menu = [] } = useMenu();
-  const { data: calendar } = useCalendar();
+  const menuQuery = useMenu();
+  const calendarQuery = useCalendar();
+  const menu = menuQuery.data;
+  const calendar = calendarQuery.data;
+  if (!menu || !calendar) return <PendingState queries={[menuQuery, calendarQuery]} />;
   const matches = matchingDemands(menu, discipline);
-  if (!calendar) return null;
   if (matches.length === 0) return <Empty>Nenhuma demanda livre combina agora. Revise as competências da turma, logo abaixo, se ela trabalha mais coisas.</Empty>;
 
   return (
@@ -72,8 +76,8 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
   const navigate = useNavigate();
   const update = useUpdateDiscipline();
   const remove = useRemoveDiscipline();
-  const { data: projects = [] } = useProjects();
-  const hasRecords = projects.some((project) => project.disciplineId === discipline.id);
+  const { data: projects } = useProjects();
+  const hasRecords = projects?.some((project) => project.disciplineId === discipline.id);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   const removeDiscipline = () =>
@@ -101,7 +105,9 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas px-5 py-3.5 sm:px-6">
-        {!hasRecords ? (
+        {hasRecords === undefined ? (
+          <span />
+        ) : !hasRecords ? (
           <Button variant="destructive" size="sm" onClick={() => setConfirmingRemove(true)}>
             <TrashIcon size={16} />
             Remover turma
@@ -137,8 +143,8 @@ const DisciplineSettings = ({ discipline }: { discipline: DisciplineWithUsage })
  * projetos, as demandas que combinam, quem divide a turma e o formulário.
  */
 const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => {
-  const { data: projects = [] } = useProjects();
-  const projectCount = projects.filter((project) => project.disciplineId === discipline.id && isAccepted(project)).length;
+  const { data: projects } = useProjects();
+  const projectCount = projects?.filter((project) => project.disciplineId === discipline.id && isAccepted(project)).length;
   useScrollToHash();
 
   return (
@@ -165,7 +171,7 @@ const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => 
         items={[
           { label: 'Estudantes', value: `${discipline.students} em equipes de ${discipline.teamSize}` },
           { label: 'Altura do curso', value: `${LEVEL_COPY[discipline.level].label}, ${LEVEL_COPY[discipline.level].periods}` },
-          { label: 'Projetos', value: discipline.isCurrent ? projectsLabel(discipline) : pluralize(projectCount, 'projeto', 'projetos') },
+          { label: 'Projetos', value: discipline.isCurrent ? projectsLabel(discipline) : projectCount === undefined ? 'Sem informação agora' : pluralize(projectCount, 'projeto', 'projetos') },
         ]}
       />
       <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Competências da turma">
