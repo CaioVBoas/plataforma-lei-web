@@ -1,5 +1,5 @@
 import { addDays, daysBetween, earliest } from './calendar';
-import type { ClassDates, IsoDate, Milestone, MilestoneId, Party, Project, ProposalStage } from './types';
+import type { ClassDates, IsoDate, Milestone, MilestoneId, Party, Project, ProposalStage, SemesterCalendar } from './types';
 
 /** As seis etapas, sempre nesta ordem (seção 3 do docs/fluxos.md). */
 export const MILESTONE_ORDER: MilestoneId[] = ['plan', 'kickoff', 'sigaa', 'midterm', 'final', 'closing'];
@@ -26,11 +26,12 @@ export const transition = (stage: ProposalStage, action: ProposalAction, by: Par
 const PLAN_REVIEW_DAYS = 7;
 const KICKOFF_DAYS = 14;
 
-/** Prazos de um projeto que acabou de nascer, derivados das datas da turma. */
-export const buildMilestones = (dates: ClassDates, today: IsoDate): Milestone[] => {
+/** Prazos de um projeto que acabou de nascer, derivados das datas da turma. Aceite antes das aulas conta do início do semestre. */
+export const buildMilestones = (dates: ClassDates, { startsAt, today }: Pick<SemesterCalendar, 'startsAt' | 'today'>): Milestone[] => {
+  const start = today < startsAt ? startsAt : today;
   const dueDates: Record<MilestoneId, IsoDate> = {
-    plan: earliest(addDays(today, PLAN_REVIEW_DAYS), dates.linkDeadline),
-    kickoff: earliest(addDays(today, KICKOFF_DAYS), dates.linkDeadline),
+    plan: earliest(addDays(start, PLAN_REVIEW_DAYS), dates.linkDeadline),
+    kickoff: earliest(addDays(start, KICKOFF_DAYS), dates.linkDeadline),
     sigaa: dates.linkDeadline,
     midterm: dates.midtermAt,
     final: dates.finalAt,

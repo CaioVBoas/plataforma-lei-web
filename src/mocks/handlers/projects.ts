@@ -114,7 +114,7 @@ export const startProject = (project: Project) => {
     stage,
     title: plan[0]?.text || project.title,
     contact: { ...getContact(project.organization.id) },
-    milestones: buildMilestones(dates, db.calendar.today),
+    milestones: buildMilestones(dates, db.calendar),
     plan,
     workload: generateWorkload(project.demandId),
   });

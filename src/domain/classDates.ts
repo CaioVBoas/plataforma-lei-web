@@ -33,12 +33,12 @@ export const classDateProblem = (
   const { linkDeadline, midtermAt, finalAt, endsAt } = dates;
   const limit = `${Number(startsAt.slice(0, 4)) + 1}${startsAt.slice(4)}`;
   if (linkDeadline < startsAt) {
-    return { field: 'linkDeadline', message: `O prazo do SIGAA não pode ser antes do início do semestre, em ${formatShortDate(startsAt)}.` };
+    return { field: 'linkDeadline', message: `O prazo do SIGAA não pode vir antes do início do semestre, em ${formatShortDate(startsAt)}.` };
   }
   if (linkDeadline !== previousLinkDeadline && linkDeadline < today) return { field: 'linkDeadline', message: 'O prazo do SIGAA não pode ser antes de hoje.' };
-  if (midtermAt < linkDeadline) return { field: 'midtermAt', message: 'A entrega parcial não pode ser antes do prazo do SIGAA.' };
-  if (finalAt < midtermAt) return { field: 'finalAt', message: 'A entrega final não pode ser antes da entrega parcial.' };
-  if (endsAt < finalAt) return { field: 'endsAt', message: 'O fim do semestre não pode ser antes da entrega final.' };
+  if (midtermAt < linkDeadline) return { field: 'midtermAt', message: 'A entrega parcial não pode vir antes do prazo do SIGAA.' };
+  if (finalAt < midtermAt) return { field: 'finalAt', message: 'A entrega final não pode vir antes da parcial.' };
+  if (endsAt < finalAt) return { field: 'endsAt', message: 'O fim do semestre não pode vir antes da entrega final.' };
   if (endsAt > limit) return { field: 'endsAt', message: `O fim do semestre não pode passar de um ano depois do início, em ${formatShortDate(limit)}.` };
   return undefined;
 };

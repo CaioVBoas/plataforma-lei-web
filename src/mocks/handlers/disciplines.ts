@@ -64,7 +64,7 @@ export const createDiscipline = ({ courseKey, students, dates }: NewClassInput):
 export const updateDiscipline = (id: string, { dates, ...input }: DisciplineInput): DisciplineWithUsage => {
   const discipline = findOrThrow(db.disciplines, id, NOT_FOUND);
   if (discipline.courseKey && (input.name !== undefined || input.code !== undefined)) {
-    throw new RuleError('O nome e o código desta turma vêm do catálogo e não mudam.');
+    throw new RuleError('Nome e código vêm do catálogo e não mudam.');
   }
   if (input.name !== undefined && !input.name.trim()) throw new RuleError('Informe o nome da turma.');
   checkSize(input.students, input.teamSize);
