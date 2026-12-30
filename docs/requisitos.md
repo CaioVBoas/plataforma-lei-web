@@ -68,7 +68,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 | RF17b | Nível da demanda contra a altura do curso da turma: acima do nível não combina e não recebe proposta | Pronto |
 | RF17e | Turma que cobre menos da metade das competências: a janela de proposta avisa que a demanda não serve e pede confirmação do docente, sem bloquear | Pronto |
 | RF17g | Sugestão automática da turma que mais combina, com o motivo, no cardápio, na demanda, no Match Maker e na janela de proposta; sem ela, vale a contagem de competências | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
-| RF17h | Indicação automática quando a sugestão é forte, sem nome de pessoa e com o motivo, no Início, nos avisos, no cardápio e na demanda | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
+| RF17h | Indicação automática quando a sugestão é forte (ou boa, se a API estiver configurada assim), sem nome de pessoa e com o motivo, no Início, nos avisos, no cardápio e na demanda | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF17i | Versão técnica das respostas da organização, feita por IA, abaixo do original e só para o docente | Parcial: pronto na interface e no backend simulado, falta conferir no navegador e contra a API |
 | RF17f | Demanda sem competências definidas: sem veredito, aparece na lista padrão do cardápio e no Match Maker e diz isso no cartão, no detalhe e na janela de proposta | Parcial: pronto na interface, falta conferir no navegador |
 | RF17c | Condições da demanda (presencial, dados sensíveis, sigilo) e o que um semestre entrega, no cartão e no detalhe | Pronto |

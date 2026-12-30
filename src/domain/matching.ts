@@ -107,13 +107,14 @@ export const rankDemandsFor = (demands: Demand[], discipline: Discipline): Deman
 
 /**
  * A indicação que a tela mostra. A do L.E.I. vale como veio. A automática só
- * enquanto a sugestão daquela turma for forte e a turma existir, no nível pedido.
+ * enquanto a sugestão daquela turma for forte ou boa (o limiar é da API) e a turma
+ * existir, no nível pedido.
  */
 export const activeInvitation = (
   { invitation, match, level }: Pick<Demand, 'invitation' | 'match' | 'level'>,
   currentDisciplines: Pick<Discipline, 'id' | 'level'>[],
 ) => {
   if (!invitation?.automatic) return invitation;
-  const discipline = match?.strength === 'strong' ? currentDisciplines.find(({ id }) => String(id) === String(match.disciplineId)) : undefined;
+  const discipline = match && match.strength !== 'weak' ? currentDisciplines.find(({ id }) => String(id) === String(match.disciplineId)) : undefined;
   return discipline && !isAboveLevel({ level }, discipline) ? invitation : undefined;
 };
