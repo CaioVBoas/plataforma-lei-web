@@ -22,7 +22,7 @@ import { CoTeachers } from './components/coTeachers';
 import { DisciplineForm } from './components/disciplineForm';
 import { useDiscipline, useRemoveDiscipline, useUpdateDiscipline } from './useDisciplines';
 import type { DisciplineWithUsage } from './types';
-import { LEVEL_COPY, slotsLabel } from './utils/disciplinePresentation';
+import { LEVEL_COPY, projectsLabel } from './utils/disciplinePresentation';
 import { matchingDemands } from './utils/matchingDemands';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 
@@ -160,7 +160,7 @@ const DisciplineView = ({ discipline }: { discipline: DisciplineWithUsage }) => 
         items={[
           { label: 'Estudantes', value: `${discipline.students} em equipes de ${discipline.teamSize}` },
           { label: 'Altura do curso', value: `${LEVEL_COPY[discipline.level].label}, ${LEVEL_COPY[discipline.level].periods}` },
-          { label: 'Vagas de projeto', value: discipline.isCurrent ? `${slotsLabel(discipline)} de ${discipline.projectSlots}` : pluralize(projectCount, 'projeto', 'projetos') },
+          { label: 'Projetos', value: discipline.isCurrent ? projectsLabel(discipline) : pluralize(projectCount, 'projeto', 'projetos') },
         ]}
       />
       <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Competências da turma">

@@ -2,6 +2,8 @@
 
 Este documento registra a revisão técnica da branch `feat/portal-docente`, o padrão de organização de `src/features/` adotado em todas as features, a estrutura interna da feature `projects` e a matriz de compatibilidade com o schema do backend (`plataforma-lei-api`).
 
+> Documento histórico: registra uma revisão antiga e não descreve o produto atual. A especificação está em [`fluxos.md`](fluxos.md).
+
 **Status:** implementado. A nomenclatura em camelCase, o padrão de pastas e a reestruturação de `projects` já estão na branch. O que falta é o alinhamento com o backend (seção 5).
 
 ---

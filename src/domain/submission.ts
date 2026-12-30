@@ -1,5 +1,4 @@
-import { projectStage } from './projectLifecycle';
-import type { Demand, DemandDraft, DemandSubmission, Milestone, SubmissionStage } from './types';
+import type { Demand, DemandDraft, DemandStatus, DemandSubmission, SubmissionStage } from './types';
 
 /**
  * Regras da demanda do lado da organização: o que é preciso para enviar à
@@ -55,13 +54,10 @@ export const canEditSubmission = (submission: Pick<DemandSubmission, 'stage'>) =
 /** Só rascunho pode ser apagado: o que já foi enviado fica registrado. */
 export const canDeleteSubmission = (submission: Pick<DemandSubmission, 'stage'>) => submission.stage === 'draft';
 
-/** Onde o pedido da organização está, do rascunho à conclusão do projeto. */
-export type OrgDemandStage = SubmissionStage | 'open' | 'reserved' | 'in-project' | 'done';
-
-/** A demanda publicada que virou projeto passa a "concluída" quando o projeto encerra. */
-export const publishedStage = (demand: Pick<Demand, 'status'>, projectMilestones?: Milestone[]): OrgDemandStage => {
-  if (demand.status !== 'in-project') return demand.status;
-  return projectMilestones && projectStage(projectMilestones) === 'done' ? 'done' : 'in-project';
-};
+/**
+ * Onde o pedido da organização está. A demanda publicada está no cardápio ou em
+ * projeto; "concluída" é só o projeto antigo cuja demanda saiu da plataforma.
+ */
+export type OrgDemandStage = SubmissionStage | DemandStatus | 'done';
 
 export const unansweredQuestions = (demand: Pick<Demand, 'questions'>) => demand.questions.filter((question) => question.replies.length === 0);

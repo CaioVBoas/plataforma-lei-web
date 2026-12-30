@@ -51,7 +51,7 @@ export const NotificationsPage = () => {
       empty={
         <EmptyState
           title="Nenhum aviso"
-          description="Reservas, prazos das etapas e respostas das organizações aparecem aqui."
+          description="Demandas que liberaram, prazos das etapas e respostas das organizações aparecem aqui."
           action={
             <Link to={paths.menu} className={buttonClassName({ variant: 'primary' })}>
               <TrayIcon size={16} />

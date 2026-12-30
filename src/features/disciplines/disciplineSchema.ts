@@ -9,7 +9,6 @@ export const disciplineSchema = z
     level: z.enum(['intro', 'intermediate', 'advanced']),
     students: wholeNumber('Informe quantos estudantes a turma tem.'),
     teamSize: wholeNumber('Informe quantas pessoas por equipe.'),
-    projectSlots: wholeNumber('A turma precisa comportar ao menos um projeto.'),
     skills: z.array(z.string()).min(1, 'Escolha ao menos uma competência. É ela que decide quais demandas combinam.'),
   })
   .refine((values) => values.teamSize <= values.students, { path: ['teamSize'], message: 'A equipe não pode ser maior que a turma.' });

@@ -3,10 +3,10 @@ import { cn } from '@/utils/cn';
 
 /**
  * A cor do palco conta o momento, com os mesmos papéis do resto do portal:
- * grafite é onde estou (a busca), vermelho é a marca e a ação (uma sugestão
- * escolhida) e o âmbar é só a reserva.
+ * grafite é onde estou (a busca) e vermelho é a marca e a ação (uma sugestão
+ * escolhida).
  */
-export type StageTone = 'identity' | 'working' | 'action' | 'reserve';
+export type StageTone = 'identity' | 'working' | 'action';
 
 export interface StageState {
   tone: StageTone;
@@ -24,7 +24,6 @@ const TONES: Record<StageTone, { surface: string; mascot: MascotTone }> = {
   // Grafite cheio só enquanto o Match Maker trabalha: dura poucos segundos e some. É o caranguejo vermelho sobre grafite do logo "escuro".
   working: { surface: 'border-brand bg-brand', mascot: 'vermelho' },
   action: { surface: 'border-accent/30 bg-accent-soft', mascot: 'vermelho' },
-  reserve: { surface: 'border-reserve-dot/40 bg-reserve-soft', mascot: 'grafite' },
 };
 
 /** Ondas de 80 unidades, longas o bastante para correr sem mostrar a ponta (o mesmo desenho do portal público). */
@@ -44,7 +43,7 @@ const MASCOT_H = 'calc(var(--mw) * 0.614)';
 
 interface MascotStageProps {
   stage: StageState;
-  /** Número que sobe a cada gesto (escolher turma, reservar) e faz o mascote pular. */
+  /** Número que sobe a cada gesto (escolher turma) e faz o mascote pular. */
   burst: number;
 }
 

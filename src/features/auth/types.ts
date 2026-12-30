@@ -11,6 +11,8 @@ export interface SignupPayload {
   email: string;
   department: string;
   password: string;
+  /** A versão dos termos que a pessoa aceitou ao marcar a caixa. */
+  acceptedTermsVersion: string;
 }
 
 /** Papéis suportados no backend (plataforma-lei-api). */

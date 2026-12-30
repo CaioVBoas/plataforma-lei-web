@@ -1,13 +1,10 @@
-import { freeSlots } from '@/domain/disciplineRules';
 import type { CourseLevel } from '@/domain/types';
 import { pluralize } from '@/utils/format';
 import type { DisciplineWithUsage } from '../types';
 
-/** "2 vagas livres", "1 vaga livre", "Sem vaga" */
-export const slotsLabel = (discipline: DisciplineWithUsage) => {
-  const free = freeSlots(discipline);
-  return free === 0 ? 'Sem vaga' : pluralize(free, 'vaga livre', 'vagas livres');
-};
+/** "2 projetos em curso", "1 projeto em curso", "Sem projeto em curso" */
+export const projectsLabel = (discipline: DisciplineWithUsage) =>
+  discipline.activeProjects === 0 ? 'Sem projeto em curso' : pluralize(discipline.activeProjects, 'projeto em curso', 'projetos em curso');
 
 /** "60 estudantes em equipes de 5 · meio do curso". O código fica de fora porque é a âncora da lista. */
 export const disciplineFacts = (discipline: DisciplineWithUsage) =>

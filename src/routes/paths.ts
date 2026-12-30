@@ -4,8 +4,8 @@ import type { UserRole } from '@/features/auth/types';
 
 export type ProjectTab = 'etapas' | 'plano' | 'demanda';
 export type DemandTab = 'problema' | 'competencias' | 'perguntas' | 'inspiracao' | 'organizacao';
-/** O que o Match Maker mostra: o que combina, o que combina em parte e as reservas do docente. */
-export type MatchMakerView = 'combinam' | 'parte' | 'reservas';
+/** O que o Match Maker mostra: o que combina e o que combina em parte. */
+export type MatchMakerView = 'combinam' | 'parte';
 export type OrgDemandTab = 'demanda' | 'perguntas' | 'cardapio';
 /** Abas da lista de demandas da organização. "vez" junta o que espera algo de vocês. */
 export type OrgDemandsTab = 'vez' | 'todas' | OrgDemandsView;
@@ -14,6 +14,8 @@ export type OrgDemandsView = 'preparo' | 'cardapio' | 'projeto' | 'concluidas';
 export const paths = {
   /** Portal público: apresenta o L.E.I. e leva cada perfil para a entrada ou o cadastro. */
   landing: '/',
+  terms: '/termos',
+  privacy: '/privacidade',
   login: '/entrar',
   /** Sem perfil, a entrada pergunta primeiro como a pessoa participa. */
   loginAs: (role: UserRole) => `/entrar?perfil=${role}`,
@@ -22,7 +24,7 @@ export const paths = {
   guide: '/como-funciona',
   /** Tudo que pede decisão ou é novidade para o docente. */
   notifications: '/avisos',
-  /** O cardápio de demandas: o que as organizações pediram e ainda não virou projeto. */
+  /** O cardápio de demandas: o que as organizações pediram e está sem projeto em aberto. */
   menu: '/cardapio',
   demand: (id: string, tab?: DemandTab) => (tab && tab !== 'problema' ? `/cardapio/${id}?aba=${tab}` : `/cardapio/${id}`),
   projects: '/projetos',

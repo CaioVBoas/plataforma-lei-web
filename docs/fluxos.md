@@ -12,20 +12,20 @@ Referências de mercado que usam o mesmo modelo: [Riipen](https://help.riipen.co
 
 ## 2. Três objetos, uma linha do tempo
 
-A versão anterior tinha cinco objetos com ciclos próprios: demanda, reserva, proposta, projeto e prática. O docente precisava entender como um virava o outro. Agora são três. A reserva continua, mas como um estado da demanda, não como um objeto com tela própria.
+A versão anterior tinha cinco objetos com ciclos próprios: demanda, reserva, proposta, projeto e prática. O docente precisava entender como um virava o outro. Agora são três. A reserva saiu: a demanda livre vai direto para a turma.
 
 | Objeto | O que é | Estados |
 | --- | --- | --- |
-| **Demanda** | Problema publicado por uma organização | Livre, Reservada (por você ou por um colega) ou Em projeto |
-| **Disciplina** | Turma que o docente leciona no semestre | Tem vagas ou Sem vagas |
+| **Demanda** | Problema publicado por uma organização, que pode ter vários projetos ao longo do tempo | Livre ou Em projeto |
+| **Disciplina** | Turma que o docente leciona no semestre | Semestre atual ou anterior |
 | **Projeto** | Uma demanda levada para uma disciplina | Planejamento, Em andamento, Concluído |
 
 ```
-            reservar (7 dias)                 levar para a disciplina
-  Livre ───────────────────▶ Reservada ─────────────────────────▶ Em projeto
-    ▲  ◀──────────────────────  │                                     │
-    │     liberar ou expirar                                          │
-    └──────────────── desistir antes do registro no SIGAA ◀───────────┘
+                 levar para a disciplina
+  Livre ─────────────────────────────────────▶ Em projeto
+    ▲                                              │
+    └── projeto encerrado, ou desistência antes ◀──┘
+              do registro no SIGAA
 ```
 
 A proposta deixou de ser uma tela separada. Ela virou o **plano do projeto**, que já nasce escrito e é revisado dentro do próprio projeto.
@@ -51,10 +51,10 @@ Só a próxima etapa pendente tem ação. As outras mostram a data prevista ou a
 
 ## 4. Regras de negócio
 
-1. **Reservar antes de levar.** A reserva guarda a demanda por 7 dias enquanto o docente decide, e ninguém mais consegue levá-la nesse tempo. Cada docente tem até 3 reservas ativas. Liberar é um clique; vencida, a reserva expira sozinha e a demanda volta a ficar livre.
-2. **Reserva de colega é visível.** A demanda reservada por outro docente continua no cardápio, com o nome de quem reservou e a data de fim. Quem quiser pode pedir aviso para quando ela voltar a ficar livre.
-3. **Uma demanda, um projeto.** Ao ser levada para uma disciplina, a demanda sai do cardápio de todo mundo.
-4. **Só disciplinas do semestre atual com vaga** recebem demandas. Cada disciplina define quantos projetos comporta.
+1. **Levar é direto.** Demanda livre vai para a turma na mesma hora, sem guardar antes. Se dois docentes tentarem levar a mesma, o primeiro fica com ela e o segundo é avisado.
+2. **Demanda com outra turma pode voltar.** Quem abre a demanda que está em projeto de outro docente pode pedir aviso para quando ela voltar a ficar livre.
+3. **Um projeto em aberto por demanda.** Ao ser levada para uma disciplina, a demanda sai do cardápio de todo mundo. Quando o projeto encerra, ela volta ao cardápio e pode virar outro projeto; os anteriores continuam guardados. A regra está em `demandStatus` (`src/domain/projectLifecycle.ts`) e o limite de turmas (PLEI-74) vai trocá-la.
+4. **Só disciplinas do semestre atual** recebem demandas. Uma turma pode ter vários projetos; não há limite por turma.
 5. **Existe prazo de vinculação.** Depois do prazo do semestre, nenhuma demanda nova entra em disciplina deste semestre.
 6. **O contato da organização só aparece depois** que a demanda vira projeto. Antes disso, o docente vê quem é a organização e como ela trabalha, mas não o e-mail ou o telefone.
 7. **Desistir só no planejamento.** Enquanto o registro no SIGAA não foi feito, o docente pode desistir e a demanda volta a ficar livre no cardápio. Depois do registro, o compromisso é institucional.
@@ -70,8 +70,8 @@ Só a próxima etapa pendente tem ação. As outras mostram a data prevista ou a
 
 | Item | Para quê | Pergunta que responde |
 | --- | --- | --- |
-| **Início** | O que fazer agora: o convite do mascote para o Match Maker, reservas a decidir e etapas dos projetos | "O que eu preciso fazer hoje?" |
-| **Cardápio** | Escolher e reservar uma demanda | "Que problema a minha turma pode resolver?" |
+| **Início** | O que fazer agora: o convite do mascote para o Match Maker, indicações do L.E.I. e etapas dos projetos | "O que eu preciso fazer hoje?" |
+| **Cardápio** | Escolher uma demanda e levar para a turma | "Que problema a minha turma pode resolver?" |
 | **Match Maker** | Partir da turma e ver as demandas que combinam com ela | "Que demanda serve para esta turma?" |
 | **Projetos** | Acompanhar as etapas | "Em que pé estão os meus projetos?" |
 | **Disciplinas** | Dizer o que cada turma sabe fazer | "Quais turmas podem receber projeto?" |
@@ -79,21 +79,20 @@ Só a próxima etapa pendente tem ação. As outras mostram a data prevista ou a
 | **Como funciona** | Tutorial | "Como isso funciona?" |
 | **Minha conta** | Dados do docente | "Meus dados estão certos?" |
 
-Avisos não fica na barra lateral: o sino da barra superior abre os mais recentes e leva à página Avisos. A barra lateral recolhe para só ícones (a escolha fica no navegador). A barra superior tem o sino de avisos e a conta, com Minha conta e Sair. O único contador do portal fica no sino e soma o que pede decisão: indicações do L.E.I., reservas abertas, demandas que liberaram para quem pediu aviso e etapas com prazo nos próximos 14 dias. Respostas das organizações aparecem como novidade, sem contar.
+Avisos não fica na barra lateral: o sino da barra superior abre os mais recentes e leva à página Avisos. A barra lateral recolhe para só ícones (a escolha fica no navegador). A barra superior tem o sino de avisos e a conta, com Minha conta e Sair. O único contador do portal fica no sino e soma o que pede decisão: indicações do L.E.I., demandas que liberaram para quem pediu aviso e etapas com prazo nos próximos 14 dias. Respostas das organizações aparecem como novidade, sem contar.
 
-**Portal da organização.** Segue o desenho do portal do docente, tela a tela, pensado para quem tem pouca prática com computador: nada fica escondido em lista suspensa ou bloco que abre e fecha. Demandas abre na aba **Sua vez**, só com o que espera algo da organização (rascunho, ajuste pedido, pergunta de docente); as outras abas ficam à vista, com contagem, e uma frase embaixo explica o que aparece em cada uma. A busca procura em todas as demandas. Cada demanda é um cartão com o estado, um quadro "Agora:" em palavras simples e um botão grande com a ação (Continuar escrevendo, Ver o que mudar, Responder a pergunta, Ver a demanda, Acompanhar o projeto); em vermelho cheio quando a vez é da organização. No detalhe, o caminho da demanda vira cinco passos numerados com "Agora" no atual, e a coluna lateral "O que acontece agora" diz o momento, se é a vez de vocês, o que vem depois e o botão. Projetos também são cartões, com as seis etapas em traços e o próximo passo escrito; o detalhe diz se a etapa conta com a organização e traz o botão Escrever ao docente. Início (convite para o Como funciona até abrir ou dispensar, Próximos passos, a faixa de Submeter demanda e as demandas mais recentes), Demandas (abas Em preparo, No cardápio, Em projeto e Concluídas; projeto antigo cuja demanda saiu da plataforma aparece em Concluídas e abre o projeto) com busca, e Projetos (números de resumo, abas por estado e a mesma tabela do docente, com o docente no lugar da organização), com Como funciona e Perfil da organização no pé da barra. O detalhe da demanda abre como o do docente: organização em cima, capa, o caminho em cinco passos, mini cards acima das abas e a situação com o estado em tag na coluna ao lado. O detalhe do projeto também: estado e turma no subtítulo, capa, as seis etapas em segmentos, a faixa do próximo passo (ou do que ficou com vocês) e, ao lado, a turma e o docente. O Como funciona usa os mesmos blocos do docente, com o texto do lado da organização: o caminho da demanda em cinco passos (marcados pelo que as demandas dela já alcançaram), as seis etapas clicáveis, as regras em três colunas e as perguntas frequentes. Detalhe da demanda e do projeto abrem com a foto de capa, como no portal do docente. A ação principal é **Submeter demanda**. O sino soma o que pede decisão da organização: ajustes pedidos pelo L.E.I. e perguntas de docentes sem resposta; reserva de um docente e etapa com a organização chegando são novidades.
+**Portal da organização.** Segue o desenho do portal do docente, tela a tela, pensado para quem tem pouca prática com computador: nada fica escondido em lista suspensa ou bloco que abre e fecha. Demandas abre na aba **Sua vez**, só com o que espera algo da organização (rascunho, ajuste pedido, pergunta de docente); as outras abas ficam à vista, com contagem, e uma frase embaixo explica o que aparece em cada uma. A busca procura em todas as demandas. Cada demanda é um cartão com o estado, um quadro "Agora:" em palavras simples e um botão grande com a ação (Continuar escrevendo, Ver o que mudar, Responder a pergunta, Ver a demanda, Acompanhar o projeto); em vermelho cheio quando a vez é da organização. No detalhe, o caminho da demanda vira cinco passos numerados com "Agora" no atual, e a coluna lateral "O que acontece agora" diz o momento, se é a vez de vocês, o que vem depois e o botão. Projetos também são cartões, com as seis etapas em traços e o próximo passo escrito; o detalhe diz se a etapa conta com a organização e traz o botão Escrever ao docente. Início (convite para o Como funciona até abrir ou dispensar, Próximos passos, a faixa de Submeter demanda e as demandas mais recentes), Demandas (abas Em preparo, No cardápio, Em projeto e Concluídas; projeto antigo cuja demanda saiu da plataforma aparece em Concluídas e abre o projeto) com busca, e Projetos (números de resumo, abas por estado e a mesma tabela do docente, com o docente no lugar da organização), com Como funciona e Perfil da organização no pé da barra. O detalhe da demanda abre como o do docente: organização em cima, capa, o caminho em cinco passos, mini cards acima das abas e a situação com o estado em tag na coluna ao lado. O detalhe do projeto também: estado e turma no subtítulo, capa, as seis etapas em segmentos, a faixa do próximo passo (ou do que ficou com vocês) e, ao lado, a turma e o docente. O Como funciona usa os mesmos blocos do docente, com o texto do lado da organização: o caminho da demanda em cinco passos (marcados pelo que as demandas dela já alcançaram), as seis etapas clicáveis, as regras em três colunas e as perguntas frequentes. Detalhe da demanda e do projeto abrem com a foto de capa, como no portal do docente. A ação principal é **Submeter demanda**. O sino soma o que pede decisão da organização: ajustes pedidos pelo L.E.I. e perguntas de docentes sem resposta; etapa com a organização chegando é novidade.
 
-**Portal público.** Antes da plataforma, a página inicial (`/`) tem a abertura com fotos de Pernambuco passando (com o nome do lugar), uma faixa com a porta de cada perfil, boas-vindas com o logo sobre fundo neutro, o carrossel do que há na plataforma, o caminho em quatro passos (que acendem um de cada vez) e o rodapé. Entrada e cadastro têm só a foto da Rua da Aurora, o logo e uma frase no painel, com o crédito CC BY-SA no pé. As fotos e seus créditos ficam em `src/assets/portal` (ver o README de lá). Entrada e cadastro perguntam primeiro como a pessoa participa. Docente e organização têm portal; o estudante vê "em breve". O cadastro do docente pede nome, e-mail institucional, departamento, senha e a repetição da senha. O da organização pede nome, tipo e local da organização, nome, cargo e e-mail de quem cuida das demandas (que vira o ponto focal), senha e a repetição. O cadastro vem em fases curtas, com a barra de etapas no topo, uma frase do que se pede e Voltar e Continuar no pé: o docente tem Seus dados, Sua senha e Confirmar o e-mail; a organização tem A organização, Quem cuida das demandas, Sua senha e Confirmar o e-mail. Cada **Continuar** confere só os campos da fase; o da última confere as regras (e-mail da UFPE no docente, e-mail sem conta, organização sem cadastro, senha com 8 caracteres ou mais, com letras e números, e as duas senhas iguais) e manda um código de 6 números para o e-mail (se o servidor recusar o e-mail ou o nome, a pessoa volta para a fase dele, com o erro no campo); na etapa final a pessoa digita o código (vale 10 minutos, 5 tentativas, reenvio depois de 30 segundos, e "Corrigir o e-mail" volta sem perder o que foi preenchido) e a conta é criada com o aviso de boas-vindas. Na demonstração nenhum e-mail sai: o código aparece numa nota na tela. **Esqueci minha senha**, na entrada, segue o mesmo caminho: e-mail, código, senha nova duas vezes, e volta para a entrada com o e-mail preenchido. Senha errada mostra o botão "Recuperar a senha". Sair mostra "Você saiu da conta". Cada sessão guarda o perfil: rota de um portal com sessão do outro volta ao Início do próprio perfil.
+**Portal público.** Antes da plataforma, a página inicial (`/`) tem a abertura com fotos de Pernambuco passando (com o nome do lugar), uma faixa com a porta de cada perfil, boas-vindas com o logo sobre fundo neutro, o carrossel do que há na plataforma, o caminho em quatro passos (que acendem um de cada vez) e o rodapé. Entrada e cadastro têm só a foto da Rua da Aurora, o logo e uma frase no painel, com o crédito CC BY-SA no pé. As fotos e seus créditos ficam em `src/assets/portal` (ver o README de lá). Entrada e cadastro perguntam primeiro como a pessoa participa. Docente e organização têm portal; o estudante vê "em breve". O cadastro do docente pede nome, e-mail institucional, departamento, senha e a repetição da senha. O da organização pede nome, tipo e local da organização, com quantas turmas ela quer trabalhar ao mesmo tempo (F12), nome, cargo e e-mail de quem cuida das demandas (que vira o ponto focal), senha e a repetição. Nos dois, a última fase tem a caixa **Li e aceito os termos de uso e a política de privacidade**, desmarcada, com links para `/termos` e `/privacidade` que abrem em outra aba; sem marcar não sai o código. A conta guarda a versão aceita (`GET /terms`); se ela mudar antes de a conta ser criada, a caixa volta desmarcada com o aviso. O texto das duas páginas ainda está em aprovação (PLEI-93) e fica em `src/features/legal/legalContent.ts`; o rodapé da página inicial também leva a elas. Conta antiga não é cobrada. O cadastro vem em fases curtas, com a barra de etapas no topo, uma frase do que se pede e Voltar e Continuar no pé: o docente tem Seus dados, Sua senha e Confirmar o e-mail; a organização tem A organização, Quem cuida das demandas, Sua senha e Confirmar o e-mail. Cada **Continuar** confere só os campos da fase; o da última confere as regras (e-mail da UFPE no docente, e-mail sem conta, organização sem cadastro, senha com 8 caracteres ou mais, com letras e números, e as duas senhas iguais) e manda um código de 6 números para o e-mail (se o servidor recusar o e-mail ou o nome, a pessoa volta para a fase dele, com o erro no campo); na etapa final a pessoa digita o código (vale 10 minutos, 5 tentativas, reenvio depois de 30 segundos, e "Corrigir o e-mail" volta sem perder o que foi preenchido) e a conta é criada com o aviso de boas-vindas. Na demonstração nenhum e-mail sai: o código aparece numa nota na tela. **Esqueci minha senha**, na entrada, segue o mesmo caminho: e-mail, código, senha nova duas vezes, e volta para a entrada com o e-mail preenchido. Senha errada mostra o botão "Recuperar a senha". Sair mostra "Você saiu da conta". Cada sessão guarda o perfil: rota de um portal com sessão do outro volta ao Início do próprio perfil.
 
 ## 6. Fluxos
 
 ### F1. Do cardápio à disciplina
 
-1. **Cardápio.** O filtro começa em "Para minhas turmas", e há também "Minhas reservas" e "Todas". Cada cartão mostra a organização, o problema, a disciplina que mais combina com um medidor de quantas competências ela cobre, uma linha com semestre e condições (presencial, dados sensíveis, sigilo) e, no topo, o estado: reserva em laranja, indicação ou novidade em vermelho. As competências uma a uma ficam no detalhe.
+1. **Cardápio.** O filtro começa em "Para minhas turmas", e há também "Todas". Cada cartão mostra a organização, o problema, a disciplina que mais combina com um medidor de quantas competências ela cobre, uma linha com semestre e condições (presencial, dados sensíveis, sigilo) e, no topo, indicação ou novidade em vermelho. As competências uma a uma ficam no detalhe.
 2. **Detalhe da demanda.** No topo, mini cards com quem sente, reuniões, semestre e altura do curso. Abaixo, abas (Problema, Competências, Perguntas, Para se inspirar, Organização) com o problema, o que a organização oferece, as competências com a cobertura de cada disciplina, se cabe na turma (semestre e altura do curso) e o que um semestre entrega, as condições que pesam na rotina, **Para se inspirar**, com soluções parecidas que já existem, e as **perguntas à organização**, com as respostas já dadas. A coluna da decisão tem uma única ação primária, que muda com o estado:
-   - Livre: **Reservar por 7 dias**.
-   - Reservada por você: **Levar para uma disciplina**, com "Liberar reserva" como ação secundária.
-   - Reservada por colega: **Avise-me se liberar**.
+   - Livre: **Levar para uma disciplina**, com "Desligar aviso de liberação" como secundária se o docente tinha pedido aviso.
+   - Em projeto de outra turma: **Avise-me se liberar**.
    - Já é projeto seu: **Abrir projeto**.
 3. **Janela de confirmação.** O docente escolhe a disciplina (a que mais combina já vem marcada) e o número de equipes. A janela diz o que acontece em seguida. Se não houver disciplina cadastrada, o cadastro acontece ali mesmo.
 4. **Projeto criado.** O docente cai no projeto, na etapa 1, com o plano pronto para revisar.
@@ -109,7 +108,6 @@ O caminho inverso do F1. Em vez de abrir uma demanda e ver qual turma serve, o d
 | Escolher turma, sem sugestões | cinza claro (`brand-50`) | vermelho, respira |
 | Busca (poucos segundos) | grafite cheio, com ondas | vermelho, anda de lado |
 | Sugestão escolhida | vermelho suave (`accent-soft`) | vermelho, inclina |
-| Sugestão que já é reserva sua | âmbar suave (`reserve-soft`) | grafite |
 | Cortina ao levar para a turma | vermelho cheio, tela inteira | branco, anda de lado |
 
 **Variações do mascote.** O caranguejo é sempre o arquivo oficial; cada momento muda a pose e põe um acessório simples por cima (`components/ui/mascot.tsx`):
@@ -118,24 +116,21 @@ O caminho inverso do F1. Em vez de abrir uma demanda e ver qual turma serve, o d
 | --- | --- | --- |
 | `calling` | Convite no Início | anéis saindo do botão de play |
 | `searching` | Busca do Match Maker | anda de lado, com uma lupa |
-| `found` | Fim da busca e sugestão reservada | selo de confirmação |
+| `found` | Fim da busca | selo de confirmação |
 | `empty` | Estados vazios de toda a plataforma | inclinado, com reticências |
 | `error` | Quando algo não carrega | inclinado, com selo de atenção |
 | `celebrating` | Cortina ao virar projeto | pula, com confete |
 
-Na busca o caranguejo sai do canto e anda pela água, um terço mais longe a cada passo, e na volta atravessa de novo até o canto. Enquanto o cardápio abre, ele patrulha a água de um lado ao outro. O mascote pula uma vez ao escolher uma turma e ao reservar. Com `prefers-reduced-motion`, a busca é pulada, o mascote fica parado e a cortina aparece direto, por menos tempo. Os tokens de movimento (`animate-mascot-*`, `animate-curtain-in`) estão no `index.css`.
+Na busca o caranguejo sai do canto e anda pela água, um terço mais longe a cada passo, e na volta atravessa de novo até o canto. Enquanto o cardápio abre, ele patrulha a água de um lado ao outro. O mascote pula uma vez ao escolher uma turma. Com `prefers-reduced-motion`, a busca é pulada, o mascote fica parado e a cortina aparece direto, por menos tempo. Os tokens de movimento (`animate-mascot-*`, `animate-curtain-in`) estão no `index.css`.
 
-1. **Escolher a turma** (`/match-maker`). Só disciplinas do semestre atual, cada uma com quantas demandas combinam e as vagas. Já vem marcada a turma com mais demandas que combinam, e o balão mostra a turma marcada. Sem disciplina cadastrada, a tela leva ao cadastro. Também abre direto pela turma, em "Abrir no Match Maker" na página da disciplina (`?turma=`).
+1. **Escolher a turma** (`/match-maker`). Só disciplinas do semestre atual, cada uma com quantas demandas combinam e quantos projetos tem em curso. Já vem marcada a turma com mais demandas que combinam, e o balão mostra a turma marcada. Sem disciplina cadastrada, a tela leva ao cadastro. Também abre direto pela turma, em "Abrir no Match Maker" na página da disciplina (`?turma=`).
 2. **Busca.** Três passos reais, na ordem em que a regra roda: competências da turma, demandas do cardápio, quantas combinam. Cada passo mostra o número que a regra de fato contou, nunca uma estimativa. Dura 2,6 segundos e **Ver agora** pula. Não repete para a mesma turma na mesma visita.
-3. **Ver as sugestões.** No alto, vagas, altura do curso e "Suas reservas: N de 3". Depois a linha de busca e filtros do portal: busca pelo nome da demanda ou da organização, **Mostrar** (Combinam, Combinam em parte e Minhas reservas, cada um com a contagem; combinam em parte são as que a turma cobre em menos da metade das competências; minhas reservas são as guardadas pelo docente, combinem ou não) e **Competência** (as que a turma trabalha e alguma sugestão pede). Demanda acima da altura do curso e demanda sem nenhuma competência em comum não aparecem. Trocar o Mostrar zera a competência. Os cartões entram em sequência.
+3. **Ver as sugestões.** No alto, projetos da turma e altura do curso. Depois a linha de busca e filtros do portal: busca pelo nome da demanda ou da organização, **Mostrar** (Combinam e Combinam em parte, cada um com a contagem; combinam em parte são as que a turma cobre em menos da metade das competências) e **Competência** (as que a turma trabalha e alguma sugestão pede). Demanda acima da altura do curso e demanda sem nenhuma competência em comum não aparecem. Trocar o Mostrar zera a competência. Os cartões entram em sequência.
 4. **Escolher uma sugestão.** O cartão é uma escolha (rádio, setas do teclado): o vermelho da ação marca a selecionada, o palco acompanha e o painel ao lado mostra por que combina, competência por competência, o que falta e o que pesa na rotina. Em tela estreita o painel vem abaixo e a tela rola até ele. Cobertura abaixo da metade mostra o aviso da regra 9 no `WarningNote`, como na janela de levar.
-5. **Decidir, com uma ação primária por estado:**
-   - Livre: **Reservar por 7 dias** (o botão mostra o mascote andando enquanto reserva). Com 3 reservas, o botão desliga, diz o motivo e oferece **Ver minhas reservas**.
-   - Reservada por você: **Levar para a turma**, com **Liberar reserva** (com a mesma confirmação do cardápio) como secundária. A janela de levar abre com a turma do Match Maker marcada. Sem vaga, acima do nível ou depois do prazo de vinculação, o botão desliga e a frase embaixo diz o que fazer.
-   - **Ver a demanda completa** leva ao detalhe do cardápio.
+5. **Decidir.** A ação primária é **Levar para a turma**, que abre a janela de levar com a turma do Match Maker marcada. Acima do nível ou depois do prazo de vinculação, o botão desliga e a frase embaixo diz o que fazer. **Ver a demanda completa** leva ao detalhe do cardápio.
 6. Ao confirmar, a cortina de cor cobre a tela por 1,5 segundo e o docente cai no projeto, como no F1.
 
-Não existe "pular" ou "não tenho interesse": a decisão da equipe é que a demanda simplesmente não é reservada.
+Não existe "pular" ou "não tenho interesse": a decisão da equipe é que a demanda simplesmente não é levada.
 
 ### F2. Planejar
 
@@ -149,13 +144,13 @@ Entrega parcial, entrega final e encerramento. O encerramento pede o resultado e
 
 O docente entra com o e-mail institucional. O Início abre com o convite do mascote (o caranguejo chamando, com anéis saindo do botão de play) para abrir o Match Maker, e depois o convite para o tutorial, e, se não houver disciplina cadastrada, pede isso antes de qualquer outra coisa.
 
-### F5. Reserva a decidir
+### F5. Demanda que liberou
 
-Toda reserva ativa aparece nos Próximos passos do Início como "Decidir a reserva", com os dias restantes em laranja. Dali o docente volta ao detalhe da demanda e leva para a disciplina ou libera.
+Quando o docente pediu aviso e o projeto da outra turma encerra, ou ela desiste antes do SIGAA, a demanda volta ao cardápio e aparece nos Avisos como livre.
 
 ### F6. Chegar por indicação do L.E.I.
 
-O L.E.I. escreve para o docente que tem perfil para uma demanda, com um link direto para ela. Sem sessão, o docente entra e volta para a demanda. O topo da demanda diz quem indicou, a mensagem e, em três linhas, o que é extensão na disciplina. A indicação também aparece no Início como "Avaliar a indicação do L.E.I." e no cartão do cardápio, até o docente reservar.
+O L.E.I. escreve para o docente que tem perfil para uma demanda, com um link direto para ela. Sem sessão, o docente entra e volta para a demanda. O topo da demanda diz quem indicou, a mensagem e, em três linhas, o que é extensão na disciplina. A indicação também aparece no Início como "Avaliar a indicação do L.E.I." e no cartão do cardápio, enquanto a demanda estiver livre.
 
 ### F7. Dividir a disciplina
 
@@ -173,7 +168,7 @@ Na página da disciplina, a seção Docentes mostra quem divide a turma. O docen
 4. **Ajuste pedido.** O L.E.I. pode devolver a demanda com um pedido. O pedido aparece no topo do detalhe e do formulário; a organização ajusta e reenvia.
 5. **Aprovada**, a demanda entra no cardápio. Altura do curso e o recorte do semestre são escritos na triagem; o "O que ajudaria ao fim do semestre" da organização é a base do recorte.
 
-Os estados que a organização vê, do envio ao fim: Rascunho, Na triagem do L.E.I., Ajuste pedido, No cardápio, Um docente está avaliando (a reserva, sem o laranja, que é só do portal do docente), Em projeto e Concluída. O detalhe mostra esse caminho numa linha de cinco passos.
+Os estados que a organização vê: Rascunho, Na triagem do L.E.I., Ajuste pedido, No cardápio, Em projeto e Concluída (o projeto antigo cuja demanda saiu da plataforma). O detalhe mostra esse caminho numa linha de cinco passos.
 
 ### F9. A organização responde os docentes
 
@@ -181,25 +176,35 @@ As perguntas que os docentes fazem na demanda (regra 12) chegam no portal da org
 
 ### F10. A organização acompanha o projeto
 
-Quando um docente leva a demanda para uma disciplina, ela vira projeto e aparece em Projetos: disciplina, docente, semestre, equipes, o próximo passo contado do lado da organização e as seis etapas com a data feita ou prevista. O contato do docente (e-mail, telefone se ele informou, colegas que dividem a disciplina) fica na coluna lateral. As anotações das etapas e o plano do SIGAA são do docente e não aparecem. No encerramento, o resultado e se a organização usa a entrega aparecem em "O que ficou com vocês".
+Uma demanda pode acumular projetos. Com um só, o cartão e o detalhe da demanda levam direto a ele; com mais de um, o detalhe lista todos em "Projetos desta demanda". Quando um docente leva a demanda para uma disciplina, ela vira projeto e aparece em Projetos: disciplina, docente, semestre, equipes, o próximo passo contado do lado da organização e as seis etapas com a data feita ou prevista. O contato do docente (e-mail, telefone se ele informou, colegas que dividem a disciplina) fica na coluna lateral. As anotações das etapas e o plano do SIGAA são do docente e não aparecem. No encerramento, o resultado e se a organização usa a entrega aparecem em "O que ficou com vocês".
 
 ### F11. O perfil da organização
 
 O perfil que a organização edita é o mesmo que os docentes veem na página da organização: tipo, local, sobre, público, site, reuniões, visita da turma e o ponto focal. O contato do ponto focal continua visível só para quem tem projeto com ela (regra 6). O nome passa pelo L.E.I. Logo e capa mudam na hora, sem o Salvar do formulário: a logo toma o lugar da inicial no perfil, na lista de organizações e nos cartões do cardápio; a capa vai para o topo do perfil e para as demandas sem foto própria. A capa enviada pela organização não pede crédito.
+
+### F12. Com quantas turmas a organização trabalha
+
+O limite de turmas é da organização inteira, não de cada demanda. A pergunta é sempre a mesma, "Com quantas turmas vocês querem trabalhar ao mesmo tempo?", com a ajuda de que cada turma aceita ocupa um lugar e o lugar volta quando o projeto termina. Vale um número inteiro de 1 a 50 (`classLimitProblem`, em `src/domain/classLimit.ts`), e ele é definido uma vez só.
+
+- **Cadastro novo:** campo obrigatório na primeira fase, A organização.
+- **Conta antiga, sem limite:** no próximo acesso ao portal, a pergunta ocupa a tela inteira antes de qualquer outra, em qualquer endereço do portal. Ela pede confirmação, porque não dá para mudar depois. Sem responder não se entra, mas Sair e Acessibilidade continuam à mão. Se o limite já tiver sido definido em outro lugar, o portal só segue em frente.
+- **Depois de definido,** o número não aparece em tela nenhuma, nem no perfil.
+
+A plataforma ainda só guarda o número; a recusa de turmas acima dele entra com o aceite da organização (PLEI-74).
 
 ## 7. Regras de design
 
 1. **Uma pergunta por tela, uma ação primária por tela.**
 2. **O próximo passo está sempre visível**, no Início e no topo do projeto.
 3. **Nada que não funcione.** Se a ação não existe, o controle não aparece.
-4. **Estado calculado, não guardado.** O estado do projeto, as vagas e a compatibilidade saem das regras em `src/domain`.
+4. **Estado calculado, não guardado.** O estado do projeto, a disponibilidade da demanda e a compatibilidade saem das regras em `src/domain`.
 5. **Linguagem da sala de aula**, não do sistema: "levar para a disciplina", e não "vincular demanda".
 6. **Cada elemento tem uma aparência só.** Rótulo estático (tipo, competência) é texto sobre fundo cinza claro, sem borda. Contagem é texto puro, apagada quando é zero. Link é texto vermelho, sublinhado só no hover. Só botão tem borda (secundário) ou preenchimento (primário), e um menu de ações é sempre o kebab de 32px. Nenhuma ação aparece só no hover.
 7. **Card para escolher, lista para percorrer.** O que o docente escolhe ou decide (próximos passos, demandas, organizações, colegas) é card em grade de duas colunas. Lista fica para índices que se percorrem em coluna (disciplinas, projetos de uma turma, histórico): âncora de 40px à esquerda, no máximo três linhas e a linha inteira clicável.
 **Perfil de acessibilidade** (os dois portais e o portal público): o botão **Acessibilidade** da barra de cima (só ele) abre o painel com quatro ajustes, que valem na hora e ficam guardados no navegador: **Tamanho do texto** (cinco "A", de 0,9× a 1,5×; o build converte todo tamanho de texto em px para rem, então tudo acompanha), **Zoom da tela** (90% a 150%, só em telas a partir de 1200px; nas menores o painel ensina o gesto de pinça ou Ctrl e +, que reorganizam a tela em vez de espremê-la) **Botões e campos** (Normais ou Maiores: alvo de 48px, ícones 20% maiores e foco bem visível) e **Aparência** (Claro, Escuro ou Automático). Com a tela muito ampliada, a barra de cima mostra só os ícones. As grades de cartões contam o espaço de verdade (colunas de pelo menos 26rem), então continuam certas com qualquer ajuste. No portal público, Acessibilidade é o último item da barra de cima, depois de Criar conta. Nos portais, o Como funciona fica só na barra lateral (no celular, no menu), e termina com **Fale com a gente** (e-mail do L.E.I. em `src/lib/leiContact.ts`, ainda de demonstração).
 
 **Prevenção de erros** (toda a plataforma):
-- **Confirmação antes do que não volta atrás**, sempre com o mesmo `ConfirmDialog`: o ícone num anel da cor do tom (sem fundo colorido), o título, o que acontece depois em uma frase e dois botões grandes do mesmo tamanho, lado a lado (`DialogActions`; no celular, um embaixo do outro com o "sim" em cima). O "não" diz o que fica ("Não, manter", "Revisar mais", "Não, continuar") e o "sim" diz a ação ("Sim, excluir", em vermelho cheio quando apaga). Todo pop-up tem uma coluna só, com ícone, título, texto, conteúdo e botões começando na mesma linha e 28px de respiro em volta. Vale para enviar a demanda ao L.E.I., excluir rascunho, remover logo, capa ou foto, remover disciplina, tirar colega da disciplina, desistir do projeto, excluir a conta e concluir etapa do projeto. Responder pergunta não pede confirmação: é uma conversa, e a resposta pode ser completada com outra mensagem.
+- **Confirmação antes do que não volta atrás**, sempre com o mesmo `ConfirmDialog`: o ícone num anel da cor do tom (sem fundo colorido), o título, o que acontece depois em uma frase e dois botões grandes do mesmo tamanho, lado a lado (`DialogActions`; no celular, um embaixo do outro com o "sim" em cima). O "não" diz o que fica ("Não, manter", "Revisar mais", "Não, continuar") e o "sim" diz a ação ("Sim, excluir", em vermelho cheio quando apaga). Todo pop-up tem uma coluna só, com ícone, título, texto, conteúdo e botões começando na mesma linha e 28px de respiro em volta. Vale para enviar a demanda ao L.E.I., excluir rascunho, remover logo, capa ou foto, remover disciplina, tirar colega da disciplina, desistir do projeto, excluir a conta, concluir etapa do projeto e definir o limite de turmas na conta antiga (F12). Enquanto a ação está em andamento, a janela não fecha. Responder pergunta não pede confirmação: é uma conversa, e a resposta pode ser completada com outra mensagem.
 - **Validação enquanto a pessoa digita**: erro de formato ou de tamanho aparece na hora, com borda vermelha, ícone e o jeito de corrigir com exemplo ("Confira o e-mail: ele precisa ter @ e um ponto. Ex.: ..."). O "falta preencher" de um campo vazio espera a pessoa tentar avançar ou salvar, para não acusar um campo que ela nem começou. As regras da senha aparecem com o sinal de pronto mudando a cada letra.
 - **Aviso "Falta preencher"** (`MissingFieldsDialog`): desligado por enquanto (`DIALOG_ENABLED` no componente). Ao tentar avançar, enviar ou salvar com algo faltando, nada abre: cada campo com problema fica com a borda vermelha e a mensagem embaixo, o botão não avança e o cursor vai para o primeiro campo a corrigir (trocando de etapa, se precisar). Ligado de novo, volta a janela com a lista do que falta e "Ir para o campo". Vale para o formulário de demanda, o cadastro (docente e organização), a edição de perfil e a troca de senha.
 - **Campos obrigatórios marcados** com "Obrigatório" ao lado do rótulo, e **"?" de ajuda** (`HelpTip`, abre ao passar o mouse, focar ou tocar) nos campos que costumam gerar dúvida, com uma explicação curta e um exemplo.
@@ -233,7 +238,7 @@ O perfil que a organização edita é o mesmo que os docentes veem na página da
 
 **Componentes para quem tem pouca prática com computador** (usados no portal da organização): todo botão tem ícone ao lado do texto, e as ações principais usam o tamanho grande (`size="xl"`, 48px de altura, ícone de 20px). `ActionTile` é o cartão grande do Início, com ícone em círculo colorido, o nome da ação e uma frase. Nas listas com linha de filtros (Demandas, Perguntas e Projetos) a escolha do que mostrar fica no menu Mostrar da própria linha (`FilterBar` e `FilterDropdown`). `OptionList` troca o menu suspenso por opções sempre abertas, com ícone, exemplo e o check na escolhida. `Hint` é a dica com lâmpada ao lado de onde a pessoa vai agir. Cada tela tem um propósito: o Início pergunta "O que vocês querem fazer?" e mostra só o que está esperando por vocês.
 
-8. **Botão é botão.** Ação solta numa linha de texto vermelho só vale dentro de uma frase ou para copiar um campo. Ação própria (liberar reserva, ver a organização, cadastrar outra disciplina) é botão secundário.
+8. **Botão é botão.** Ação solta numa linha de texto vermelho só vale dentro de uma frase ou para copiar um campo. Ação própria (desistir do projeto, ver a organização, cadastrar outra disciplina) é botão secundário.
 9. **Conversa não é card.** Pergunta do docente em balão branco com borda, resposta da organização em balão vermelho claro, alinhado à direita. Fundo cinza claro é só para fatos (mini cards).
 10. **Resumo em mini cards, abas só quando precisa.** Telas de detalhe abrem com os fatos principais em mini cards brancos com rótulo grafite. Demanda e projeto organizam o resto em abas sublinhadas, guardadas na URL (`?aba=`). A organização é um perfil em uma página (sobre, demandas abertas, parceria e contato ao lado), com só duas abas no fim: Projetos e Interface com o CIn. A disciplina é uma página só, sem abas, com seções âncora (`#projetos`, `#demandas`, `#docentes`, `#turma`).
 11. **Tag só para estado.** No cartão, tag é reservada ao estado da demanda. Cobertura vira medidor e o resto vira texto.
@@ -242,7 +247,6 @@ O perfil que a organização edita é o mesmo que os docentes veem na página da
     - **Vermelho CIn (`#DB1E2F`)** é a marca e a ação: o caranguejo do logo, botão primário, links, foco, seleção, balão de resposta e aviso de indicação (`accent-soft`). O rótulo dos fatos leva o vermelho escuro.
     - **Grafite (`#1F1F1F`)** é "onde estou" e o fundo escuro: item ativo da barra lateral preenchido em `brand`, aba ativa sublinhada em `brand`, véu das boas-vindas e capa dos perfis. Fora da navegação, nada clicável é grafite cheio; a exceção é o palco do mascote no Match Maker, que só fica em grafite cheio nos poucos segundos da busca (e em vermelho cheio na cortina de chegada ao projeto). No modo escuro, o grafite vira a base da tela.
     - **Cinza claro (`#F2F2F2`)** e branco são os fundos: o portal é branco, com o cinza claro em listas, conversas e monogramas.
-    - **Laranja âmbar** aparece só na reserva de demanda, puxado para o amarelo para não se confundir com o vermelho.
 14. **Fato, tag e card não se confundem.** Mini card de fato usa `fact`, borda `fact-line` de 1px, rótulo `fact-label` e valor `ink`. Tag de estado não tem borda e ocupa uma linha só. Card clicável continua branco com borda `line`. Monograma usa `monogram` com a inicial em `monogram-ink`.
 15. **Fundo escuro de marca (`panel-deep`) só na tela de entrada.** Medidor de cobertura e linha das etapas continuam em `positive` sobre `fill-strong`.
 16. **Sem subseções por padrão.** A página é o título, o conteúdo e, no máximo, um bloco com nome. Título de seção (`Section` com `title`) fica só onde o conteúdo não se explica sozinho: o guia (Como funciona) e os avisos por data, e "Demandas que combinam" na disciplina, que leva o atalho para o Match Maker. Perfil e Conta, Início e as demais páginas usam blocos sem título, e o botão Editar perfil fica nas ações da página, abaixo da capa.
@@ -253,7 +257,7 @@ O perfil que a organização edita é o mesmo que os docentes veem na página da
 Plataformas parecidas conectam empresa e curso. O PLEI tem quatro coisas que elas não têm, e que a interface precisa deixar à vista:
 
 1. **O cardápio.** Demandas reais de organizações sociais e órgãos públicos de Pernambuco, já triadas pelo L.E.I., e não vagas genéricas de empresa.
-2. **A reserva.** O docente guarda uma demanda enquanto pensa, e o cardápio mostra quem está avaliando o quê. É um gesto de cuidado com o colega e com a organização.
+2. **A escolha direta.** O docente lê, pergunta à organização e leva para a turma sem etapa intermediária; a organização vê o projeto no portal dela.
 3. **O plano pronto para o SIGAA.** A plataforma escreve o texto institucional; o docente revisa.
 4. **A memória da parceria.** O resultado de cada projeto fica no histórico da organização, e as referências "Para se inspirar" evitam que a turma comece do zero.
 
@@ -261,11 +265,11 @@ Plataformas parecidas conectam empresa e curso. O PLEI tem quatro coisas que ela
 
 | Saiu | Motivo |
 | --- | --- |
-| Página própria de reservas, com abas de liberadas e expiradas | A reserva virou um estado da demanda: aparece no cartão do cardápio, no filtro "Minhas reservas" e nos Próximos passos do Início |
+| Reserva de demanda por 7 dias | O fluxo do L.E.I. não tem reserva: o docente propõe levar direto para a turma |
 | Propostas como seção própria | Separava o texto do projeto do próprio projeto. O plano agora é uma aba do projeto |
 | Perfil de prática, leitura automática e onboarding de prática | Três lugares para calibrar uma sugestão que era percentual inventado. A compatibilidade agora vem das competências da disciplina, que o docente edita em um só lugar |
 | Registro semanal de andamento e horas | Controle que a disciplina já faz. O projeto acompanha só os marcos que importam para a organização |
 | Central de notificações | O Início já responde "o que mudou e o que fazer" |
 | Escolha de área na entrada | A entrada pergunta só o perfil (docente, organização ou estudante) |
 | Participantes e horas por estudante no projeto | A primeira versão vai até a proposta do projeto (orientação do Prof. Cristiano). Horas por pessoa dependem de os estudantes escolherem o projeto, que é o fluxo do estudante |
-| Recusar demanda ("Não tenho interesse") | Decisão da equipe: a demanda simplesmente não é reservada |
+| Recusar demanda ("Não tenho interesse") | Decisão da equipe: a demanda simplesmente não é levada |

@@ -190,7 +190,7 @@ const FEATURES: SpotlightItem[] = [
   { icon: <UsersIcon size={32} variant="duotone" />, title: 'Projetos na disciplina', body: 'O docente leva a demanda para a turma que já trabalha o que ela pede.' },
   { icon: <CopyIcon size={32} variant="duotone" />, title: 'Plano pronto para o SIGAA', body: 'O projeto nasce com o plano escrito, no formato do sistema.' },
   { icon: <FolderIcon size={32} variant="duotone" />, title: 'Acompanhamento em etapas', body: 'Da reunião de abertura ao encerramento, com os prazos do semestre.' },
-  { icon: <BellIcon size={32} variant="duotone" />, title: 'Avisos no tempo certo', body: 'Prazos chegando, reservas e respostas das organizações.' },
+  { icon: <BellIcon size={32} variant="duotone" />, title: 'Avisos no tempo certo', body: 'Prazos chegando, demandas que liberaram e respostas das organizações.' },
 ];
 
 const Features = () => (
@@ -340,6 +340,14 @@ const Footer = () => (
     <div className={FRAME}>
       <div className="border-t border-line py-5 text-center">
         <p className="text-small text-ink-3">© 2026 L.E.I. · Centro de Informática da UFPE.</p>
+        <p className="mt-1.5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-small text-ink-2">
+          <Link to={paths.terms} className="hover:text-ink">
+            Termos de uso
+          </Link>
+          <Link to={paths.privacy} className="hover:text-ink">
+            Política de privacidade
+          </Link>
+        </p>
         {PHOTO_CREDITS.map((credit) => (
           <PhotoCreditLine key={credit.sourceUrl} credit={credit} className="mt-1.5" />
         ))}

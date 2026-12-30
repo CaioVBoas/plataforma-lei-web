@@ -21,8 +21,9 @@ export interface OrgDemandSummary {
   /** Último movimento: edição do rascunho, envio, publicação. */
   date: IsoDate;
   unanswered: number;
-  reservation?: { teacherName: string; until: IsoDate };
-  projectId?: string;
+  /** Os projetos que a demanda já teve, o mais recente primeiro. */
+  projectIds: string[];
+  projects: OrgProjectSummary[];
   review?: SubmissionReview;
   /** A demanda saiu da plataforma; resta o projeto. */
   archived?: boolean;
@@ -52,7 +53,7 @@ export interface OrgProjectDetail extends OrgProjectSummary {
 
 export type OrgDemandDetail =
   | { kind: 'submission'; stage: OrgDemandStage; submission: DemandSubmission }
-  | { kind: 'published'; stage: OrgDemandStage; demand: Demand; project?: OrgProjectSummary };
+  | { kind: 'published'; stage: OrgDemandStage; demand: Demand; projects: OrgProjectSummary[] };
 
 export interface OrgProfile {
   organization: Organization;
@@ -76,8 +77,10 @@ export interface OrgSignupPayload {
   organizationName: string;
   organizationType: string;
   location: string;
+  classLimit: number;
   name: string;
   position: string;
   email: string;
   password: string;
+  acceptedTermsVersion: string;
 }

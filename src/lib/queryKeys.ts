@@ -5,6 +5,7 @@
 export const queryKeys = {
   account: ['account'],
   calendar: ['calendar'],
+  terms: ['terms'],
   demands: ['demands'],
   demand: (id: string) => ['demands', id],
   projects: ['projects'],

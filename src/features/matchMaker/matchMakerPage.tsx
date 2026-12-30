@@ -124,7 +124,7 @@ export const MatchMakerPage = () => {
         <SearchProgress step={step} facts={facts} disciplineName={discipline.name} onSkip={finishSearch} />
       )}
       {ready && semester && discipline && !searching && (
-        <SuggestionsStep key={discipline.id} discipline={discipline} disciplines={current} menu={demands} calendar={semester} onStage={setResultsStage} onReserved={jump} onAdopted={handleAdopted} />
+        <SuggestionsStep key={discipline.id} discipline={discipline} disciplines={current} menu={demands} calendar={semester} onStage={setResultsStage} onAdopted={handleAdopted} />
       )}
       {leaving && <ScreenCurtain demandTitle={leaving.demandTitle} disciplineName={leaving.disciplineName} />}
     </Page>

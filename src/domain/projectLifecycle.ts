@@ -1,5 +1,5 @@
 import { addDays, daysBetween, earliest } from './calendar';
-import type { IsoDate, Milestone, MilestoneId, Project, SemesterCalendar } from './types';
+import type { DemandStatus, IsoDate, Milestone, MilestoneId, Project, SemesterCalendar } from './types';
 
 /** As seis etapas, sempre nesta ordem (seção 3 do docs/fluxos.md). */
 export const MILESTONE_ORDER: MilestoneId[] = ['plan', 'kickoff', 'sigaa', 'midterm', 'final', 'closing'];
@@ -45,5 +45,12 @@ export const isPlanLocked = (project: Pick<Project, 'milestones'>) => isDone(pro
 
 export const emptyPlanSections = (project: Pick<Project, 'plan'>) => project.plan.filter((section) => !section.text.trim());
 
-/** Projetos que ainda ocupam vaga na disciplina: todos menos os concluídos. */
-export const occupiesSlot = (project: Pick<Project, 'milestones'>) => projectStage(project.milestones) !== 'done';
+/** Projeto em aberto: ainda não foi encerrado. */
+export const isOngoing = (project: Pick<Project, 'milestones'>) => projectStage(project.milestones) !== 'done';
+
+/**
+ * Só aqui se decide se a demanda está disponível: com um projeto em aberto ela
+ * sai do cardápio, e volta quando todos encerram. O limite de turmas (PLEI-74)
+ * troca esta regra.
+ */
+export const demandStatus = (projects: Pick<Project, 'milestones'>[]): DemandStatus => (projects.some(isOngoing) ? 'in-project' : 'open');

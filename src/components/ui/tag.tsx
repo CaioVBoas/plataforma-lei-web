@@ -9,7 +9,6 @@ const TONE_CLASSES: Record<StatusTone, string> = {
   positive: 'bg-positive-soft text-positive',
   caution: 'bg-caution-soft text-caution',
   critical: 'bg-critical-soft text-critical',
-  reserve: 'bg-reserve-soft text-reserve',
 };
 
 interface TagProps {
@@ -37,7 +36,7 @@ export const Tag = ({ children, tone = 'neutral', covered, icon, pill, className
       className,
     )}
   >
-    {covered ? <CheckIcon size={16} /> : (icon ?? (tone === 'reserve' && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-reserve-dot" />))}
+    {covered ? <CheckIcon size={16} /> : icon}
     <span className="truncate">{children}</span>
   </span>
 );
