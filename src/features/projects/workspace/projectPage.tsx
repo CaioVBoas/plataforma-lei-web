@@ -6,7 +6,9 @@ import { Page } from '@/components/ui/page';
 import { demandCover } from '@/lib/covers';
 import { UnderlineTabs } from '@/components/ui/underlineTabs';
 import { Tag } from '@/components/ui/tag';
-import { projectStage } from '@/domain/projectLifecycle';
+import { textLinkClassName } from '@/components/ui/buttonStyles';
+import { WarningNote } from '@/components/ui/warningNote';
+import { isAccepted, projectStage } from '@/domain/projectLifecycle';
 import type { Milestone, Project, SemesterCalendar } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import { useDiscipline } from '@/features/disciplines/useDisciplines';
@@ -20,11 +22,14 @@ import { NextStepCard } from './components/nextStepCard';
 import { DemandTab } from './components/demandTab';
 import { PlanTab } from './components/planTab';
 import { ProjectAside } from './components/projectAside';
-import { useProject } from './useProjectWorkspace';
+import { ProposalView } from './components/proposalView';
+import { AgreementPanel } from '../shared/panel/agreementPanel';
+import { useOpenRequests, useProject } from './useProjectWorkspace';
 import { STAGE_COPY } from '../shared/utils/projectPresentation';
 
 const TABS: { value: ProjectTab; label: string }[] = [
   { value: 'etapas', label: 'Etapas' },
+  { value: 'combinado', label: 'Combinado' },
   { value: 'plano', label: 'Plano' },
   { value: 'demanda', label: 'Demanda' },
 ];
@@ -36,9 +41,11 @@ const ProjectView = ({ project, calendar }: { project: Project; calendar: Semest
   const requestedTab = searchParams.get('aba');
   const tab: ProjectTab = isProjectTab(requestedTab) ? requestedTab : 'etapas';
   const [completing, setCompleting] = useState<Milestone | null>(null);
-  const stage = STAGE_COPY[projectStage(project.milestones)];
+  const stage = STAGE_COPY[projectStage(project)];
   const { data: discipline } = useDiscipline(project.disciplineId);
   const coTeachers = (discipline?.coTeachers ?? []).map((teacher) => teacher.name ?? teacher.email);
+
+  const openRequests = useOpenRequests(project);
 
   const tabContentRef = useRef<HTMLDivElement>(null);
   // A capa que a organização enviou vale aqui também, como na página dela e na demanda.
@@ -60,7 +67,7 @@ const ProjectView = ({ project, calendar }: { project: Project; calendar: Semest
   return (
     <Page
       title={project.title}
-      eyebrow={`Projeto de extensão · ${project.semester}`}
+      eyebrow={`${project.stage === 'registered' ? 'Projeto de extensão' : 'Proposta aceita'} · ${project.semester}`}
       back={{ to: paths.projects, label: 'Projetos' }}
       subtitle={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -82,6 +89,13 @@ const ProjectView = ({ project, calendar }: { project: Project; calendar: Semest
       {cover && <CoverBanner cover={cover} />}
       <MilestoneTrack milestones={project.milestones} className="mb-5" />
       <NextStepCard project={project} today={calendar.today} onAct={act} />
+      {openRequests > 0 && tab !== 'combinado' && (
+        <WarningNote className="mt-4" title={openRequests === 1 ? 'A organização pediu um ajuste' : `A organização fez ${openRequests} pedidos de ajuste`}>
+          <Link to={paths.project(project.id, 'combinado')} replace className={textLinkClassName}>
+            Ver no combinado
+          </Link>
+        </WarningNote>
+      )}
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
@@ -89,6 +103,10 @@ const ProjectView = ({ project, calendar }: { project: Project; calendar: Semest
             <UnderlineTabs label="Seções do projeto" value={tab} options={TABS} onChange={changeTab} />
           </div>
           {tab === 'etapas' && <MilestoneTimeline milestones={project.milestones} today={calendar.today} />}
+          {/* Fica montado fora da aba: trocar de aba não pode descartar o que está sendo escrito. */}
+          <div hidden={tab !== 'combinado'}>
+            <AgreementPanel side="teacher" project={project} />
+          </div>
           {tab === 'plano' && <PlanTab project={project} today={calendar.today} />}
           {tab === 'demanda' && <DemandTab project={project} />}
         </div>
@@ -107,7 +125,13 @@ export const ProjectPage = () => {
 
   return (
     <QueryView query={projectQuery}>
-      {(project) => <QueryView query={calendarQuery}>{(calendar) => <ProjectView project={project} calendar={calendar} />}</QueryView>}
+      {(project) =>
+        isAccepted(project) ? (
+          <QueryView query={calendarQuery}>{(calendar) => <ProjectView project={project} calendar={calendar} />}</QueryView>
+        ) : (
+          <ProposalView project={project} />
+        )
+      }
     </QueryView>
   );
 };

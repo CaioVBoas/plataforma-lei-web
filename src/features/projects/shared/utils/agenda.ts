@@ -1,5 +1,5 @@
 import { daysBetween } from '@/domain/calendar';
-import { isOverdue, nextMilestone } from '@/domain/projectLifecycle';
+import { isOverdue, nextStep } from '@/domain/projectLifecycle';
 import type { IsoDate, Milestone, Project } from '@/domain/types';
 
 export interface AgendaItem {
@@ -16,7 +16,7 @@ const SOON_DAYS = 14;
 export const buildAgenda = (projects: Project[], today: IsoDate): AgendaItem[] =>
   projects
     .flatMap((project) => {
-      const milestone = nextMilestone(project.milestones);
+      const milestone = nextStep(project);
       if (!milestone) return [];
       return [{ project, milestone, overdue: isOverdue(milestone, today), daysLeft: daysBetween(today, milestone.dueAt) }];
     })

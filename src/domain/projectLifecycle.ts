@@ -1,10 +1,27 @@
 import { addDays, daysBetween, earliest } from './calendar';
-import type { IsoDate, Milestone, MilestoneId, Project, SemesterCalendar } from './types';
+import type { IsoDate, Milestone, MilestoneId, Party, Project, ProposalStage, SemesterCalendar } from './types';
 
 /** As seis etapas, sempre nesta ordem (seção 3 do docs/fluxos.md). */
 export const MILESTONE_ORDER: MilestoneId[] = ['plan', 'kickoff', 'sigaa', 'midterm', 'final', 'closing'];
 
-export type ProjectStage = 'planning' | 'running' | 'done';
+/** O estado que aparece na tela: o da proposta, mais o encerramento, que sai das etapas. */
+export type ProjectStage = 'sent' | 'planning' | 'running' | 'done' | 'refused' | 'withdrawn';
+
+export const PROPOSAL_LIMITS = { message: 600, reason: 500 } as const;
+
+export type ProposalAction = 'accept' | 'refuse' | 'withdraw' | 'register';
+
+/** Quem pode fazer cada coisa, e a partir de onde. O que não está aqui não acontece. */
+const TRANSITIONS: Record<ProposalAction, { to: ProposalStage; from: Partial<Record<Party, ProposalStage[]>> }> = {
+  accept: { to: 'negotiating', from: { organization: ['sent'] } },
+  refuse: { to: 'refused', from: { organization: ['sent'] } },
+  withdraw: { to: 'withdrawn', from: { teacher: ['sent', 'negotiating'], organization: ['negotiating'] } },
+  register: { to: 'registered', from: { teacher: ['negotiating'] } },
+};
+
+/** O estado depois da ação, ou nada quando ela não cabe. */
+export const transition = (stage: ProposalStage, action: ProposalAction, by: Party) =>
+  TRANSITIONS[action].from[by]?.includes(stage) ? TRANSITIONS[action].to : undefined;
 
 const PLAN_REVIEW_DAYS = 7;
 const KICKOFF_DAYS = 14;
@@ -24,26 +41,47 @@ export const buildMilestones = (calendar: SemesterCalendar): Milestone[] => {
 
 const isDone = (milestones: Milestone[], id: MilestoneId) => Boolean(milestones.find((milestone) => milestone.id === id)?.doneAt);
 
-/** O estado nunca é guardado: sai das etapas concluídas. */
-export const projectStage = (milestones: Milestone[]): ProjectStage => {
+type Lifecycle = Pick<Project, 'stage' | 'milestones'>;
+
+export const projectStage = ({ stage, milestones }: Lifecycle): ProjectStage => {
+  if (stage === 'sent' || stage === 'refused' || stage === 'withdrawn') return stage;
   if (isDone(milestones, 'closing')) return 'done';
-  if (isDone(milestones, 'sigaa')) return 'running';
-  return 'planning';
+  return stage === 'registered' ? 'running' : 'planning';
+};
+
+/** A organização aceitou: há etapas, plano e contato dos dois lados. */
+export const isAccepted = ({ stage }: Pick<Project, 'stage'>) => stage === 'negotiating' || stage === 'registered';
+
+/** A turma está com a organização agora: aceita e ainda não encerrada. */
+export const isOngoing = (project: Lifecycle) => ['planning', 'running'].includes(projectStage(project));
+
+/** Proposta ou projeto em aberto: a mesma turma não propõe a mesma demanda de novo. */
+export const isOpenProposal = (project: Lifecycle) => project.stage === 'sent' || isOngoing(project);
+
+/** Por que a turma não pode propor esta demanda, se não puder. Recusada não volta; outra turma pode. */
+export const proposalBlock = (
+  projects: (Lifecycle & Pick<Project, 'demandId' | 'disciplineId'>)[],
+  demandId: string,
+  disciplineId: string,
+): 'refused' | 'open' | undefined => {
+  const same = projects.filter((project) => project.demandId === demandId && project.disciplineId === disciplineId);
+  if (same.some(isOpenProposal)) return 'open';
+  return same.some((project) => project.stage === 'refused') ? 'refused' : undefined;
 };
 
 export const nextMilestone = (milestones: Milestone[]) => milestones.find((milestone) => !milestone.doneAt);
+
+/** Só turma aceita tem etapa a cumprir: quem desistiu depois do aceite guarda as etapas, mas não deve prazo. */
+export const nextStep = (project: Pick<Project, 'stage' | 'milestones'>) => (isAccepted(project) ? nextMilestone(project.milestones) : undefined);
 
 export const completedCount = (milestones: Milestone[]) => milestones.filter((milestone) => milestone.doneAt).length;
 
 export const isOverdue = (milestone: Milestone, today: IsoDate) => !milestone.doneAt && daysBetween(today, milestone.dueAt) < 0;
 
 /** Regra 7: depois do registro no SIGAA, o compromisso é institucional. */
-export const canWithdraw = (project: Pick<Project, 'milestones'>) => projectStage(project.milestones) === 'planning';
+export const canWithdraw = ({ stage }: Pick<Project, 'stage'>, by: Party) => Boolean(transition(stage, 'withdraw', by));
 
 /** Regra 8: o plano registrado é o texto oficial. */
-export const isPlanLocked = (project: Pick<Project, 'milestones'>) => isDone(project.milestones, 'sigaa');
+export const isPlanLocked = ({ stage }: Pick<Project, 'stage'>) => stage === 'registered';
 
 export const emptyPlanSections = (project: Pick<Project, 'plan'>) => project.plan.filter((section) => !section.text.trim());
-
-/** Projetos que ainda ocupam vaga na disciplina: todos menos os concluídos. */
-export const occupiesSlot = (project: Pick<Project, 'milestones'>) => projectStage(project.milestones) !== 'done';
