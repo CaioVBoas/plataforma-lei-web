@@ -77,6 +77,9 @@ const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+/** Nome para comparar: sem maiúsculas, acentos nem espaços repetidos. */
+const comparableName = (text: string) => normalizeText(text).trim().replace(/\s+/g, ' ');
+
 /** As regras do cadastro da organização, conferidas antes de mandar o código e de novo ao criar a conta. */
 const checkSignup = (payload: OrgSignupPayload) => {
   const organizationName = payload.organizationName.trim();
@@ -89,8 +92,8 @@ const checkSignup = (payload: OrgSignupPayload) => {
   checkPasswordRules(payload.password);
   const limitProblem = classLimitProblem(payload.classLimit);
   if (limitProblem) throw new RuleError(limitProblem);
-  if (db.organizations.some((organization) => normalizeText(organization.name) === normalizeText(organizationName))) {
-    throw new RuleError('Esta organização já tem cadastro. Peça a quem cadastrou para entrar, ou fale com o L.E.I.');
+  if (db.organizations.some((organization) => comparableName(organization.name) === comparableName(organizationName))) {
+    throw new RuleError('Já existe um cadastro com o nome desta organização. Fale com o L.E.I.');
   }
   checkTermsAcceptance(payload.acceptedTermsVersion);
 };

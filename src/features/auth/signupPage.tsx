@@ -11,6 +11,7 @@ import { MissingFieldsDialog, type MissingItem } from '@/components/ui/missingFi
 import { PasswordRules } from '@/components/ui/passwordRules';
 import { classLimitProblem } from '@/domain/classLimit';
 import { problemsFrom, visibleError } from '@/utils/formProblems';
+import { ClassLimitConfirmDialog } from '@/features/orgPortal/components/classLimitConfirmDialog';
 import { ClassLimitField } from '@/features/orgPortal/components/classLimitField';
 import { OrgTypePicker } from '@/features/orgPortal/components/orgTypePicker';
 import { ORGANIZATION_TYPES } from '@/features/orgPortal/utils/orgPresentation';
@@ -70,7 +71,7 @@ const serverErrorFor = (error: Error | null, field: 'email' | 'organizationName'
   const { message } = error;
   const about = /e-mail/i.test(message)
     ? 'email'
-    : /organização já tem cadastro/i.test(message)
+    : /cadastro com o nome desta organização/i.test(message)
       ? 'organizationName'
       : /cadeira/i.test(message)
         ? 'courseKeys'
@@ -112,8 +113,9 @@ const focusPhaseField = <Values extends FieldValues>(phases: Phase<Values>[], se
 /**
  * Avança fase a fase: "Continuar" confere só os campos da fase atual e, se
  * algo faltar, abre o aviso "Falta preencher". Na última, pede o código.
+ * `hold` recebe a fase já válida e, devolvendo true, segura o avanço (para uma confirmação).
  */
-const usePhases = <Values extends FieldValues>(form: UseFormReturn<Values>, phases: Phase<Values>[], labels: Partial<Record<Path<Values>, string>>, onLast: () => void) => {
+const usePhases = <Values extends FieldValues>(form: UseFormReturn<Values>, phases: Phase<Values>[], labels: Partial<Record<Path<Values>, string>>, onLast: () => void, hold?: (phase: number) => boolean) => {
   const [phase, setPhase] = useState(0);
   const [tried, setTried] = useState<number[]>([]);
   const [problems, setProblems] = useState<MissingItem[] | null>(null);
@@ -135,6 +137,7 @@ const usePhases = <Values extends FieldValues>(form: UseFormReturn<Values>, phas
       setProblems(problemsFrom(errors, labels, focusField));
       return;
     }
+    if (hold?.(phase)) return;
     if (phase < phases.length - 1) setPhase(phase + 1);
     else onLast();
   };
@@ -339,45 +342,45 @@ const TeacherSignup = () => {
 
   const { phase, current, attempted } = phases;
   return (
-    <form onSubmit={phases.next} noValidate>
-      <PhaseIntro step={phase + 1} total={total} label={current.label} intro={current.intro} />
-      <PhaseFields>
-        {phase === 0 && (
-          <>
-            <Field label="Nome" htmlFor="signup-name" required error={visibleError(errors.name?.message, watch('name'), attempted)}>
-              <Input id="signup-name" autoComplete="name" {...register('name')} />
-            </Field>
-            <Field label="E-mail institucional" htmlFor="signup-email" required help="O seu e-mail da UFPE, terminado em @ufpe.br ou @cin.ufpe.br. Ele recebe o código de confirmação." error={visibleError(errors.email?.message, watch('email'), attempted) ?? serverErrorFor(sendCode.error, 'email')}>
-              <Input id="signup-email" type="email" autoComplete="email" placeholder="nome@cin.ufpe.br" {...register('email', { onChange: () => sendCode.reset() })} />
-            </Field>
-            <Field label="Departamento" htmlFor="signup-department" required error={visibleError(errors.department?.message, watch('department'), attempted)}>
-              <Input id="signup-department" {...register('department')} />
-            </Field>
-          </>
-        )}
-        {phase === 1 && (
-          <CourseChoice
-            id={COURSE_SEARCH_ID}
-            courses={courses}
-            value={watch('courseKeys')}
-            onChange={(keys) => {
-              sendCode.reset();
-              signup.reset();
-              setValue('courseKeys', keys, { shouldValidate: true });
-            }}
-            error={visibleError(errors.courseKeys?.message, watch('courseKeys'), attempted) ?? serverErrorFor(sendCode.error, 'courseKeys') ?? serverErrorFor(signup.error, 'courseKeys')}
-          />
-        )}
-        {phase === 2 && (
-          <>
-            <PasswordFields idPrefix="signup" register={register} value={watch('password')} confirm={watch('confirm')} attempted={attempted} invalid={{ password: Boolean(errors.password), confirm: Boolean(errors.confirm) }} />
-            <TermsField {...terms.field} error={terms.serverError ?? (attempted ? errors.acceptedTermsVersion?.message : undefined)} />
-          </>
-        )}
-      </PhaseFields>
-      <PhaseActions onBack={phase > 0 ? phases.back : undefined} pending={sendCode.isPending} isLast={phases.isLast} error={serverErrorFor(sendCode.error, 'general')} />
-      {phases.problems}
-    </form>
+      <form onSubmit={phases.next} noValidate>
+        <PhaseIntro step={phase + 1} total={total} label={current.label} intro={current.intro} />
+        <PhaseFields>
+          {phase === 0 && (
+            <>
+              <Field label="Nome" htmlFor="signup-name" required error={visibleError(errors.name?.message, watch('name'), attempted)}>
+                <Input id="signup-name" autoComplete="name" {...register('name')} />
+              </Field>
+              <Field label="E-mail institucional" htmlFor="signup-email" required help="O seu e-mail da UFPE, terminado em @ufpe.br ou @cin.ufpe.br. Ele recebe o código de confirmação." error={visibleError(errors.email?.message, watch('email'), attempted) ?? serverErrorFor(sendCode.error, 'email')}>
+                <Input id="signup-email" type="email" autoComplete="email" placeholder="nome@cin.ufpe.br" {...register('email', { onChange: () => sendCode.reset() })} />
+              </Field>
+              <Field label="Departamento" htmlFor="signup-department" required error={visibleError(errors.department?.message, watch('department'), attempted)}>
+                <Input id="signup-department" {...register('department')} />
+              </Field>
+            </>
+          )}
+          {phase === 1 && (
+            <CourseChoice
+              id={COURSE_SEARCH_ID}
+              courses={courses}
+              value={watch('courseKeys')}
+              onChange={(keys) => {
+                sendCode.reset();
+                signup.reset();
+                setValue('courseKeys', keys, { shouldValidate: true });
+              }}
+              error={visibleError(errors.courseKeys?.message, watch('courseKeys'), attempted) ?? serverErrorFor(sendCode.error, 'courseKeys') ?? serverErrorFor(signup.error, 'courseKeys')}
+            />
+          )}
+          {phase === 2 && (
+            <>
+              <PasswordFields idPrefix="signup" register={register} value={watch('password')} confirm={watch('confirm')} attempted={attempted} invalid={{ password: Boolean(errors.password), confirm: Boolean(errors.confirm) }} />
+              <TermsField {...terms.field} error={terms.serverError ?? (attempted ? errors.acceptedTermsVersion?.message : undefined)} />
+            </>
+          )}
+        </PhaseFields>
+        <PhaseActions onBack={phase > 0 ? phases.back : undefined} pending={sendCode.isPending} isLast={phases.isLast} error={serverErrorFor(sendCode.error, 'general')} />
+        {phases.problems}
+      </form>
   );
 };
 
@@ -428,9 +431,12 @@ const OrganizationSignup = () => {
     formState: { errors },
   } = form;
 
+  const [confirmingLimit, setConfirmingLimit] = useState<number | null>(null);
+  const [confirmedLimit, setConfirmedLimit] = useState<number | null>(null);
+  // Vai o limite confirmado: o campo ainda aceita digitação com o aviso aberto ou o código sendo enviado.
   const payload = () => {
     const { confirm: _confirm, ...values } = getValues();
-    return { ...values, classLimit: Number(values.classLimit) };
+    return { ...values, classLimit: confirmedLimit ?? Number(values.classLimit) };
   };
   // Se o servidor recusar o nome ou o e-mail, a pessoa volta para a fase dele, com o erro no campo.
   const requestCode = () =>
@@ -442,7 +448,14 @@ const OrganizationSignup = () => {
         else if (serverErrorFor(error, 'email')) phases.setPhase(1);
       },
     });
-  const phases = usePhases(form, ORG_PHASES, ORG_LABELS, requestCode);
+  // O limite de turmas é confirmado ao sair da primeira etapa; voltar sem mudar o número não pergunta de novo.
+  const phases = usePhases(form, ORG_PHASES, ORG_LABELS, requestCode, (phase) => {
+    if (phase !== 0) return false;
+    const limit = Number(getValues('classLimit'));
+    if (limit === confirmedLimit) return false;
+    setConfirmingLimit(limit);
+    return true;
+  });
   const total = ORG_PHASES.length + 1;
   const terms = useTermsAcceptance(form.control, [sendCode, signup]);
   // O aceite recusado volta para a última fase, com a caixa desmarcada.
@@ -483,6 +496,7 @@ const OrganizationSignup = () => {
 
   const { phase, current, attempted } = phases;
   return (
+    <>
     <form onSubmit={phases.next} noValidate>
       <PhaseIntro step={phase + 1} total={total} label={current.label} intro={current.intro} />
       <PhaseFields>
@@ -524,6 +538,19 @@ const OrganizationSignup = () => {
       <PhaseActions onBack={phase > 0 ? phases.back : undefined} pending={sendCode.isPending} isLast={phases.isLast} error={serverErrorFor(sendCode.error, 'general')} />
       {phases.problems}
     </form>
+      {confirmingLimit !== null && (
+        <ClassLimitConfirmDialog
+          limit={confirmingLimit}
+          onConfirm={() => {
+            setValue('classLimit', String(confirmingLimit), { shouldValidate: true });
+            setConfirmedLimit(confirmingLimit);
+            setConfirmingLimit(null);
+            phases.setPhase(1);
+          }}
+          onClose={() => setConfirmingLimit(null)}
+        />
+      )}
+    </>
   );
 };
 
