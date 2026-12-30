@@ -7,13 +7,13 @@ import { Tag } from '@/components/ui/tag';
 import { Modal } from '@/components/ui/modal';
 import { Stepper } from '@/components/ui/stepper';
 import { formatShortDate } from '@/domain/calendar';
-import { freeSlots, maxTeams } from '@/domain/disciplineRules';
+import { maxTeams } from '@/domain/disciplineRules';
 import { rankDisciplines, type DisciplineMatch } from '@/domain/matching';
 import type { Demand, Project, SemesterCalendar } from '@/domain/types';
 import { DisciplineForm } from '@/features/disciplines/components/disciplineForm';
 import { useCreateDiscipline } from '@/features/disciplines/useDisciplines';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
-import { LEVEL_COPY, slotsLabel } from '@/features/disciplines/utils/disciplinePresentation';
+import { LEVEL_COPY, projectsLabel } from '@/features/disciplines/utils/disciplinePresentation';
 import { useAdoptDemand } from '@/features/projects/shared/hooks/useAdoptDemand';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
@@ -23,7 +23,7 @@ import { WarningNote } from '@/components/ui/warningNote';
 
 const DEFAULT_TEAMS = 2;
 
-const canReceive = (match: DisciplineMatch<DisciplineWithUsage>) => freeSlots(match.discipline) > 0 && !match.aboveLevel;
+const canReceive = (match: DisciplineMatch<DisciplineWithUsage>) => !match.aboveLevel;
 
 interface DisciplineOptionProps {
   match: DisciplineMatch<DisciplineWithUsage>;
@@ -35,25 +35,25 @@ interface DisciplineOptionProps {
 
 const DisciplineOption = ({ match, demand, selected, name, onSelect }: DisciplineOptionProps) => {
   const { discipline } = match;
-  // Turma sem vaga ou abaixo do nível pedido não pode receber (regra 4 e RN-03).
-  const full = !canReceive(match);
+  // Turma abaixo do nível pedido não pode receber (RN-03).
+  const blocked = !canReceive(match);
   return (
     <label
       className={cn(
         'flex items-start gap-3 rounded-md border px-3.5 py-3 transition-colors duration-100',
-        full ? 'cursor-not-allowed border-line opacity-50' : 'cursor-pointer',
-        selected ? 'border-accent bg-accent-soft' : !full && 'border-line hover:border-line-strong',
+        blocked ? 'cursor-not-allowed border-line opacity-50' : 'cursor-pointer',
+        selected ? 'border-accent bg-accent-soft' : !blocked && 'border-line hover:border-line-strong',
       )}
     >
-      <input type="radio" name={name} checked={selected} disabled={full} onChange={onSelect} className="mt-1 accent-accent" />
+      <input type="radio" name={name} checked={selected} disabled={blocked} onChange={onSelect} className="mt-1 accent-accent" />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-body font-medium text-ink">{discipline.name}</span>
-          {!full && !match.fits && <Tag tone="caution">Não combina</Tag>}
+          {!blocked && !match.fits && <Tag tone="caution">Não combina</Tag>}
         </span>
         <span className="mt-0.5 block text-small text-ink-2">
           Cobre {match.covered.length} de {demand.skills.length} competências ·{' '}
-          {match.aboveLevel ? `Acima do ${LEVEL_COPY[discipline.level].label.toLowerCase()}` : slotsLabel(discipline)}
+          {match.aboveLevel ? `Acima do ${LEVEL_COPY[discipline.level].label.toLowerCase()}` : projectsLabel(discipline)}
         </span>
       </span>
     </label>
@@ -66,7 +66,7 @@ const WhatHappensNext = ({ demand, calendar }: { demand: Demand; calendar: Semes
     <p className="text-small font-medium text-ink">Depois de confirmar</p>
     <ol className="mt-2 list-decimal space-y-1 pl-4 text-small text-ink-2">
       <li>O projeto é criado com o plano já escrito para você revisar.</li>
-      <li>{demand.organization.name} recebe o aviso e o contato do ponto focal aparece no projeto.</li>
+      <li>{demand.organization.name} vê o projeto no portal dela e o contato do ponto focal aparece no projeto.</li>
       <li>Você tem até {formatShortDate(calendar.linkDeadline)} para registrar no SIGAA. Até lá, pode desistir.</li>
     </ol>
   </div>
@@ -141,7 +141,7 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
       >
         <DisciplineForm
           formId={formId}
-          defaultValues={{ name: '', code: '', level: demand.level, students: 40, teamSize: 5, projectSlots: 2, skills: demand.skills }}
+          defaultValues={{ name: '', code: '', level: demand.level, students: 40, teamSize: 5, skills: demand.skills }}
           onSubmit={(values) =>
             createDiscipline.mutate(values, {
               onSuccess: (discipline) => {
@@ -196,7 +196,7 @@ export const AdoptDemandModal = ({ demand, disciplines, calendar, initialDiscipl
           ))}
         </div>
         {!firstAvailable && (
-          <p className="mt-2.5 text-small text-caution">Nenhuma turma pode receber esta demanda: estão sem vaga ou abaixo do nível pedido. Ajuste uma disciplina ou cadastre outra.</p>
+          <p className="mt-2.5 text-small text-caution">Nenhuma turma pode receber esta demanda: estão abaixo do nível pedido. Ajuste uma disciplina ou cadastre outra.</p>
         )}
         <Button size="sm" className="mt-3" onClick={() => setCreating(true)}>
           <PlusIcon size={16} />

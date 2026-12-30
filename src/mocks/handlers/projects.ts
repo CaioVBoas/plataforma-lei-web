@@ -1,12 +1,13 @@
 import { daysBetween, isLinkWindowOpen } from '@/domain/calendar';
-import { freeSlots, maxTeams } from '@/domain/disciplineRules';
+import { maxTeams } from '@/domain/disciplineRules';
 import { isAboveLevel } from '@/domain/matching';
-import { isMyReservation } from '@/domain/reservation';
 import { buildMilestones, canWithdraw, emptyPlanSections, isPlanLocked, nextMilestone } from '@/domain/projectLifecycle';
 import type { Project } from '@/domain/types';
 import type { AdoptDemandInput, CompleteMilestoneInput, UpdatePlanSectionInput } from '@/features/projects/shared/types';
 import { db, findOrThrow, RuleError } from '../db';
 import { generatePlan, generateWorkload } from '../seed/plans';
+import { syncDemandStatus } from './departure';
+import { projectsOfDemand } from './demandView';
 import { withUsage } from './disciplines';
 
 const NOT_FOUND = 'Projeto não encontrado.';
@@ -15,19 +16,16 @@ export const listProjects = (): Project[] => db.projects;
 
 export const getProject = (id: string) => findOrThrow(db.projects, id, NOT_FOUND);
 
-/** Levar uma demanda reservada para a disciplina: as regras 1, 3, 4 e 5 do docs/fluxos.md são checadas aqui. */
+/** Levar uma demanda livre para a disciplina: as regras 1, 3, 4 e 5 do docs/fluxos.md são checadas aqui. */
 export const adoptDemand = ({ demandId, disciplineId, teams }: AdoptDemandInput): Project => {
   const demand = findOrThrow(db.demands, demandId, 'Demanda não encontrada.');
   const discipline = withUsage(findOrThrow(db.disciplines, disciplineId, 'Disciplina não encontrada.'));
 
-  if (!isMyReservation(demand)) throw new RuleError('Reserve a demanda antes de levar para uma disciplina.');
+  if (demand.status !== 'open') throw new RuleError('Outro docente já levou esta demanda para uma disciplina.');
   if (!discipline.isCurrent) throw new RuleError(`Só disciplinas de ${db.calendar.id} recebem demandas.`);
   // Cobertura abaixo da metade não bloqueia (regra 9): a tela avisa e o docente confirma. Só a altura do curso impede.
   if (isAboveLevel(demand, discipline)) {
     throw new RuleError(`Esta demanda pede mais do que a altura do curso de ${discipline.name}. Se a turma dá conta, ajuste a disciplina.`);
-  }
-  if (freeSlots(discipline) === 0) {
-    throw new RuleError(`${discipline.name} não tem vaga. Aumente as vagas da disciplina ou escolha outra.`);
   }
   if (!isLinkWindowOpen(db.calendar)) throw new RuleError('O prazo para levar demandas para disciplinas deste semestre terminou.');
   if (teams < 1 || teams > maxTeams(discipline)) {
@@ -36,8 +34,11 @@ export const adoptDemand = ({ demandId, disciplineId, teams }: AdoptDemandInput)
 
   const { contact } = findOrThrow(db.organizations, demand.organization.id, 'Organização não encontrada.');
   const plan = generatePlan(demand.id);
+  // A demanda pode voltar a virar projeto no mesmo semestre: o segundo ganha um número no fim.
+  const baseId = `${demand.id}-${db.calendar.id.replace('.', '-')}`;
+  const id = db.projects.some((project) => project.id === baseId) ? `${baseId}-${projectsOfDemand(demand.id).length + 1}` : baseId;
   const project: Project = {
-    id: `${demand.id}-${db.calendar.id.replace('.', '-')}`,
+    id,
     demandId: demand.id,
     title: plan[0]?.text || demand.title,
     organization: demand.organization,
@@ -52,22 +53,18 @@ export const adoptDemand = ({ demandId, disciplineId, teams }: AdoptDemandInput)
     workload: generateWorkload(demand.id),
   };
 
-  demand.status = 'in-project';
-  demand.reservation = undefined;
   db.projects.unshift(project);
+  syncDemandStatus(demand.id);
+  demand.watching = false;
   return project;
 };
 
-/** Regra 7: desistir só antes do registro no SIGAA, e a demanda volta para o cardápio. */
+/** Regra 7: desistir só antes do registro no SIGAA. Sem outro projeto em aberto, a demanda volta ao cardápio. */
 export const withdrawProject = (id: string) => {
   const project = getProject(id);
   if (!canWithdraw(project)) throw new RuleError('Depois do registro no SIGAA não é possível desistir pela plataforma.');
-  const demand = db.demands.find((candidate) => candidate.id === project.demandId);
-  if (demand) {
-    demand.status = 'open';
-    demand.reservation = undefined;
-  }
   db.projects = db.projects.filter((candidate) => candidate.id !== id);
+  syncDemandStatus(project.demandId);
 };
 
 export const updatePlanSection = ({ projectId, sectionIndex, text }: UpdatePlanSectionInput): Project => {
@@ -120,5 +117,6 @@ export const completeMilestone = ({ projectId, milestoneId, doneAt = db.calendar
 
   next.doneAt = doneAt;
   if (note?.trim()) next.note = note.trim();
+  if (milestoneId === 'closing') syncDemandStatus(project.demandId);
   return project;
 };

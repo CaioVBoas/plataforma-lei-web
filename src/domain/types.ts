@@ -105,16 +105,8 @@ export interface DemandInvitation {
   sentAt: IsoDate;
 }
 
-/** Aberta no cardápio, guardada por um docente enquanto ele decide, ou já em projeto. */
-export type DemandStatus = 'open' | 'reserved' | 'in-project';
-
-export interface Reservation {
-  teacherName: string;
-  /** Calculado pelo backend a partir de quem pergunta. */
-  mine: boolean;
-  /** Último dia da reserva. No dia seguinte a demanda volta ao cardápio. */
-  until: IsoDate;
-}
+/** Aberta no cardápio ou já em projeto de uma turma. */
+export type DemandStatus = 'open' | 'in-project';
 
 /** Solução parecida que já existe, para a turma não começar do zero. */
 export interface Reference {
@@ -142,8 +134,7 @@ export interface Demand {
   offers: string[];
   publishedAt: IsoDate;
   status: DemandStatus;
-  reservation?: Reservation;
-  /** O docente pediu aviso caso a reserva de outra pessoa acabe. */
+  /** O docente pediu aviso para quando a demanda voltar ao cardápio. */
   watching: boolean;
   references: Reference[];
   questions: DemandQuestion[];
@@ -168,8 +159,6 @@ export interface Discipline {
   teamSize: number;
   /** Quem divide a disciplina com o docente. Todos veem e editam os projetos dela. */
   coTeachers: CoTeacher[];
-  /** Quantos projetos a turma comporta ao mesmo tempo. */
-  projectSlots: number;
   /** O que a disciplina trabalha. É a base da compatibilidade com as demandas. */
   skills: string[];
 }
@@ -242,6 +231,8 @@ export interface OrgAccount {
   phone: string;
   /** Já abriu ou dispensou o Como funciona: o convite some do Início. */
   tutorialSeen?: boolean;
+  /** Já disse com quantas turmas quer trabalhar. O número não volta para a tela. */
+  classLimitDefined: boolean;
 }
 
 /**

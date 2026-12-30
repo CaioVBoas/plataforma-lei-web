@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/feedback/toastContext';
 import { Button } from '@/components/ui/button';
-import { textLinkClassName } from '@/components/ui/buttonStyles';
+import { ContactEmail } from '@/components/ui/contactEmail';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { UndoIcon } from '@/components/ui/icons';
 import { Monogram } from '@/components/ui/monogram';
 import { SideCard, SideFact } from '@/components/ui/sideCard';
 import { Stepper } from '@/components/ui/stepper';
+import { hasLeft } from '@/domain/deletedAccount';
 import { maxTeams } from '@/domain/disciplineRules';
 import { canWithdraw, projectStage } from '@/domain/projectLifecycle';
 import type { Project } from '@/domain/types';
@@ -21,11 +22,12 @@ const WithdrawModal = ({ project, onClose }: { project: Project; onClose: () => 
   const navigate = useNavigate();
   const toast = useToast();
   const withdraw = useWithdrawProject();
+  const organizationLeft = hasLeft(project.contact.focalName);
 
   const confirm = () =>
     withdraw.mutate(project.id, {
       onSuccess: () => {
-        toast.show('Você desistiu do projeto. A demanda voltou para o cardápio.');
+        toast.show(organizationLeft ? 'Você desistiu do projeto.' : 'Você desistiu do projeto. A demanda voltou para o cardápio.');
         navigate(paths.projects, { replace: true });
       },
     });
@@ -34,7 +36,11 @@ const WithdrawModal = ({ project, onClose }: { project: Project; onClose: () => 
     <ConfirmDialog
       icon={<UndoIcon size={26} />}
       title="Desistir deste projeto?"
-      description={`A demanda volta para o cardápio e ${project.organization.name} recebe o aviso. O plano e as anotações deste projeto são apagados.`}
+      description={
+        organizationLeft
+          ? `${project.organization.name} saiu da plataforma, então a demanda não volta para o cardápio. O plano e as anotações deste projeto são apagados.`
+          : `A demanda volta para o cardápio e ${project.organization.name} deixa de ver o projeto no portal dela. O plano e as anotações deste projeto são apagados.`
+      }
       confirmLabel="Sim, desistir"
       confirmIcon={<UndoIcon size={20} />}
       cancelLabel="Não, continuar"
@@ -97,7 +103,10 @@ const TeamCard = ({ project }: { project: Project }) => {
             <UndoIcon size={16} />
             Desistir do projeto
           </Button>
-          <p className="mt-1 text-caption text-ink-3">Possível até o registro no SIGAA. A demanda volta para o cardápio.</p>
+          <p className="mt-1 text-caption text-ink-3">
+            Possível até o registro no SIGAA.{' '}
+            {hasLeft(project.contact.focalName) ? 'A demanda não volta para o cardápio.' : 'A demanda volta para o cardápio.'}
+          </p>
         </div>
       )}
 
@@ -123,14 +132,12 @@ const ContactCard = ({ project }: { project: Project }) => {
       <dl>
         <SideFact label="Ponto focal">
           {contact.focalName}
-          <span className="block text-small text-ink-2">{contact.focalRole}</span>
+          {contact.focalRole && <span className="block text-small text-ink-2">{contact.focalRole}</span>}
         </SideFact>
         <SideFact label="E-mail">
-          <a href={`mailto:${contact.email}`} className={textLinkClassName}>
-            {contact.email}
-          </a>
+          <ContactEmail email={contact.email} name={contact.focalName} />
         </SideFact>
-        <SideFact label="Canal preferido">{contact.channel}</SideFact>
+        {contact.channel && <SideFact label="Canal preferido">{contact.channel}</SideFact>}
         {data && <SideFact label="Reuniões">{data.organization.meetingCadence}</SideFact>}
         {data && <SideFact label="Visita da turma">{data.organization.onSiteVisit}</SideFact>}
       </dl>

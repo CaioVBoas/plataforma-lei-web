@@ -36,7 +36,6 @@ const ICONS = {
   User: 'user',
   Sidebar: 'sidebar',
   ArrowRight: 'arrow-right',
-  Bookmark: 'bookmark',
   Mail: 'letter',
   Users: 'users-group-rounded',
   Chat: 'chat-round-dots',

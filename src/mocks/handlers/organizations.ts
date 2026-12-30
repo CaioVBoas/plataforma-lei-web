@@ -1,7 +1,7 @@
 import type { OrganizationDetail, OrganizationSummary } from '@/features/organizations/types';
 import { db, findOrThrow } from '../db';
 
-/** Demandas no cardápio, livres ou reservadas. */
+/** Demandas no cardápio. */
 const openDemandsOf = (organizationId: string) =>
   db.demands.filter((demand) => demand.organization.id === organizationId && demand.status !== 'in-project');
 
