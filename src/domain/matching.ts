@@ -60,11 +60,11 @@ const suggestedOrder = ({ suggestion, fits }: DisciplineMatch) => (suggestion &&
 
 const isWeak = ({ suggestion }: DisciplineMatch) => suggestion?.strength === 'weak';
 
-/** A turma da sugestão forte ou boa, as que combinam (a fraca por último) e, sem nenhuma, a da fraca. */
+/** A turma da sugestão forte ou boa, as que combinam (a fraca por último) e, sem nenhuma, a da fraca ou a sem veredito. */
 const classOrder = (match: DisciplineMatch) => {
   if (suggestedOrder(match) > 0) return 3;
   if (match.fits) return isWeak(match) ? 1 : 2;
-  return isWeak(match) && !match.aboveLevel ? 0 : -1;
+  return (isWeak(match) || match.noVerdict) && !match.aboveLevel ? 0 : -1;
 };
 
 /**

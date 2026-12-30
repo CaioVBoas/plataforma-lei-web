@@ -97,7 +97,7 @@ Levantamento do que a plataforma faz hoje, do que foi verificado e do que ainda 
 
 | # | Requisito | Status |
 | --- | --- | --- |
-| RF29 | Cadastrar, editar e remover turma (remover só sem proposta nem projeto, em qualquer estado), com o formulário em blocos e o resumo de equipes | Pronto: integrado à API (PLEI-41) e conferido no navegador; o código da turma passou a ser obrigatório |
+| RF29 | Cadastrar, editar e remover turma (remover só sem proposta nem projeto, em qualquer estado), com o formulário em blocos e o resumo de equipes | Pronto: integrado à API (PLEI-41) e conferido no navegador; a turma nova sai de uma cadeira aprovada, com estudantes e datas próprias (PLEI-79) |
 | RF30 | Lista com projetos em curso e demandas compatíveis; abas do semestre atual e anteriores | Pronto |
 | RF31 | Detalhe com projetos da turma, demandas que combinam e formulário de competências | Pronto |
 | RF31a | Turma com mais de um docente, convidado pelo e-mail institucional; projeto mostra a coordenação compartilhada (F7) | Parcial: integrado à API (PLEI-41), que só aceita colega que já tem conta de docente; sem e-mail enviado |

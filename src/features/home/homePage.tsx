@@ -96,7 +96,10 @@ const inviteText = (count: number) =>
 
 const semesterLine = (calendar: SemesterCalendar, disciplines: DisciplineWithUsage[]) => {
   const week = semesterWeek(calendar);
-  const base = `Semana ${week.current}${week.total ? ` de ${week.total}` : ''} do semestre ${calendar.id}.`;
+  const base =
+    calendar.today < calendar.startsAt
+      ? `O semestre ${calendar.id} começa em ${formatShortDate(calendar.startsAt)}.`
+      : `Semana ${week.current}${week.total ? ` de ${week.total}` : ''} do semestre ${calendar.id}.`;
   if (disciplines.length === 0) return `${base} Cadastre suas turmas para começar.`;
   const deadlines = disciplines.flatMap((discipline) => (discipline.dates && isLinkWindowOpen(discipline, calendar.today) ? [discipline.dates.linkDeadline] : [])).sort();
   if (deadlines.length === 0) return base;
