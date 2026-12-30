@@ -431,9 +431,12 @@ const OrganizationSignup = () => {
     formState: { errors },
   } = form;
 
+  const [confirmingLimit, setConfirmingLimit] = useState<number | null>(null);
+  const [confirmedLimit, setConfirmedLimit] = useState<number | null>(null);
+  // Vai o limite confirmado: o campo ainda aceita digitação com o aviso aberto ou o código sendo enviado.
   const payload = () => {
     const { confirm: _confirm, ...values } = getValues();
-    return { ...values, classLimit: Number(values.classLimit) };
+    return { ...values, classLimit: confirmedLimit ?? Number(values.classLimit) };
   };
   // Se o servidor recusar o nome ou o e-mail, a pessoa volta para a fase dele, com o erro no campo.
   const requestCode = () =>
@@ -446,8 +449,6 @@ const OrganizationSignup = () => {
       },
     });
   // O limite de turmas é confirmado ao sair da primeira etapa; voltar sem mudar o número não pergunta de novo.
-  const [confirmingLimit, setConfirmingLimit] = useState<number | null>(null);
-  const [confirmedLimit, setConfirmedLimit] = useState<number | null>(null);
   const phases = usePhases(form, ORG_PHASES, ORG_LABELS, requestCode, (phase) => {
     if (phase !== 0) return false;
     const limit = Number(getValues('classLimit'));
@@ -541,6 +542,7 @@ const OrganizationSignup = () => {
         <ClassLimitConfirmDialog
           limit={confirmingLimit}
           onConfirm={() => {
+            setValue('classLimit', String(confirmingLimit), { shouldValidate: true });
             setConfirmedLimit(confirmingLimit);
             setConfirmingLimit(null);
             phases.setPhase(1);
