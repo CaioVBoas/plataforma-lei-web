@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom';
-import { BellIcon, BookmarkIcon, ChatIcon, FolderIcon, MailIcon, UsersIcon } from '@/components/ui/icons';
+import { BellIcon, ChatIcon, FolderIcon, MailIcon, UsersIcon } from '@/components/ui/icons';
 import { Tag } from '@/components/ui/tag';
 import { cn } from '@/utils/cn';
 import type { NotificationKind, PortalNotification } from './buildNotifications';
 
 const KIND_ICON: Record<NotificationKind, typeof BellIcon> = {
   invitation: MailIcon,
-  reservation: BookmarkIcon,
   milestone: FolderIcon,
   released: BellIcon,
   answer: ChatIcon,
+  proposal: UsersIcon,
   question: ChatIcon,
   review: MailIcon,
   project: UsersIcon,

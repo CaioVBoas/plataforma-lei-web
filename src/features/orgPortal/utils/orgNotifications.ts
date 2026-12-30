@@ -12,9 +12,9 @@ import { ORG_FACING_MILESTONES, ORG_MILESTONE_COPY } from './orgPresentation';
 const MILESTONE_NOTICE_DAYS = 14;
 
 /**
- * Os avisos da organização saem do que ela já tem: perguntas de docentes sem
- * resposta e ajustes pedidos pelo L.E.I. pedem decisão; reserva, projeto novo
- * e etapa chegando são novidades.
+ * Os avisos da organização saem do que ela já tem: turmas esperando resposta,
+ * perguntas de docentes e ajustes pedidos pelo L.E.I. pedem decisão; etapa
+ * chegando é novidade.
  */
 export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: OrgProjectSummary[], today: IsoDate): PortalNotification[] => {
   const questions = demands
@@ -30,6 +30,19 @@ export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: Org
       to: paths.orgDemand(demand.id, 'perguntas'),
     }));
 
+  const proposals = demands.flatMap((demand) =>
+    demand.proposals.map<PortalNotification>((proposal) => ({
+      id: `proposal-${proposal.id}`,
+      kind: 'proposal',
+      actionable: true,
+      tone: 'accent',
+      label: `Pedido em ${formatShortDate(proposal.createdAt)}`,
+      title: 'Uma turma espera a resposta de vocês',
+      context: `${demand.title} · ${proposal.disciplineName}`,
+      to: paths.orgDemand(demand.id),
+    })),
+  );
+
   const reviews = demands
     .filter((demand) => demand.stage === 'needs-changes')
     .map<PortalNotification>((demand) => ({
@@ -39,19 +52,6 @@ export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: Org
       tone: 'caution',
       label: `Pedido em ${formatShortDate(demand.review?.at ?? demand.date)}`,
       title: 'O L.E.I. pediu um ajuste',
-      context: demand.title,
-      to: paths.orgDemand(demand.id),
-    }));
-
-  const reservations = demands
-    .filter((demand) => demand.stage === 'reserved' && demand.reservation)
-    .map<PortalNotification>((demand) => ({
-      id: `reservation-${demand.id}`,
-      kind: 'reservation',
-      actionable: false,
-      tone: 'accent',
-      label: `Até ${formatShortDate(demand.reservation?.until ?? today)}`,
-      title: `${demand.reservation?.teacherName} está avaliando sua demanda`,
       context: demand.title,
       to: paths.orgDemand(demand.id),
     }));
@@ -73,5 +73,5 @@ export const buildOrgNotifications = (demands: OrgDemandSummary[], projects: Org
     ];
   });
 
-  return [...reviews, ...questions, ...reservations, ...milestones];
+  return [...proposals, ...reviews, ...questions, ...milestones];
 };

@@ -65,7 +65,10 @@ export const ConfirmDialog = ({
   <Modal
     title={title}
     description={description}
-    onClose={onClose}
+    // Com a ação em andamento, fechar não a desfaria: Esc, fundo e o "não" esperam a resposta.
+    onClose={() => {
+      if (!pending) onClose();
+    }}
     icon={<DialogIcon tone={tone}>{icon}</DialogIcon>}
     footer={
       <div className="w-full">
@@ -76,7 +79,7 @@ export const ConfirmDialog = ({
           </p>
         )}
         <DialogActions>
-          <Button variant="secondary" size="xl" fullWidth onClick={onClose}>
+          <Button variant="secondary" size="xl" fullWidth disabled={pending} onClick={onClose}>
             <CloseIcon size={20} />
             {cancelLabel}
           </Button>

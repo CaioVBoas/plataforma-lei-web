@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent,
 import { useToast } from '@/components/feedback/toastContext';
 import { Button } from '@/components/ui/button';
 import { DoubleCheckIcon, SendIcon, UndoIcon } from '@/components/ui/icons';
+import { hasLeft } from '@/domain/deletedAccount';
 import { conversationOf, isAnswered } from '@/domain/questions';
 import { SUBMISSION_LIMITS } from '@/domain/submission';
 import type { Demand, DemandQuestion, IsoDate, QuestionReply } from '@/domain/types';
@@ -103,7 +104,11 @@ const Composer = ({ demandId, question }: { demandId: string; question: DemandQu
     answer.mutate(
       { demandId, questionId: question.id, text: sent },
       {
-        onSuccess: () => toast.show(`Resposta enviada. ${question.teacherName.split(' ')[0]} e os próximos docentes já veem na demanda.`),
+        onSuccess: () => toast.show(
+          hasLeft(question.teacherName)
+            ? 'Resposta enviada. Os próximos docentes já veem na demanda.'
+            : `Resposta enviada. ${question.teacherName.split(' ')[0]} e os próximos docentes já veem na demanda.`,
+        ),
         onError: () => setText((current) => current || sent),
       },
     );
@@ -175,7 +180,7 @@ interface QuestionsInboxProps {
  * vale para todos: fica na demanda, e o próximo docente já vê.
  */
 export const QuestionsInbox = ({ demand, questions = demand.questions, header }: QuestionsInboxProps) => {
-  const canAnswer = demand.status !== 'in-project';
+  const canAnswer = demand.status === 'open';
   const waiting = questions.filter((question) => !isAnswered(question));
   const [replyId, setReplyId] = useState<string | undefined>();
   // A escolhida; senão a mais antiga sem resposta; senão a pergunta mais recente.
@@ -223,7 +228,7 @@ export const QuestionsInbox = ({ demand, questions = demand.questions, header }:
       ) : (
         <p className="flex items-center gap-2 border-t border-line bg-surface px-4 py-3 text-small text-ink-2">
           <DoubleCheckIcon size={20} className="shrink-0 text-brand" />
-          {canAnswer ? 'Nenhuma pergunta para responder.' : 'A demanda virou projeto. Agora a conversa é direto com o docente, pelo contato do projeto.'}
+          {canAnswer ? 'Nenhuma pergunta para responder.' : 'A demanda está fora do cardápio e não recebe respostas. Com turma aceita, falem direto com o docente.'}
         </p>
       )}
     </section>

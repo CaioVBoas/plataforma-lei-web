@@ -3,9 +3,11 @@ import type {
   Milestone,
   MilestoneId,
   OutcomeAdoption,
+  Party,
   PlanSection,
   Project,
   ProjectOutcome,
+  ProposalStage,
   WorkloadRow,
 } from '@/domain/types';
 import type { OrgProjectDetail } from '@/features/orgPortal/types';
@@ -15,7 +17,7 @@ import type { OrgProjectDetail } from '@/features/orgPortal/types';
  * numéricos e a adoção usa snake_case, então tudo passa por aqui antes de
  * chegar às telas, que trabalham com ids em texto e a adoção em kebab-case.
  */
-type ApiAdoption = 'in_use' | 'partial' | 'not_used';
+export type ApiAdoption = 'in_use' | 'partial' | 'not_used';
 
 interface ApiMilestone {
   step: MilestoneId;
@@ -24,7 +26,17 @@ interface ApiMilestone {
   note?: string | null;
 }
 
-export interface ApiProject {
+interface ApiProposalState {
+  stage: ProposalStage;
+  message?: string | null;
+  endedBy?: Party | null;
+  endReason?: string | null;
+  deliveryConfirmedAt?: string | null;
+  deliveryComment?: string | null;
+}
+
+export interface ApiProject extends ApiProposalState {
+  organizationDeparted?: boolean;
   id: number;
   demandId: number;
   title: string;
@@ -40,10 +52,11 @@ export interface ApiProject {
   workloads: WorkloadRow[];
 }
 
-export interface ApiOrgProject {
+export interface ApiOrgProject extends ApiProposalState {
   id: number;
   title: string;
   teams: number;
+  createdAt: string;
   outcomeSummary: string | null;
   outcomeAdoption: ApiAdoption | null;
   milestones: ApiMilestone[];
@@ -53,7 +66,7 @@ export interface ApiOrgProject {
   demand: { id: number; title: string };
 }
 
-const ADOPTION_FROM_API: Record<ApiAdoption, OutcomeAdoption> = {
+export const ADOPTION_FROM_API: Record<ApiAdoption, OutcomeAdoption> = {
   in_use: 'in-use',
   partial: 'partial',
   not_used: 'not-used',
@@ -83,6 +96,15 @@ export const outcomeToApi = (outcome: ProjectOutcome) => ({
   adoption: ADOPTION_TO_API[outcome.adoption],
 });
 
+const proposalState = ({ stage, message, endedBy, endReason, deliveryConfirmedAt, deliveryComment }: ApiProposalState) => ({
+  stage,
+  ...(message && { message }),
+  ...(endedBy && { endedBy }),
+  ...(endReason && { endReason }),
+  ...(deliveryConfirmedAt && { deliveryConfirmedAt: toIsoDate(deliveryConfirmedAt) }),
+  ...(deliveryComment && { deliveryComment }),
+});
+
 export const projectFromApi = (project: ApiProject): Project => {
   const plan: PlanSection[] = [...project.proposalSections]
     .sort((a, b) => a.order - b.order)
@@ -100,6 +122,8 @@ export const projectFromApi = (project: ApiProject): Project => {
     semester: project.course.semester,
     teams: project.teams,
     createdAt: toIsoDate(project.createdAt),
+    ...proposalState(project),
+    ...(project.organizationDeparted && { organizationDeparted: true }),
     milestones: project.milestones.map(toMilestone),
     plan,
     workload: project.workloads.map(({ activity, hours, participants }) => ({ activity, hours, participants })),
@@ -117,6 +141,8 @@ export const orgProjectFromApi = (project: ApiOrgProject): OrgProjectDetail => {
     disciplineName: project.course.name,
     semester: project.course.semester,
     teams: project.teams,
+    createdAt: toIsoDate(project.createdAt),
+    ...proposalState(project),
     teacherName: project.professor.name,
     teacherEmail: project.professor.email,
     ...(project.professor.phone && { teacherPhone: project.professor.phone }),
