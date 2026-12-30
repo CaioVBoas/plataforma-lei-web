@@ -9,7 +9,7 @@ import { useSkillCatalog } from '../useDisciplines';
 import { disciplineSchema, type DisciplineFormValues } from '../disciplineSchema';
 import { LEVEL_COPY } from '../utils/disciplinePresentation';
 
-const EMPTY_DISCIPLINE: DisciplineFormValues = { name: '', code: '', level: 'intermediate', students: 40, teamSize: 5, projectSlots: 2, skills: [] };
+const EMPTY_DISCIPLINE: DisciplineFormValues = { name: '', code: '', level: 'intermediate', students: 40, teamSize: 5, skills: [] };
 
 const LEVELS: CourseLevel[] = ['intro', 'intermediate', 'advanced'];
 
@@ -57,7 +57,7 @@ export const DisciplineForm = ({ formId, defaultValues = EMPTY_DISCIPLINE, onSub
     formState: { errors },
   } = useForm<DisciplineFormValues>({ resolver: zodResolver(disciplineSchema), defaultValues });
 
-  const [students, teamSize, projectSlots, skills] = useWatch({ control, name: ['students', 'teamSize', 'projectSlots', 'skills'] });
+  const [students, teamSize, skills] = useWatch({ control, name: ['students', 'teamSize', 'skills'] });
   const teams = students > 0 && teamSize > 0 ? Math.max(1, Math.floor(students / teamSize)) : 0;
 
   return (
@@ -73,22 +73,18 @@ export const DisciplineForm = ({ formId, defaultValues = EMPTY_DISCIPLINE, onSub
         </div>
       </FormGroup>
 
-      <FormGroup title="Tamanho da turma" hint="Define quantas equipes e projetos a turma comporta no semestre.">
-        <div className="grid grid-cols-3 gap-3">
+      <FormGroup title="Tamanho da turma" hint="Define quantas equipes a turma forma.">
+        <div className="grid grid-cols-2 gap-3">
           <Field label="Estudantes" htmlFor={`${formId}-students`} error={errors.students?.message}>
             <Input id={`${formId}-students`} type="number" min={1} inputMode="numeric" {...register('students', { valueAsNumber: true })} />
           </Field>
           <Field label="Por equipe" htmlFor={`${formId}-team`} error={errors.teamSize?.message}>
             <Input id={`${formId}-team`} type="number" min={1} inputMode="numeric" {...register('teamSize', { valueAsNumber: true })} />
           </Field>
-          <Field label="Projetos" htmlFor={`${formId}-slots`} error={errors.projectSlots?.message}>
-            <Input id={`${formId}-slots`} type="number" min={1} inputMode="numeric" {...register('projectSlots', { valueAsNumber: true })} />
-          </Field>
         </div>
         {teams > 0 && (
           <p aria-live="polite" className="mt-3 rounded-md border border-fact-line bg-fact px-3.5 py-2.5 text-small text-ink-2">
-            <span className="font-semibold text-brand-strong">{teams === 1 ? '1 equipe' : `${teams} equipes`}</span> de até {teamSize} pessoas, para até{' '}
-            <span className="font-semibold text-brand-strong">{projectSlots === 1 ? '1 projeto' : `${projectSlots || 0} projetos`}</span> neste semestre.
+            <span className="font-semibold text-brand-strong">{teams === 1 ? '1 equipe' : `${teams} equipes`}</span> de até {teamSize} pessoas.
           </p>
         )}
       </FormGroup>

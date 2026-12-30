@@ -25,6 +25,7 @@ const OrganizationPage = lazyPage(() => import('@/features/organizations/organiz
 const NotificationsPage = lazyPage(() => import('@/features/notifications/notificationsPage'), 'NotificationsPage');
 const AccountPage = lazyPage(() => import('@/features/account/accountPage'), 'AccountPage');
 
+const ClassLimitGate = lazyPage(() => import('@/features/orgPortal/classLimitGate'), 'ClassLimitGate');
 const OrgHomePage = lazyPage(() => import('@/features/orgPortal/orgHomePage'), 'OrgHomePage');
 const OrgDemandsPage = lazyPage(() => import('@/features/orgPortal/orgDemandsPage'), 'OrgDemandsPage');
 const OrgDemandPage = lazyPage(() => import('@/features/orgPortal/orgDemandPage'), 'OrgDemandPage');
@@ -62,18 +63,20 @@ export const AppRoutes = () => (
       </Route>
 
       <Route element={<RequireAuth role="organizacao" />}>
-        <Route element={<OrgLayout />}>
-          <Route path={paths.orgHome} element={<OrgHomePage />} />
-          <Route path="/organizacao/demandas" element={<OrgDemandsPage />} />
-          <Route path={paths.orgNewDemand} element={<SubmitDemandPage />} />
-          <Route path="/organizacao/demandas/:demandId" element={<OrgDemandPage />} />
-          <Route path="/organizacao/demandas/:demandId/editar" element={<SubmitDemandPage />} />
-          <Route path={paths.orgProjects} element={<OrgProjectsPage />} />
-          <Route path="/organizacao/projetos/:projectId" element={<OrgProjectPage />} />
-          <Route path={paths.orgProfile} element={<OrgProfilePage />} />
-          <Route path="/organizacao/perguntas" element={<OrgQuestionsPage />} />
-          <Route path={paths.orgGuide} element={<OrgGuidePage />} />
-          <Route path={paths.orgNotifications} element={<OrgNotificationsPage />} />
+        <Route element={<ClassLimitGate />}>
+          <Route element={<OrgLayout />}>
+            <Route path={paths.orgHome} element={<OrgHomePage />} />
+            <Route path="/organizacao/demandas" element={<OrgDemandsPage />} />
+            <Route path={paths.orgNewDemand} element={<SubmitDemandPage />} />
+            <Route path="/organizacao/demandas/:demandId" element={<OrgDemandPage />} />
+            <Route path="/organizacao/demandas/:demandId/editar" element={<SubmitDemandPage />} />
+            <Route path={paths.orgProjects} element={<OrgProjectsPage />} />
+            <Route path="/organizacao/projetos/:projectId" element={<OrgProjectPage />} />
+            <Route path={paths.orgProfile} element={<OrgProfilePage />} />
+            <Route path="/organizacao/perguntas" element={<OrgQuestionsPage />} />
+            <Route path={paths.orgGuide} element={<OrgGuidePage />} />
+            <Route path={paths.orgNotifications} element={<OrgNotificationsPage />} />
+          </Route>
         </Route>
       </Route>
 

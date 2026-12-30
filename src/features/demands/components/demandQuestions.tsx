@@ -49,7 +49,7 @@ const Exchange = ({ question }: { question: DemandQuestion }) => (
  * fixa e rola por dentro, com o campo de escrever sempre embaixo: a página não
  * cresce com o número de mensagens. O histórico fica para o próximo docente.
  */
-export const DemandQuestions = ({ demand, canAsk }: { demand: Demand; canAsk: boolean }) => {
+export const DemandQuestions = ({ demand, isMyProject }: { demand: Demand; isMyProject: boolean }) => {
   const toast = useToast();
   const fieldId = useId();
   const ask = useAskQuestion();
@@ -117,7 +117,7 @@ export const DemandQuestions = ({ demand, canAsk }: { demand: Demand; canAsk: bo
         )}
       </div>
 
-      {canAsk ? (
+      {demand.status === 'open' ? (
         <form onSubmit={submit} className="border-t border-line bg-surface p-3">
           <label htmlFor={fieldId} className="sr-only">
             Sua pergunta para {demand.organization.name}
@@ -155,7 +155,9 @@ export const DemandQuestions = ({ demand, canAsk }: { demand: Demand; canAsk: bo
         </form>
       ) : (
         <p className="border-t border-line bg-surface px-4 py-3 text-small text-ink-3">
-          Esta demanda virou projeto. Fale com a organização pelo contato do projeto.
+          {isMyProject
+            ? 'A organização aceitou sua proposta. Fale com ela pelo contato que aparece na proposta.'
+            : 'A organização está no limite de turmas. As perguntas voltam a abrir quando a demanda voltar para o cardápio.'}
         </p>
       )}
     </section>

@@ -40,6 +40,11 @@ export const markOrgTutorialSeen = () =>
     ? mockRequest(() => server.markTutorialSeen())
     : api.patch<OrgAccount>('/org-portal/account', { tutorialSeen: true }).then((response) => response.data);
 
+export const defineClassLimit = async (classLimit: number): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.defineClassLimit(classLimit));
+  await apiClient.post('/org-portal/account/class-limit', { classLimit });
+};
+
 export const getOrgProfile = () =>
   mocksEnabled
     ? mockRequest(() => server.getProfile())
@@ -115,3 +120,24 @@ export const getOrgProject = (id: string) =>
   mocksEnabled
     ? mockRequest(() => server.getProject(id))
     : api.get<ApiOrgProject>(`/org-portal/projects/${id}`).then((response) => orgProjectFromApi(response.data));
+
+/** Aceitar, recusar e desistir da turma; o motivo é opcional. */
+export const acceptProposal = async (id: string): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.acceptProposal(id));
+  await apiClient.post(`/org-portal/proposals/${id}/accept`);
+};
+
+export const refuseProposal = async ({ id, reason }: { id: string; reason?: string }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.refuseProposal(id, reason));
+  await apiClient.post(`/org-portal/proposals/${id}/refuse`, { reason: reason?.trim() || undefined });
+};
+
+export const withdrawFromProject = async ({ id, reason }: { id: string; reason?: string }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.withdrawFromProject(id, reason));
+  await apiClient.post(`/org-portal/projects/${id}/withdraw`, { reason: reason?.trim() || undefined });
+};
+
+export const confirmDelivery = async ({ id, comment }: { id: string; comment?: string }): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.confirmDelivery(id, comment));
+  await apiClient.post(`/org-portal/projects/${id}/confirm-delivery`, { comment: comment?.trim() || undefined });
+};

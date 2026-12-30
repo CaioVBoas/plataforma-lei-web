@@ -3,7 +3,7 @@ import { getOrganization } from '@/features/organizations/organizationsApi';
 import { api, mocksEnabled } from '@/lib/apiClient';
 import * as server from '@/mocks/handlers/projects';
 import { mockRequest } from '@/mocks/mockRequest';
-import type { AdoptDemandInput, CompleteMilestoneInput, UpdatePlanSectionInput } from '../types';
+import type { CompleteMilestoneInput, ProposalInput, UpdatePlanSectionInput, WithdrawInput } from '../types';
 import { outcomeToApi, projectFromApi, type ApiProject } from './projectsContract';
 
 /**
@@ -45,14 +45,23 @@ export const getProjects = () =>
 export const getProject = (id: string) =>
   mocksEnabled ? mockRequest(() => server.getProject(id)) : one(api.get<ApiProject>(`/projects/${id}`));
 
-export const adoptDemand = (input: AdoptDemandInput) =>
+export const proposeDemand = (input: ProposalInput) =>
   mocksEnabled
-    ? mockRequest(() => server.adoptDemand(input))
-    : one(api.post<ApiProject>('/projects/adopt', { demandId: Number(input.demandId), courseId: Number(input.disciplineId), teams: input.teams }));
+    ? mockRequest(() => server.proposeDemand(input))
+    : one(
+        api.post<ApiProject>('/projects/proposals', {
+          demandId: Number(input.demandId),
+          courseId: Number(input.disciplineId),
+          teams: input.teams,
+          ...(input.message?.trim() && { message: input.message.trim() }),
+        }),
+      );
 
 /** A API responde 204, sem corpo. */
-export const withdrawProject = (id: string): Promise<void> =>
-  mocksEnabled ? mockRequest(() => server.withdrawProject(id)) : api.delete(`/projects/${id}/withdraw`).then(() => undefined);
+export const withdrawProject = ({ id, reason }: WithdrawInput): Promise<void> =>
+  mocksEnabled
+    ? mockRequest(() => server.withdrawProject(id, reason))
+    : api.delete(`/projects/${id}/withdraw`, { data: { reason: reason?.trim() || undefined } }).then(() => undefined);
 
 /** As seções são identificadas pela posição, começando em 1. */
 export const updatePlanSection = (input: UpdatePlanSectionInput) =>

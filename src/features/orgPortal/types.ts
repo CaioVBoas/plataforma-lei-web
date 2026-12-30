@@ -8,7 +8,9 @@ import type {
   Organization,
   OrganizationContact,
   OrgAccount,
+  Party,
   ProjectOutcome,
+  ProposalStage,
   SubmissionReview,
 } from '@/domain/types';
 
@@ -21,8 +23,13 @@ export interface OrgDemandSummary {
   /** Último movimento: edição do rascunho, envio, publicação. */
   date: IsoDate;
   unanswered: number;
-  reservation?: { teacherName: string; until: IsoDate };
-  projectId?: string;
+  /** Os projetos que a demanda já teve, o mais recente primeiro. */
+  projectIds: string[];
+  projects: OrgProjectSummary[];
+  /** Propostas esperando a resposta da organização. */
+  proposals: OrgProposalSummary[];
+  /** Demanda publicada: se os docentes a veem no cardápio. Falso no limite de turmas. */
+  onMenu?: boolean;
   review?: SubmissionReview;
   /** A demanda saiu da plataforma; resta o projeto. */
   archived?: boolean;
@@ -37,9 +44,22 @@ export interface OrgProjectSummary {
   semester: string;
   teams: number;
   teacherName: string;
+  createdAt: IsoDate;
+  stage: ProposalStage;
+  endedBy?: Party;
+  endReason?: string;
   milestones: Milestone[];
   outcome?: ProjectOutcome;
+  deliveryConfirmedAt?: IsoDate;
+  deliveryComment?: string;
 }
+
+/** Antes do aceite a organização vê quem propõe e o que escreveu, sem contato. */
+export type OrgProposalSummary = Pick<OrgProjectSummary, 'id' | 'demandId' | 'disciplineName' | 'semester' | 'teams' | 'teacherName' | 'createdAt'> & {
+  message?: string;
+  /** Lugares livres antes deste aceite. Ausente quando não há limite definido. */
+  slotsLeft?: number;
+};
 
 export interface OrgProjectDetail extends OrgProjectSummary {
   teacherEmail: string;
@@ -52,7 +72,7 @@ export interface OrgProjectDetail extends OrgProjectSummary {
 
 export type OrgDemandDetail =
   | { kind: 'submission'; stage: OrgDemandStage; submission: DemandSubmission }
-  | { kind: 'published'; stage: OrgDemandStage; demand: Demand; project?: OrgProjectSummary };
+  | { kind: 'published'; stage: OrgDemandStage; demand: Demand; onMenu: boolean; projects: OrgProjectSummary[]; proposals: OrgProposalSummary[] };
 
 export interface OrgProfile {
   organization: Organization;
@@ -76,6 +96,7 @@ export interface OrgSignupPayload {
   organizationName: string;
   organizationType: string;
   location: string;
+  classLimit: number;
   name: string;
   position: string;
   email: string;

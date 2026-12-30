@@ -28,6 +28,15 @@ const GENERATED_TEXTS: Record<string, string[]> = {
     'Espera-se aplicação web em uso pela equipe de logística, vitrine aberta às instituições cadastradas e redução do desperdício de perecíveis.',
     'Beneficiários diretos: 60 instituições atendidas e a equipe de logística. Beneficiários indiretos: cerca de 9 mil pessoas atendidas pelas instituições e os estudantes da disciplina.',
   ],
+  'hc-retornos': [
+    'Aviso antecipado de retorno ao paciente do Hospital das Clínicas',
+    'O projeto parte da agenda de retornos entregue em 2025.2 e cria o aviso da data do retorno com antecedência a quem mora fora do Recife, hoje dependente de uma ligação na véspera.',
+    'Paciente do interior que não recebe a ligação perde o retorno ou viaja à toa. A ação de extensão continua o trabalho anterior com a central e reduz a dependência do telefonema.',
+    'Objetivo geral: avisar com antecedência a data do retorno aos pacientes que moram fora do Recife.\n\nObjetivos específicos:\n1. Levantar com a central como o retorno é confirmado hoje.\n2. Definir quando e por qual canal o aviso chega.\n3. Implementar o aviso sobre a agenda de retornos.\n4. Validar com a equipe usando dados fictícios.',
+    'Ciclos de duas semanas com reunião quinzenal por vídeo e acompanhamento de um turno da central. O desenvolvimento não usa dados reais de pacientes.',
+    'Espera-se protótipo do aviso validado pela central e as regras de envio documentadas.',
+    'Beneficiários diretos: pacientes em acompanhamento que moram fora do Recife e a equipe da central. Beneficiários indiretos: os estudantes da disciplina.',
+  ],
   casa: [
     'Histórico que acompanha: registro de atendimento das jovens da Casa de Passagem',
     'O projeto substitui as fichas de papel da Casa de Passagem por um registro contínuo de atendimento, com acesso por perfil e regras de sigilo definidas com a equipe pedagógica.',
@@ -83,6 +92,13 @@ const GENERATED_WORKLOAD: Record<string, WorkloadRow[]> = {
     { activity: 'Modelagem do estoque com validade', hours: 18, participants: 'Equipe 1' },
     { activity: 'Vitrine de estoque para as instituições', hours: 16, participants: 'Equipe 2' },
     { activity: 'Validação com instituições atendidas', hours: 10, participants: ALL_TEAMS },
+    { activity: 'Apresentação final ao parceiro', hours: 8, participants: ALL_TEAMS },
+  ],
+  'hc-retornos': [
+    { activity: 'Levantamento da confirmação de retorno com a central', hours: 10, participants: ALL_TEAMS },
+    { activity: 'Regras de quando e como avisar', hours: 14, participants: ALL_TEAMS },
+    { activity: 'Implementação do aviso sobre a agenda', hours: 20, participants: ALL_TEAMS },
+    { activity: 'Validação com a equipe da central', hours: 8, participants: ALL_TEAMS },
     { activity: 'Apresentação final ao parceiro', hours: 8, participants: ALL_TEAMS },
   ],
   casa: [
