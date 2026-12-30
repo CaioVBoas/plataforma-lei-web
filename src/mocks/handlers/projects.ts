@@ -1,7 +1,6 @@
 import { daysBetween, isLinkWindowOpen } from '@/domain/calendar';
 import { freeSlots, maxTeams } from '@/domain/disciplineRules';
 import { isAboveLevel } from '@/domain/matching';
-import { isMyReservation } from '@/domain/reservation';
 import { buildMilestones, canWithdraw, emptyPlanSections, isPlanLocked, nextMilestone } from '@/domain/projectLifecycle';
 import type { Project } from '@/domain/types';
 import type { AdoptDemandInput, CompleteMilestoneInput, UpdatePlanSectionInput } from '@/features/projects/shared/types';
@@ -15,12 +14,12 @@ export const listProjects = (): Project[] => db.projects;
 
 export const getProject = (id: string) => findOrThrow(db.projects, id, NOT_FOUND);
 
-/** Levar uma demanda reservada para a disciplina: as regras 1, 3, 4 e 5 do docs/fluxos.md são checadas aqui. */
+/** Levar uma demanda livre para a disciplina: as regras 1, 3, 4 e 5 do docs/fluxos.md são checadas aqui. */
 export const adoptDemand = ({ demandId, disciplineId, teams }: AdoptDemandInput): Project => {
   const demand = findOrThrow(db.demands, demandId, 'Demanda não encontrada.');
   const discipline = withUsage(findOrThrow(db.disciplines, disciplineId, 'Disciplina não encontrada.'));
 
-  if (!isMyReservation(demand)) throw new RuleError('Reserve a demanda antes de levar para uma disciplina.');
+  if (demand.status !== 'open') throw new RuleError('Outro docente já levou esta demanda para uma disciplina.');
   if (!discipline.isCurrent) throw new RuleError(`Só disciplinas de ${db.calendar.id} recebem demandas.`);
   // Cobertura abaixo da metade não bloqueia (regra 9): a tela avisa e o docente confirma. Só a altura do curso impede.
   if (isAboveLevel(demand, discipline)) {
@@ -53,7 +52,7 @@ export const adoptDemand = ({ demandId, disciplineId, teams }: AdoptDemandInput)
   };
 
   demand.status = 'in-project';
-  demand.reservation = undefined;
+  demand.watching = false;
   db.projects.unshift(project);
   return project;
 };
@@ -63,10 +62,7 @@ export const withdrawProject = (id: string) => {
   const project = getProject(id);
   if (!canWithdraw(project)) throw new RuleError('Depois do registro no SIGAA não é possível desistir pela plataforma.');
   const demand = db.demands.find((candidate) => candidate.id === project.demandId);
-  if (demand) {
-    demand.status = 'open';
-    demand.reservation = undefined;
-  }
+  if (demand) demand.status = 'open';
   db.projects = db.projects.filter((candidate) => candidate.id !== id);
 };
 

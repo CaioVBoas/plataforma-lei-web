@@ -13,7 +13,6 @@ const STAGE_ICON: Record<OrgDemandStage, typeof ClockIcon> = {
   'in-review': ClockIcon,
   'needs-changes': PencilIcon,
   open: TrayIcon,
-  reserved: ClockIcon,
   'in-project': FolderIcon,
   done: CheckIcon,
 };

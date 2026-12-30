@@ -66,7 +66,7 @@ const WhatHappensNext = ({ demand, calendar }: { demand: Demand; calendar: Semes
     <p className="text-small font-medium text-ink">Depois de confirmar</p>
     <ol className="mt-2 list-decimal space-y-1 pl-4 text-small text-ink-2">
       <li>O projeto é criado com o plano já escrito para você revisar.</li>
-      <li>{demand.organization.name} recebe o aviso e o contato do ponto focal aparece no projeto.</li>
+      <li>{demand.organization.name} vê o projeto no portal dela e o contato do ponto focal aparece no projeto.</li>
       <li>Você tem até {formatShortDate(calendar.linkDeadline)} para registrar no SIGAA. Até lá, pode desistir.</li>
     </ol>
   </div>

@@ -21,7 +21,6 @@ export interface OrgDemandSummary {
   /** Último movimento: edição do rascunho, envio, publicação. */
   date: IsoDate;
   unanswered: number;
-  reservation?: { teacherName: string; until: IsoDate };
   projectId?: string;
   review?: SubmissionReview;
   /** A demanda saiu da plataforma; resta o projeto. */
@@ -76,6 +75,7 @@ export interface OrgSignupPayload {
   organizationName: string;
   organizationType: string;
   location: string;
+  classLimit: number;
   name: string;
   position: string;
   email: string;

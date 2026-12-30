@@ -34,7 +34,7 @@ const WithdrawModal = ({ project, onClose }: { project: Project; onClose: () => 
     <ConfirmDialog
       icon={<UndoIcon size={26} />}
       title="Desistir deste projeto?"
-      description={`A demanda volta para o cardápio e ${project.organization.name} recebe o aviso. O plano e as anotações deste projeto são apagados.`}
+      description={`A demanda volta para o cardápio e ${project.organization.name} deixa de ver o projeto no portal dela. O plano e as anotações deste projeto são apagados.`}
       confirmLabel="Sim, desistir"
       confirmIcon={<UndoIcon size={20} />}
       cancelLabel="Não, continuar"

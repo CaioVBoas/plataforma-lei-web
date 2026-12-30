@@ -1,4 +1,3 @@
-import { formatShortDate } from '@/domain/calendar';
 import type { DemandMatch } from '@/domain/matching';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { slotsLabel } from '@/features/disciplines/utils/disciplinePresentation';
@@ -63,23 +62,13 @@ export const searchStage = (step: number, discipline: DisciplineWithUsage, facts
 const EMPTY_STAGE: Record<MatchMakerView, Pick<StageState, 'title' | 'text'>> = {
   combinam: { title: 'Nada combina por enquanto', text: 'Veja as que combinam em parte ou revise as competências da turma.' },
   parte: { title: 'Nada combina em parte', text: 'Tudo o que tem algo em comum com a turma já aparece em Combinam.' },
-  reservas: { title: 'Nenhuma reserva sua', text: 'Reserve uma sugestão para guardá-la enquanto decide.' },
 };
 
-/** O palco acompanha a sugestão escolhida: vermelho para agir, âmbar quando ela já é sua reserva. */
+/** O palco acompanha a sugestão escolhida. */
 export const resultsStage = (selected: DemandMatch | undefined, view: MatchMakerView, discipline: DisciplineWithUsage): StageState => {
   if (!selected) return { tone: 'identity', pose: 'idle', ...EMPTY_STAGE[view] };
   const { demand, match } = selected;
   const total = demand.skills.length;
-  if (demand.reservation?.mine) {
-    return {
-      tone: 'reserve',
-      pose: 'idle',
-      variant: 'found',
-      title: `Reservada até ${formatShortDate(demand.reservation.until)}`,
-      text: 'Ninguém mais consegue levar esta demanda. Leve para a turma ou libere quando decidir.',
-    };
-  }
   return {
     tone: 'action',
     pose: 'think',

@@ -274,7 +274,7 @@ export const OrgQuestionsPage = () => {
                       <div className="min-w-0">
                         <h2 className="text-h4">{shown.demand.title}</h2>
                         <div className="mt-1">
-                          <StageTag stage={shown.demand.status === 'reserved' ? 'reserved' : shown.demand.status === 'open' ? 'open' : 'in-project'} />
+                          <StageTag stage={shown.demand.status} />
                         </div>
                       </div>
                       <Link to={paths.orgDemand(shown.demand.id)} className={buttonClassName({ variant: 'secondary' })}>

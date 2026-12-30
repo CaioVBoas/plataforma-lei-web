@@ -62,7 +62,6 @@ export const LogoutIcon = (props: IconProps) => <SolarIcon glyph="Logout" {...pr
 export const UserIcon = (props: IconProps) => <SolarIcon glyph="User" {...props} />;
 export const SidebarIcon = (props: IconProps) => <SolarIcon glyph="Sidebar" {...props} />;
 export const ArrowRightIcon = (props: IconProps) => <SolarIcon glyph="ArrowRight" {...props} />;
-export const BookmarkIcon = (props: IconProps) => <SolarIcon glyph="Bookmark" {...props} />;
 export const MailIcon = (props: IconProps) => <SolarIcon glyph="Mail" {...props} />;
 export const UsersIcon = (props: IconProps) => <SolarIcon glyph="Users" {...props} />;
 export const ChatIcon = (props: IconProps) => <SolarIcon glyph="Chat" {...props} />;

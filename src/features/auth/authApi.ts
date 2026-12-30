@@ -105,6 +105,7 @@ export const requestOrgSignupCode = async (
     focalRole: payload.position,
     email: payload.email,
     password: payload.password,
+    classLimit: payload.classLimit,
   });
   return response.data;
 };
@@ -131,6 +132,7 @@ export const signupOrganization = async ({
     focalRole: payload.position,
     email: payload.email,
     password: payload.password,
+    classLimit: payload.classLimit,
     code,
   });
   const role = apiRoleToUserRole(response.data.user.role);
