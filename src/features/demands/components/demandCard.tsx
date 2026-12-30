@@ -29,7 +29,8 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
   // Sem competências não há o que contar. Se o título da linha fala da altura do curso, o aviso vem aqui.
   // Com sugestão automática, a contagem sai do cartão para não haver dois vereditos.
   const suggested = Boolean(best?.suggestion && !best.aboveLevel);
-  const counted = !hasSkills ? (match.label === NO_SKILLS_LABEL ? undefined : NO_SKILLS_LABEL) : best && `${best.covered.length} de ${demand.skills.length} competências`;
+  const uncounted = !hasSkills || Boolean(best?.noVerdict);
+  const counted = uncounted ? (match.label === NO_SKILLS_LABEL ? undefined : NO_SKILLS_LABEL) : best && `${best.covered.length} de ${demand.skills.length} competências`;
   // A etiqueta "Indicação automática" já diz a origem.
   const coverage = suggested ? (invitation?.automatic ? undefined : SUGGESTION_ORIGIN) : counted;
   const facts = [scope.label, ...demand.constraints.map((constraint) => CONSTRAINT_COPY[constraint].label)];
@@ -61,7 +62,7 @@ export const DemandCard = ({ demand, best, today }: DemandCardProps) => {
       <div className="mt-5 border-t border-line pt-4">
         <div className="flex items-center justify-between gap-3">
           <p className={cn('min-w-0 text-small', suggested ? 'line-clamp-2' : 'truncate', match.tone === 'accent' ? 'font-medium text-ink' : 'text-ink-3')}>{match.label}</p>
-          {best && hasSkills && !suggested && <CoverageMeter covered={best.covered.length} total={demand.skills.length} fits={best.fits} />}
+          {best && !uncounted && !suggested && <CoverageMeter covered={best.covered.length} total={demand.skills.length} fits={best.fits} />}
         </div>
         <p className="mt-1 truncate text-small text-ink-3">
           {coverage && `${coverage} · `}

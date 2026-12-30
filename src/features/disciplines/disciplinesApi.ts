@@ -1,7 +1,7 @@
 import { api, mocksEnabled } from '@/lib/apiClient';
 import * as server from '@/mocks/handlers/disciplines';
 import { mockRequest } from '@/mocks/mockRequest';
-import type { DisciplineInput, DisciplineWithUsage } from './types';
+import type { DisciplineInput, DisciplineWithUsage, NewClassInput } from './types';
 
 export const getDisciplines = () =>
   mocksEnabled
@@ -13,7 +13,7 @@ export const getDiscipline = (id: string) =>
     ? mockRequest(() => server.getDiscipline(id))
     : api.get<DisciplineWithUsage>(`/disciplines/${id}`).then((response) => response.data);
 
-export const createDiscipline = (input: DisciplineInput) =>
+export const createDiscipline = (input: NewClassInput) =>
   mocksEnabled
     ? mockRequest(() => server.createDiscipline(input))
     : api.post<DisciplineWithUsage>('/disciplines', input).then((response) => response.data);

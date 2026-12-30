@@ -1,4 +1,4 @@
-import type { Discipline } from '@/domain/types';
+import type { ClassDates, Discipline } from '@/domain/types';
 
 export interface DisciplineWithUsage extends Discipline {
   /** Projetos ainda não encerrados, calculados a partir dos projetos. */
@@ -7,5 +7,13 @@ export interface DisciplineWithUsage extends Discipline {
   isCurrent: boolean;
 }
 
-/** Os docentes da disciplina têm ações próprias; o formulário cuida só da turma. */
-export type DisciplineInput = Omit<Discipline, 'id' | 'semester' | 'coTeachers'>;
+/** Nome, código, altura e tamanho de equipe saem da cadeira escolhida e do tamanho da turma. */
+export interface NewClassInput {
+  courseKey: string;
+  students: number;
+  dates: ClassDates;
+}
+
+/** Os docentes da disciplina têm ações próprias. Nome e código só vão em turma sem cadeira do catálogo. */
+export type DisciplineInput = Pick<Discipline, 'students' | 'teamSize' | 'level' | 'skills'> &
+  Partial<Pick<Discipline, 'name' | 'code'>> & { dates?: ClassDates };

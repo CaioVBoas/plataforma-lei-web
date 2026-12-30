@@ -13,3 +13,9 @@ export const CALENDAR: SemesterCalendar = {
   finalAt: '2026-11-27',
   today: '2026-08-24',
 };
+
+/** O mesmo semestre com as datas definidas em cada turma, para ver esse caso na demonstração. */
+export const CALENDAR_WITHOUT_DATES: SemesterCalendar = { ...CALENDAR, endsAt: null, linkDeadline: null, midtermAt: null, finalAt: null };
+
+/** Entrar com este e-mail troca o calendário da demonstração pelo sem datas. */
+export const EMAIL_WITHOUT_DATES = 'sem.datas@cin.ufpe.br';

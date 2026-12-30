@@ -26,22 +26,25 @@ interface CourseChoiceProps {
   /** Cadeiras que o docente já tem, para mostrar as que saíram do catálogo. */
   known?: CourseOption[];
   error?: string;
+  /** Uma cadeira só: escolher outra troca a escolhida. */
+  single?: boolean;
 }
 
 /**
- * Escolha de cadeiras do catálogo, usada no cadastro, na correção e no perfil:
+ * Escolha de cadeiras, usada no cadastro, na correção, no perfil e na turma nova:
  * as escolhidas ficam sempre à vista, com "Tirar"; abaixo, a busca por nome ou
  * código e o filtro por curso. Chave que saiu do catálogo continua na lista,
  * para poder ser tirada.
  */
-export const CourseChoice = ({ id, courses, value, onChange, fixed = [], known = [], error }: CourseChoiceProps) => {
+export const CourseChoice = ({ id, courses, value, onChange, fixed = [], known = [], error, single = false }: CourseChoiceProps) => {
   const [query, setQuery] = useState('');
   const [program, setProgram] = useState<'todos' | CourseProgram>('todos');
   const full = value.length >= MAX_COURSES_PER_TEACHER;
 
   const toggle = (key: string) => {
     if (fixed.includes(key)) return;
-    onChange(value.includes(key) ? value.filter((item) => item !== key) : [...value, key]);
+    if (value.includes(key)) onChange(value.filter((item) => item !== key));
+    else onChange(single ? [key] : [...value, key]);
   };
 
   const lookup = (key: string) => courses.data?.find((course) => course.key === key) ?? known.find((course) => course.key === key);
@@ -49,9 +52,9 @@ export const CourseChoice = ({ id, courses, value, onChange, fixed = [], known =
   return (
     <div className="flex flex-col gap-5">
       <div className="rounded-lg border border-line bg-surface p-4">
-        <p className="text-small font-semibold text-ink">Escolhidas: {value.length}</p>
+        <p className="text-small font-semibold text-ink">{single ? 'Cadeira da turma' : `Escolhidas: ${value.length}`}</p>
         {value.length === 0 ? (
-          <p className="mt-1 text-small text-ink-3">Nenhuma ainda. Busque abaixo e toque na cadeira que você ensina.</p>
+          <p className="mt-1 text-small text-ink-3">Nenhuma ainda. Busque abaixo e toque na cadeira {single ? 'desta turma' : 'que você ensina'}.</p>
         ) : (
           <ul className="mt-3 divide-y divide-line">
             {value.map((key) => {

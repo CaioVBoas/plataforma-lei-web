@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { buttonClassName } from '@/components/ui/buttonStyles';
 import { ArrowRightIcon, BellIcon, CheckIcon, FolderIcon } from '@/components/ui/icons';
-import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
+import { formatShortDate } from '@/domain/calendar';
 import type { DisciplineMatch } from '@/domain/matching';
 import { NO_SKILLS_LABEL, STRENGTH_COPY, SUGGESTION_ORIGIN } from '../utils/demandPresentation';
-import type { Demand, SemesterCalendar } from '@/domain/types';
+import type { Demand, IsoDate, SemesterCalendar } from '@/domain/types';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { paths } from '@/routes/paths';
 import { Tag } from '@/components/ui/tag';
@@ -27,6 +27,8 @@ interface DecisionPanelProps {
   best: DisciplineMatch<DisciplineWithUsage> | undefined;
   calendar: SemesterCalendar;
   hasDisciplines: boolean;
+  /** O último prazo, quando o de todas as turmas já passou. */
+  closedSince: IsoDate | undefined;
   /** O motivo da sugestão já está em outro ponto da página. */
   reasonShownAbove?: boolean;
   onPropose: () => void;
@@ -42,10 +44,10 @@ const PROPOSAL_PANEL = {
  * A coluna da decisão. Demanda no cardápio recebe a proposta; a que está fora
  * só permite pedir aviso. Cada estado tem uma única ação primária.
  */
-export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calendar, hasDisciplines, reasonShownAbove, onPropose }: DecisionPanelProps) => {
+export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calendar, hasDisciplines, closedSince, reasonShownAbove, onPropose }: DecisionPanelProps) => {
   const watch = useToggleWatch();
   const { demand } = detail;
-  const windowOpen = isLinkWindowOpen(calendar);
+  const windowOpen = !closedSince;
   const suggestion = best?.aboveLevel ? undefined : best?.suggestion;
 
   const watchError = watch.isError && (
@@ -137,7 +139,7 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
         <p className="mt-1 text-small text-ink-2">
           {best.noVerdict
             ? best.aboveLevel
-              ? 'A demanda pede mais do que a altura do curso das suas turmas. As competências dela ainda não foram definidas.'
+              ? 'A demanda pede mais do que a altura do curso das suas turmas. Ainda não há competências para comparar.'
               : 'Sem elas não dá para dizer se combina com as suas turmas. Leia o problema para decidir.'
             : best.aboveLevel && !best.fits
             ? `A turma cobre ${best.covered.length} de ${demand.skills.length} competências, mas a demanda pede mais do que a altura do curso dela.`
@@ -158,7 +160,7 @@ export const DecisionPanel = ({ detail, proposal, previousProjectId, best, calen
       <Fine>
         {windowOpen
           ? 'Você escolhe a turma e as equipes. A organização aceita ou recusa.'
-          : `O prazo de ${calendar.id} para propor demandas terminou em ${formatShortDate(calendar.linkDeadline)}.`}
+          : `O prazo das suas turmas de ${calendar.id} para propor demandas terminou em ${formatShortDate(closedSince)}.`}
       </Fine>
       {watchError}
     </Panel>

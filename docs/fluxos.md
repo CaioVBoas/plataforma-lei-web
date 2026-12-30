@@ -42,10 +42,10 @@ Toda turma aceita passa pelas mesmas seis etapas, na mesma ordem. A proposta sem
 | --- | --- | --- | --- |
 | 1 | Revisar o plano | Lê o plano gerado a partir da demanda, ajusta e confirma | 7 dias depois do aceite |
 | 2 | Reunião de abertura | Encontra a organização, combina escopo, calendário e sigilo | 14 dias depois do aceite |
-| 3 | Registro no SIGAA | Copia o plano para o SIGAA e informa a data do registro | Prazo de vinculação do semestre |
-| 4 | Entrega parcial | Registra a entrega parcial e como a organização recebeu | Meio do semestre |
-| 5 | Entrega final | Registra a entrega final | Última semana de aula |
-| 6 | Encerramento | Escreve em duas linhas o resultado e se a organização usa o que foi entregue | Fim do semestre |
+| 3 | Registro no SIGAA | Copia o plano para o SIGAA e informa a data do registro | Prazo do SIGAA da turma |
+| 4 | Entrega parcial | Registra a entrega parcial e como a organização recebeu | Entrega parcial da turma |
+| 5 | Entrega final | Registra a entrega final | Entrega final da turma |
+| 6 | Encerramento | Escreve em duas linhas o resultado e se a organização usa o que foi entregue | Fim do semestre da turma |
 
 - Aceita, registro no SIGAA ainda não feito: **Em negociação**.
 - Registro no SIGAA feito e encerramento pendente: **Em andamento**.
@@ -60,16 +60,24 @@ Só a próxima etapa pendente tem ação. As outras mostram a data prevista ou a
 2. **Demanda fora do cardápio pode voltar.** Quem abre uma demanda de organização no limite pode pedir aviso para quando ela voltar.
 3. **Limite de turmas da organização.** Ocupa um lugar a turma aceita cujo projeto ainda não encerrou nem foi pausado, somando todas as demandas da organização. No limite, todas as demandas dela saem do cardápio e voltam quando um lugar abre. Organização que não definiu o limite comporta uma turma por demanda. Aceitar sem lugar é recusado, e a proposta continua esperando. A regra está em `hasSlot` (`src/domain/classLimit.ts`). A organização só vê os lugares quando pesam na escolha: nenhum, o último, ou mais propostas do que lugares.
 4. **Só turmas do semestre atual** recebem demandas. Uma turma pode ter vários projetos; não há limite por turma.
-5. **Existe prazo de vinculação.** Depois do prazo do semestre, nenhuma proposta nova é enviada nem aceita para turma deste semestre.
+5. **Cada turma tem o seu prazo.** Depois do prazo do SIGAA da turma, ela não envia proposta nova nem tem proposta aceita. Os avisos gerais (cardápio, Início, Match Maker, demanda) só dizem que o prazo terminou quando o de todas as turmas do semestre já passou.
 6. **Os contatos só aparecem depois do aceite.** Antes disso, o docente vê quem é a organização e como ela trabalha, e a organização vê o nome do docente, a turma, o semestre, as equipes e a mensagem, sem e-mail nem telefone de nenhum lado.
 7. **Desistir só antes do registro.** O docente desiste da proposta enviada ou aceita; a organização, depois de aceitar. Depois do registro no SIGAA, o compromisso é institucional. A demanda de organização que excluiu a conta não volta ao cardápio.
 8. **O plano fica travado depois do registro no SIGAA**, porque passa a ser o texto oficial.
-9. **A compatibilidade é contada, não estimada.** Uma demanda combina com uma turma quando a turma trabalha pelo menos metade das competências que a demanda pede **e** a demanda não pede mais do que a altura do curso em que a turma está (início, meio ou fim do curso). A tela mostra quais competências combinam, quais faltam e se a demanda está acima do nível, sem percentual inventado. Turma abaixo do nível pedido não pode propor. Turma que cobre menos da metade das competências pode receber, mas a janela de proposta avisa que a demanda não serve para ela e pede que o docente confirme: a decisão, e a responsabilidade, são dele. Quando a API manda a **sugestão automática** da turma que mais combina (forte, boa ou fraca, com uma frase de motivo), a tela diz que é sugestão automática. A demanda combina quando a contagem combina **ou** a sugestão é forte ou boa. A fraca muda a etiqueta e a ordem, nunca tira a demanda da lista, e não passa à frente de outra turma que combina pela contagem. Sem sugestão (cálculo pendente ou IA fora do ar), vale a contagem, sem mensagem de erro. O cardápio segue a ordem que a API manda.
+9. **A compatibilidade é contada, não estimada.** Uma demanda combina com uma turma quando a turma trabalha pelo menos metade das competências que a demanda pede **e** a demanda não pede mais do que a altura do curso em que a turma está (início, meio ou fim do curso). A tela mostra quais competências combinam, quais faltam e se a demanda está acima do nível, sem percentual inventado. Turma abaixo do nível pedido não pode propor. Demanda ou turma sem competências marcadas não tem veredito: não é "combina" nem "não combina" e não pede confirmação. Turma que cobre menos da metade das competências pode receber, mas a janela de proposta avisa que a demanda não serve para ela e pede que o docente confirme: a decisão, e a responsabilidade, são dele. Quando a API manda a **sugestão automática** da turma que mais combina (forte, boa ou fraca, com uma frase de motivo), a tela diz que é sugestão automática. A demanda combina quando a contagem combina **ou** a sugestão é forte ou boa. A fraca muda a etiqueta e a ordem, nunca tira a demanda da lista, e não passa à frente de outra turma que combina pela contagem. Sem sugestão (cálculo pendente ou IA fora do ar), vale a contagem, sem mensagem de erro. O cardápio segue a ordem que a API manda.
 10. **O resultado volta para a organização.** O texto do encerramento aparece no histórico da organização, para o próximo docente saber o que já foi feito.
 11. **A plataforma não acessa o SIGAA.** Ela entrega o texto pronto e guarda a data que o docente informou. O certificado de horas dos estudantes sai da aprovação do relatório final pela PROExC; o encerramento lembra disso e entrega o resultado pronto para copiar.
 12. **Dúvida vai pela demanda.** Antes de decidir, o docente pergunta à organização na própria demanda. A organização responde no portal dela; pergunta e resposta ficam registradas para os próximos docentes.
 13. **Turma pode ter mais de um docente.** O colega entra pelo e-mail institucional e vê e edita os mesmos projetos. Só a turma do semestre atual aceita convite.
 14. **A expectativa é dita no começo.** A demanda mostra o que um semestre entrega (pesquisa com usuários, protótipo ou prova de conceito) e o que pesa na rotina da turma (presencial, dados sensíveis, sigilo). A reunião de abertura lembra de combinar isso com a organização.
+
+### Cadastro da turma
+
+A turma sai de uma cadeira **aprovada** para o docente. Ele busca a cadeira, informa quantos estudantes e quatro datas: prazo do SIGAA, entrega parcial, entrega final e fim do semestre. Nome e código vêm do catálogo; a equipe começa com até 5 pessoas, a altura do curso vem do período da cadeira (1º ao 3º, início; 4º ao 6º, meio; 7º em diante, fim; sem período, meio) e as competências começam vazias. Sem cadeira aprovada, a tela leva ao perfil, onde ela é pedida. A mesma cadeira não se repete no semestre.
+
+- **Datas.** Em ordem, a partir do início do semestre, com o fim em até um ano depois dele. O prazo do SIGAA não pode ser antes de hoje ao ser informado. Onde a turma não tem data própria vale a do calendário; faltando alguma, ela não recebe proposta. Mudar as datas não altera as etapas de projetos já aceitos.
+- **Calendário.** Quando as datas são definidas em cada turma, o calendário do semestre traz só o início, e o Início mostra a semana sem o total.
+- **Edição.** Estudantes, pessoas por equipe, altura do curso, competências (opcionais) e datas. Nome e código só mudam em turma cadastrada antes do catálogo.
 
 ## 5. Navegação
 
@@ -99,7 +107,7 @@ Avisos não fica na barra lateral: o sino da barra superior abre os mais recente
    - No cardápio: **Propor para uma turma**, com "Desligar aviso de liberação" como secundária se o docente tinha pedido aviso.
    - Fora do cardápio: **Avise-me se liberar**.
    - Já tem proposta sua em aberto ou aceita: **Abrir a proposta** ou **Abrir projeto**, com o estado escrito.
-3. **Janela de proposta.** O docente escolhe a turma (a que mais combina já vem marcada), o número de equipes e, se quiser, escreve uma mensagem. A janela diz o que acontece depois. Se não houver turma cadastrada, o cadastro acontece ali mesmo.
+3. **Janela de proposta.** O docente escolhe a turma (a que mais combina já vem marcada), o número de equipes e, se quiser, escreve uma mensagem. A janela diz o que acontece depois. Turma com o prazo vencido aparece, sem poder ser escolhida. Se não houver turma cadastrada, o cadastro acontece ali mesmo.
 4. **Proposta enviada.** O docente cai na proposta, que diz o estado e o que acontece agora, com a opção de desistir.
 5. **Resposta da organização.** A proposta aparece no Início dela, nos avisos, na demanda e em Projetos. **Aceitar turma** pede confirmação e avisa que a turma passa a ocupar um lugar; **Recusar** pede confirmação e aceita um motivo. Aceita, o docente encontra o plano pronto, a etapa 1 e o contato.
 
@@ -135,7 +143,7 @@ Na busca o caranguejo sai do canto e anda pela água, um terço mais longe a cad
 2. **Busca.** Três passos reais, na ordem em que a regra roda: competências da turma, demandas do cardápio, quantas combinam. Cada passo mostra o número que a regra de fato contou, nunca uma estimativa. Dura 2,6 segundos e **Ver agora** pula. Não repete para a mesma turma na mesma visita.
 3. **Ver as sugestões.** No alto, projetos da turma e altura do curso. Depois a linha de busca e filtros do portal: busca pelo nome da demanda ou da organização, **Mostrar** (Combinam e Combinam em parte, cada um com a contagem; combinam em parte são as que a turma cobre em menos da metade das competências) e **Competência** (as que a turma trabalha e alguma sugestão pede). Demanda acima da altura do curso e demanda sem nenhuma competência em comum não aparecem; demanda sem competências definidas aparece em Combinam, sem medidor. Trocar o Mostrar zera a competência. Os cartões entram em sequência.
 4. **Escolher uma sugestão.** O cartão é uma escolha (rádio, setas do teclado): o vermelho da ação marca a selecionada, o palco acompanha e o painel ao lado mostra por que combina, competência por competência, o que falta e o que pesa na rotina. Em tela estreita o painel vem abaixo e a tela rola até ele. Cobertura abaixo da metade mostra o aviso da regra 9 no `WarningNote`, como na janela de proposta.
-5. **Decidir.** A ação primária é **Propor para** a turma do Match Maker, que abre a janela de proposta com ela marcada. Acima do nível ou depois do prazo de vinculação, o botão desliga e a frase embaixo diz o que fazer. **Ver a demanda completa** leva ao detalhe do cardápio.
+5. **Decidir.** A ação primária é **Propor para** a turma do Match Maker, que abre a janela de proposta com ela marcada. Acima do nível ou depois do prazo do SIGAA da turma, o botão desliga e a frase embaixo diz o que fazer. **Ver a demanda completa** leva ao detalhe do cardápio.
 6. Ao enviar, a cortina de cor cobre a tela por 1,5 segundo e o docente cai na proposta, como no F1.
 
 Não existe "pular" ou "não tenho interesse": a decisão da equipe é que a demanda simplesmente não recebe proposta.
@@ -149,7 +157,7 @@ Depois do aceite: plano confirmado, reunião de abertura registrada e registro n
 Existe a partir do aceite e é o mesmo para os dois lados: o docente o vê na aba **Combinado** do projeto; a organização, na própria página da turma. Traz **o que entra neste semestre** (nasce do recorte da demanda), **o que a turma vai entregar** (até 2000 caracteres cada) e as datas da reunião de abertura, da entrega parcial e da entrega final, que são os prazos das etapas.
 
 - **Quem muda e quando.** Os dois lados mudam enquanto a turma está em negociação. O registro no SIGAA trava o combinado, que vira leitura com o histórico. O texto do SIGAA (aba Plano) é só do docente.
-- **Datas.** Dentro do semestre da turma e em ordem (de turma de outro semestre, quem confere o limite é a API). Etapa já feita não muda de data, e o prazo do SIGAA não se edita.
+- **Datas.** Dentro do semestre da turma e em ordem. O portal do docente confere o limite pelas datas da turma; no portal da organização, e em turma de outro semestre, quem confere é a API. Etapa já feita não muda de data, e o prazo do SIGAA não se edita.
 - **Mudança dos dois lados ao mesmo tempo.** Quem salva sobre uma versão antiga não grava nada: a tela mostra o que o outro lado mudou e mantém o que a pessoa digitou, para salvar de novo ou ficar com o texto novo.
 - **Histórico.** Uma linha por campo alterado, com o antes, o depois, o dia e o lado (nunca o nome da pessoa).
 - **Pedido de ajuste.** A organização escreve o que precisa mudar (até 1000 caracteres), quantas vezes for preciso; o docente marca como resolvido. Pedido em aberto aparece no projeto do docente e não impede o registro, mas a janela de registro avisa antes. Depois do registro, ou se a organização sair da plataforma, o que ficou em aberto aparece como "Ficou sem resolver".
@@ -174,7 +182,7 @@ Quando o docente pediu aviso e abre um lugar na organização (um projeto encerr
 
 O L.E.I. escreve para o docente que tem perfil para uma demanda, com um link direto para ela. Sem sessão, o docente entra e volta para a demanda. O topo da demanda diz quem indicou, a mensagem e, em três linhas, o que é extensão na turma. A indicação também aparece no Início como "Avaliar a indicação do L.E.I." e no cartão do cardápio, enquanto a demanda estiver no cardápio.
 
-A **indicação automática** nasce de uma sugestão forte (F1), uma vez por docente e demanda, só com a demanda no cardápio e sem proposta dele. Só aparece enquanto a sugestão daquela turma for forte e a turma existir, no nível pedido. Aparece nos mesmos lugares, como "Indicação automática", com a frase do motivo e sem nome de pessoa. A indicação do L.E.I. continua como é.
+A **indicação automática** nasce de uma sugestão forte (F1), ou também boa quando a API está configurada assim, uma vez por docente e demanda, só com a demanda no cardápio e sem proposta dele. Só aparece enquanto a sugestão daquela turma for forte ou boa (quem decide é a API) e a turma existir, no nível pedido. Aparece nos mesmos lugares, como "Indicação automática", com a frase do motivo e sem nome de pessoa. A indicação do L.E.I. continua como é.
 
 ### F7. Dividir a turma
 

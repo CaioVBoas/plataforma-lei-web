@@ -22,7 +22,7 @@ interface ItemProps {
   to?: string;
   /** Nome acessível do link da linha, em geral o título do item. */
   label?: string;
-  /** Âncora visual de 40px à esquerda: monograma, código. */
+  /** Âncora visual à esquerda, de pelo menos 40px: monograma, código. */
   anchor: ReactNode;
   /** Botão secundário visível, só como afordância: o clique é da linha. */
   action?: ReactNode;
@@ -38,13 +38,13 @@ interface ItemProps {
 export const Item = ({ to, label, anchor, action, menu, children }: ItemProps) => (
   <li
     className={cn(
-      'relative grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-4 py-5',
+      'relative grid grid-cols-[minmax(40px,auto)_minmax(0,1fr)_auto] items-center gap-x-4 py-5',
       to &&
         'transition-[background-color,box-shadow] duration-150 hover:bg-canvas hover:shadow-[-12px_0_0_var(--color-canvas),12px_0_0_var(--color-canvas)]',
     )}
   >
     {to && <Link to={to} aria-label={label} className="absolute inset-y-0 -inset-x-3 rounded-md" />}
-    <div className="flex w-10 self-start">{anchor}</div>
+    <div className="flex min-w-10 self-start">{anchor}</div>
     <div className="min-w-0">{children}</div>
     {(action || menu) && (
       <div className="flex items-center justify-end gap-2">

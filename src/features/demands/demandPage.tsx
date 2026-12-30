@@ -5,6 +5,7 @@ import { FactGrid, Page } from '@/components/ui/page';
 import { UnderlineTabs } from '@/components/ui/underlineTabs';
 import { useTabParam } from '@/hooks/useTabParam';
 import { ArrowUpRightIcon } from '@/components/ui/icons';
+import { closedWindowSince } from '@/domain/calendar';
 import { activeInvitation, rankDisciplines } from '@/domain/matching';
 import { isAccepted, isOpenProposal, projectStage } from '@/domain/projectLifecycle';
 import type { Project, SemesterCalendar } from '@/domain/types';
@@ -203,6 +204,7 @@ const DemandView = ({ detail, disciplines, calendar, projects }: DemandViewProps
             reasonShownAbove={Boolean(invitation?.automatic)}
             calendar={calendar}
             hasDisciplines={disciplines.length > 0}
+            closedSince={closedWindowSince(disciplines, calendar.today)}
             onPropose={() => setProposing(true)}
           />
         </aside>

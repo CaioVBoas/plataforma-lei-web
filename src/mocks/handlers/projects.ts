@@ -1,5 +1,6 @@
 import { CLASS_LABELS } from '@/content/glossary';
 import { daysBetween, isLinkWindowOpen } from '@/domain/calendar';
+import { effectiveDates } from '@/domain/classDates';
 import { hasSlot } from '@/domain/classLimit';
 import { maxTeams } from '@/domain/disciplineRules';
 import { isAboveLevel } from '@/domain/matching';
@@ -63,7 +64,8 @@ export const proposeDemand = ({ demandId, disciplineId, teams, message }: Propos
   if (isAboveLevel(demand, discipline)) {
     throw new RuleError(`Esta demanda pede mais do que a altura do curso de ${discipline.name}. Se a turma dá conta, ajuste o cadastro dela.`);
   }
-  if (!isLinkWindowOpen(db.calendar)) throw new RuleError('O prazo para propor demandas neste semestre terminou.');
+  if (!discipline.dates) throw new RuleError('As datas desta turma ainda não foram preenchidas. Quem leciona precisa informá-las na turma.');
+  if (!isLinkWindowOpen(discipline, db.calendar.today)) throw new RuleError('O prazo semestral para vincular projetos já encerrou.');
   if (teams < 1 || teams > maxTeams(discipline)) throw new RuleError('O número de equipes precisa caber na turma.');
   if (note && note.length > PROPOSAL_LIMITS.message) throw new RuleError(`A mensagem passa de ${PROPOSAL_LIMITS.message} caracteres.`);
   const block = proposalBlock(db.projects, demandId, disciplineId);
@@ -104,12 +106,15 @@ export const startProject = (project: Project) => {
   if (!hasSlot(classLimitOf(project.organization.id), projectsOfOrganization(project.organization.id), project.demandId)) {
     throw new RuleError('O limite de turmas de vocês já foi atingido. Um lugar volta quando um projeto termina ou uma turma desiste.');
   }
+  const record = db.disciplines.find((candidate) => candidate.id === project.disciplineId);
+  const dates = record ? withUsage(record).dates : effectiveDates(undefined, db.calendar);
+  if (!dates) throw new RuleError('As datas desta turma ainda não foram preenchidas. Quem leciona precisa informá-las na turma.');
   const plan = generatePlan(project.demandId);
   Object.assign(project, {
     stage,
     title: plan[0]?.text || project.title,
     contact: { ...getContact(project.organization.id) },
-    milestones: buildMilestones(db.calendar),
+    milestones: buildMilestones(dates, db.calendar),
     plan,
     workload: generateWorkload(project.demandId),
   });

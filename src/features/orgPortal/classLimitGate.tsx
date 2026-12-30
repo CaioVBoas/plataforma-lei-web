@@ -7,12 +7,11 @@ import { ErrorState, LoadingState } from '@/components/feedback/queryStates';
 import { AccessibilityMenu } from '@/components/ui/accessibilityMenu';
 import { BrandMark } from '@/components/ui/brandMark';
 import { Button } from '@/components/ui/button';
-import { ConfirmDialog } from '@/components/ui/confirmDialog';
-import { ArrowRightIcon, CheckIcon, LogoutIcon } from '@/components/ui/icons';
+import { ArrowRightIcon, LogoutIcon } from '@/components/ui/icons';
 import { classLimitProblem } from '@/domain/classLimit';
 import { useLogout } from '@/features/auth/useAuth';
-import { pluralize } from '@/utils/format';
 import { visibleError } from '@/utils/formProblems';
+import { ClassLimitConfirmDialog } from './components/classLimitConfirmDialog';
 import { ClassLimitField } from './components/classLimitField';
 import { useDefineClassLimit, useOrgAccount } from './useOrgPortal';
 
@@ -76,20 +75,7 @@ const ClassLimitQuestion = () => {
         </Button>
       </form>
       {confirming !== null && (
-        <ConfirmDialog
-          tone="action"
-          icon={<CheckIcon size={24} />}
-          title={`Confirmar ${pluralize(confirming, 'turma', 'turmas')} ao mesmo tempo?`}
-          description="Depois de confirmar, esse número não pode ser mudado."
-          cancelLabel="Não, corrigir"
-          confirmLabel="Sim, confirmar"
-          confirmIcon={<CheckIcon size={20} />}
-          pending={define.isPending}
-          pendingLabel="Salvando"
-          error={define.error?.message}
-          onConfirm={() => define.mutate(confirming)}
-          onClose={close}
-        />
+        <ClassLimitConfirmDialog limit={confirming} pending={define.isPending} error={define.error?.message} onConfirm={() => define.mutate(confirming)} onClose={close} />
       )}
     </div>
   );

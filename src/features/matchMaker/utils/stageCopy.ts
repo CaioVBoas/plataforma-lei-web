@@ -76,7 +76,8 @@ export const resultsStage = (selected: DemandMatch | undefined, view: MatchMaker
   // O veredito e o motivo ficam no painel da demanda: o balão não os repete.
   if (match.suggestion) return { tone: 'action', pose: 'think', title: demand.title, text: 'O motivo da sugestão está no detalhe, junto do botão de propor.' };
   if (match.noVerdict) {
-    return { tone: 'action', pose: 'think', title: 'Sem competências definidas', text: `${demand.title} ainda não diz quais competências pede. Leia o problema para decidir se é da turma.` };
+    const missing = total === 0 ? `${demand.title} ainda não diz quais competências pede.` : `${discipline.name} ainda não tem competências marcadas.`;
+    return { tone: 'action', pose: 'think', title: 'Sem competências definidas', text: `${missing} Leia o problema para decidir se é da turma.` };
   }
   return {
     tone: 'action',

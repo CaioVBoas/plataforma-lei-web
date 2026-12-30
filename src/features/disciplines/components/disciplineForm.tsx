@@ -1,15 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { QueryView } from '@/components/feedback/queryStates';
 import { ChoiceChips } from '@/components/ui/choiceChips';
 import { Field, FormGroup, Input } from '@/components/ui/formControls';
 import { Tag } from '@/components/ui/tag';
-import type { CourseLevel } from '@/domain/types';
+import { EMPTY_CLASS_DATES } from '@/domain/classDates';
+import type { CourseLevel, SemesterCalendar } from '@/domain/types';
 import { cn } from '@/utils/cn';
 import { useSkillCatalog } from '../useDisciplines';
-import { disciplineSchema, type DisciplineFormValues } from '../disciplineSchema';
+import { disciplineSchema, sameDates, type DisciplineFormValues } from '../disciplineSchema';
+import type { DisciplineInput, DisciplineWithUsage } from '../types';
+import { ClassDatesFields } from './classDatesFields';
 import { LEVEL_COPY } from '../utils/disciplinePresentation';
-
-const EMPTY_DISCIPLINE: DisciplineFormValues = { name: '', code: '', level: 'intermediate', students: 40, teamSize: 5, skills: [] };
 
 const LEVELS: CourseLevel[] = ['intro', 'intermediate', 'advanced'];
 
@@ -40,35 +42,49 @@ const LevelPicker = ({ value, onChange }: { value: CourseLevel; onChange: (level
 
 interface DisciplineFormProps {
   formId: string;
-  defaultValues?: DisciplineFormValues;
-  onSubmit: (values: DisciplineFormValues) => void;
+  discipline: DisciplineWithUsage;
+  calendar: SemesterCalendar;
+  onSubmit: (input: DisciplineInput) => void;
 }
 
-/**
- * Só os campos. Quem usa decide onde ficam os botões e aponta para o
- * formulário pelo `formId`, o que permite usá-lo numa janela ou numa página.
- */
-export const DisciplineForm = ({ formId, defaultValues = EMPTY_DISCIPLINE, onSubmit }: DisciplineFormProps) => {
-  const { data: catalog = [] } = useSkillCatalog();
+/** Só os campos da edição. Quem usa decide onde ficam os botões e aponta para o formulário pelo `formId`. */
+export const DisciplineForm = ({ formId, discipline, calendar, onSubmit }: DisciplineFormProps) => {
+  const catalog = useSkillCatalog();
+  const fromCatalog = discipline.courseKey !== null;
+  const currentDates = discipline.dates ?? EMPTY_CLASS_DATES;
   const {
     register,
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<DisciplineFormValues>({ resolver: zodResolver(disciplineSchema), defaultValues });
+  } = useForm<DisciplineFormValues>({
+    resolver: zodResolver(disciplineSchema(calendar, currentDates, fromCatalog)),
+    defaultValues: { ...discipline, dates: currentDates },
+  });
 
   const [students, teamSize, skills] = useWatch({ control, name: ['students', 'teamSize', 'skills'] });
   const teams = students > 0 && teamSize > 0 ? Math.max(1, Math.floor(students / teamSize)) : 0;
 
+  const submit = ({ name, code, dates, ...values }: DisciplineFormValues) =>
+    onSubmit({ ...values, ...(!fromCatalog && { name, code }), ...(!sameDates(dates, currentDates) && { dates }) });
+
   return (
-    <form id={formId} onSubmit={handleSubmit(onSubmit)} noValidate className="@container">
-      <FormGroup title="Identificação">
+    <form id={formId} onSubmit={handleSubmit(submit)} noValidate className="@container">
+      <FormGroup title="Identificação" hint={fromCatalog ? 'Vem do catálogo de cadeiras.' : undefined}>
         <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
           <Field label="Nome" htmlFor={`${formId}-name`} error={errors.name?.message}>
-            <Input id={`${formId}-name`} placeholder="Ex.: Projetos de Software" {...register('name')} />
+            {fromCatalog ? (
+              <Input id={`${formId}-name`} readOnly value={discipline.name} />
+            ) : (
+              <Input id={`${formId}-name`} placeholder="Ex.: Projetos de Software" {...register('name')} />
+            )}
           </Field>
           <Field label="Código" htmlFor={`${formId}-code`} error={errors.code?.message}>
-            <Input id={`${formId}-code`} placeholder="Ex.: IF1015" {...register('code')} />
+            {fromCatalog ? (
+              <Input id={`${formId}-code`} readOnly value={discipline.code || 'Sem código'} />
+            ) : (
+              <Input id={`${formId}-code`} placeholder="Ex.: IF1015" {...register('code')} />
+            )}
           </Field>
         </div>
       </FormGroup>
@@ -95,15 +111,18 @@ export const DisciplineForm = ({ formId, defaultValues = EMPTY_DISCIPLINE, onSub
 
       <FormGroup
         title="O que a turma trabalha"
-        hint="Uma demanda combina quando a turma cobre pelo menos metade das competências pedidas."
+        hint="Opcional. Sem competências, não dá para dizer quais demandas combinam. Com elas, uma demanda combina quando a turma cobre pelo menos metade das pedidas."
         aside={<Tag tone={skills.length > 0 ? 'positive' : 'neutral'}>{skills.length === 1 ? '1 marcada' : `${skills.length} marcadas`}</Tag>}
       >
-        <Controller control={control} name="skills" render={({ field }) => <ChoiceChips label="Competências da turma" options={catalog} value={field.value} onChange={field.onChange} />} />
-        {errors.skills && (
-          <p role="alert" className="mt-2 text-small text-critical">
-            {errors.skills.message}
-          </p>
-        )}
+        <QueryView query={catalog} loadingLabel="Carregando as competências">
+          {(options) => (
+            <Controller control={control} name="skills" render={({ field }) => <ChoiceChips label="Competências da turma" options={options} value={field.value} onChange={field.onChange} />} />
+          )}
+        </QueryView>
+      </FormGroup>
+
+      <FormGroup title="Datas da turma" hint="Mudar as datas não altera as etapas de projetos já aceitos.">
+        <ClassDatesFields formId={formId} register={(field) => register(`dates.${field}`)} errors={errors.dates} />
       </FormGroup>
     </form>
   );

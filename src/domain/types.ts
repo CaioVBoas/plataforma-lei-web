@@ -10,11 +10,11 @@ export type IsoDate = string;
 export interface SemesterCalendar {
   id: string;
   startsAt: IsoDate;
-  endsAt: IsoDate;
-  /** Depois desta data nenhuma demanda nova entra em disciplina do semestre. */
-  linkDeadline: IsoDate;
-  midtermAt: IsoDate;
-  finalAt: IsoDate;
+  /** Nulas quando as datas são definidas em cada turma. */
+  endsAt: IsoDate | null;
+  linkDeadline: IsoDate | null;
+  midtermAt: IsoDate | null;
+  finalAt: IsoDate | null;
   /** Data de referência. Na demonstração fica fixa para os prazos fazerem sentido. */
   today: IsoDate;
 }
@@ -102,7 +102,7 @@ export interface DemandQuestion {
   replies: QuestionReply[];
 }
 
-/** Indicação de uma demanda a um docente, pelo L.E.I. ou pela sugestão automática forte: ele chega pelo e-mail direto nela. */
+/** Indicação de uma demanda a um docente, pelo L.E.I. ou pela sugestão automática forte ou boa: ele chega pelo e-mail direto nela. */
 export interface DemandInvitation {
   /** E-mail do docente indicado: só ele vê a indicação. */
   to: string;
@@ -184,8 +184,20 @@ export interface CoTeacher {
   name?: string;
 }
 
+export interface ClassDates {
+  /** Depois desta data nenhuma demanda nova entra na turma. */
+  linkDeadline: IsoDate;
+  midtermAt: IsoDate;
+  finalAt: IsoDate;
+  endsAt: IsoDate;
+}
+
 export interface Discipline {
   id: string;
+  /** A cadeira do catálogo. Nula nas turmas cadastradas antes dele. */
+  courseKey: string | null;
+  /** As que valem para a turma. Nulas quando falta alguma. */
+  dates: ClassDates | null;
   name: string;
   code: string;
   semester: string;

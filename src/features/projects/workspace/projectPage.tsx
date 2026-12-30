@@ -11,6 +11,7 @@ import { WarningNote } from '@/components/ui/warningNote';
 import { isAccepted, projectStage } from '@/domain/projectLifecycle';
 import type { Milestone, Project, SemesterCalendar } from '@/domain/types';
 import { useCalendar } from '@/features/calendar/useCalendar';
+import { useDisciplines } from '@/features/disciplines/useDisciplines';
 import { useDiscipline } from '@/features/disciplines/useDisciplines';
 import { useOrganization } from '@/features/organizations/useOrganizations';
 import { joinWithAnd } from '@/utils/format';
@@ -37,6 +38,7 @@ const TABS: { value: ProjectTab; label: string }[] = [
 const isProjectTab = (value: string | null): value is ProjectTab => TABS.some((tab) => tab.value === value);
 
 const ProjectView = ({ project, calendar }: { project: Project; calendar: SemesterCalendar }) => {
+  const { data: disciplines } = useDisciplines();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('aba');
   const tab: ProjectTab = isProjectTab(requestedTab) ? requestedTab : 'etapas';
@@ -105,7 +107,7 @@ const ProjectView = ({ project, calendar }: { project: Project; calendar: Semest
           {tab === 'etapas' && <MilestoneTimeline milestones={project.milestones} today={calendar.today} />}
           {/* Fica montado fora da aba: trocar de aba não pode descartar o que está sendo escrito. */}
           <div hidden={tab !== 'combinado'}>
-            <AgreementPanel side="teacher" project={project} />
+            <AgreementPanel side="teacher" project={project} endsAt={disciplines?.find(({ id }) => id === project.disciplineId)?.dates?.endsAt} />
           </div>
           {tab === 'plano' && <PlanTab project={project} today={calendar.today} />}
           {tab === 'demanda' && <DemandTab project={project} />}

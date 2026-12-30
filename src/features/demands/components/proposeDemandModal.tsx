@@ -7,13 +7,14 @@ import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, PlusIcon, SendIcon } from '@/
 import { Tag } from '@/components/ui/tag';
 import { Modal } from '@/components/ui/modal';
 import { Stepper } from '@/components/ui/stepper';
-import { formatShortDate } from '@/domain/calendar';
+import { formatShortDate, isLinkWindowOpen } from '@/domain/calendar';
 import { maxTeams } from '@/domain/disciplineRules';
 import { PROPOSAL_LIMITS, proposalBlock } from '@/domain/projectLifecycle';
 import { needsConfirmation, rankDisciplines, type DisciplineMatch } from '@/domain/matching';
 import { NO_SKILLS_LABEL, STRENGTH_COPY, SUGGESTION_ORIGIN } from '../utils/demandPresentation';
-import type { Demand, Project, SemesterCalendar } from '@/domain/types';
-import { DisciplineForm } from '@/features/disciplines/components/disciplineForm';
+import type { Demand, IsoDate, Project, SemesterCalendar } from '@/domain/types';
+import { useApprovedCourses } from '@/features/account/useAccount';
+import { NewClassForm } from '@/features/disciplines/components/newClassForm';
 import { useCreateDiscipline } from '@/features/disciplines/useDisciplines';
 import type { DisciplineWithUsage } from '@/features/disciplines/types';
 import { LEVEL_COPY, projectsLabel } from '@/features/disciplines/utils/disciplinePresentation';
@@ -28,7 +29,8 @@ import { WarningNote } from '@/components/ui/warningNote';
 const DEFAULT_TEAMS = 2;
 
 const BLOCK_COPY = { open: 'Já propôs esta demanda', refused: 'A organização já recusou esta turma' } as const;
-type Block = keyof typeof BLOCK_COPY | undefined;
+/** Por que a turma não pode propor, em texto. */
+type Block = string | undefined;
 
 interface DisciplineOptionProps {
   match: DisciplineMatch<DisciplineWithUsage>;
@@ -42,7 +44,7 @@ interface DisciplineOptionProps {
 
 const DisciplineOption = ({ match, demand, block, selected, name, onSelect }: DisciplineOptionProps) => {
   const { discipline } = match;
-  const counted = match.covered.length + match.missing.length === 0 ? NO_SKILLS_LABEL : `Cobre ${match.covered.length} de ${demand.skills.length} competências`;
+  const counted = match.noVerdict ? NO_SKILLS_LABEL : `Cobre ${match.covered.length} de ${demand.skills.length} competências`;
   // Turma abaixo do nível pedido não pode receber (RN-03).
   const blocked = match.aboveLevel || Boolean(block);
   return (
@@ -61,7 +63,7 @@ const DisciplineOption = ({ match, demand, block, selected, name, onSelect }: Di
         </span>
         <span className="mt-0.5 block text-small text-ink-2">
           {match.suggestion && !blocked ? `${SUGGESTION_ORIGIN}: ${STRENGTH_COPY[match.suggestion.strength].toLowerCase()}` : counted} ·{' '}
-          {block ? BLOCK_COPY[block] : match.aboveLevel ? `Acima do ${LEVEL_COPY[discipline.level].label.toLowerCase()}` : projectsLabel(discipline)}
+          {block ?? (match.aboveLevel ? `Acima do ${LEVEL_COPY[discipline.level].label.toLowerCase()}` : projectsLabel(discipline))}
         </span>
       </span>
     </label>
@@ -69,13 +71,13 @@ const DisciplineOption = ({ match, demand, block, selected, name, onSelect }: Di
 };
 
 /** O que acontece depois de enviar. Dito antes, para a decisão não ter surpresa. */
-const WhatHappensNext = ({ demand, calendar }: { demand: Demand; calendar: SemesterCalendar }) => (
+const WhatHappensNext = ({ demand, deadline }: { demand: Demand; deadline: IsoDate | undefined }) => (
   <div className="mt-6 rounded-md bg-canvas px-4 py-3.5">
     <p className="text-small font-medium text-ink">Depois de enviar</p>
     <ol className="mt-2 list-decimal space-y-1 pl-4 text-small text-ink-2">
       <li>{demand.organization.name} vê seu nome, a turma, as equipes e a mensagem, e aceita ou recusa.</li>
       <li>Se aceitar, vocês passam a ver o contato um do outro e o plano vem escrito para você revisar.</li>
-      <li>Você tem até {formatShortDate(calendar.linkDeadline)} para registrar no SIGAA. Até lá, pode desistir.</li>
+      <li>Você tem até {deadline ? formatShortDate(deadline) : 'o prazo da turma'} para registrar no SIGAA. Até lá, pode desistir.</li>
     </ol>
   </div>
 );
@@ -98,10 +100,16 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
   const formId = useId();
   const propose = useProposeDemand();
   const createDiscipline = useCreateDiscipline();
+  const { data: courses } = useApprovedCourses();
   const { data: projects = [] } = useProjects();
 
   const ranked = rankDisciplines(demand, disciplines);
-  const blockOf = (match: DisciplineMatch<DisciplineWithUsage>) => proposalBlock(projects, demand.id, match.discipline.id);
+  const blockOf = ({ discipline }: DisciplineMatch<DisciplineWithUsage>): Block => {
+    const block = proposalBlock(projects, demand.id, discipline.id);
+    if (block) return BLOCK_COPY[block];
+    if (isLinkWindowOpen(discipline, calendar.today)) return undefined;
+    return discipline.dates ? `Prazo encerrado em ${formatShortDate(discipline.dates.linkDeadline)}` : 'Faltam as datas da turma';
+  };
   const canPropose = (match: DisciplineMatch<DisciplineWithUsage>) => !match.aboveLevel && !blockOf(match);
   const firstAvailable = ranked.find(canPropose);
   const [chosenId, setChosenId] = useState(initialDisciplineId);
@@ -134,7 +142,7 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
     return (
       <Modal
         title="Cadastre a turma"
-        description={`Para propor "${demand.title}", primeiro diga qual turma é essa e o que ela trabalha.`}
+        description={`Para propor "${demand.title}", primeiro diga qual turma é essa.`}
         size="lg"
         onClose={onClose}
         footer={
@@ -143,16 +151,16 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
               {disciplines.length > 0 ? <ArrowLeftIcon size={20} /> : <CloseIcon size={20} />}
               {disciplines.length > 0 ? 'Voltar' : 'Cancelar'}
             </Button>
-            <Button variant="primary" size="xl" fullWidth type="submit" form={formId} disabled={createDiscipline.isPending}>
+            <Button variant="primary" size="xl" fullWidth type="submit" form={formId} disabled={createDiscipline.isPending || !courses?.length}>
               <ArrowRightIcon size={20} />
               Cadastrar e continuar
             </Button>
           </DialogActions>
         }
       >
-        <DisciplineForm
+        <NewClassForm
           formId={formId}
-          defaultValues={{ name: '', code: '', level: demand.level, students: 40, teamSize: 5, skills: demand.skills }}
+          calendar={calendar}
           onSubmit={(values) =>
             createDiscipline.mutate(values, {
               onSuccess: (discipline) => {
@@ -208,7 +216,7 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
           ))}
         </div>
         {!firstAvailable && (
-          <p className="mt-2.5 text-small text-caution">Nenhuma turma pode propor esta demanda: já propuseram, foram recusadas ou estão abaixo do nível pedido. Cadastre outra turma.</p>
+          <p className="mt-2.5 text-small text-caution">Nenhuma turma pode propor esta demanda: já propuseram, foram recusadas, passaram do prazo ou estão abaixo do nível pedido. Cadastre outra turma.</p>
         )}
         <Button size="sm" className="mt-3" onClick={() => setCreating(true)}>
           <PlusIcon size={16} />
@@ -228,9 +236,13 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
             </p>
           )}
           <p className="text-small text-ink-2">
-            A turma cobre {selectedMatch.covered.length} de {demand.skills.length} competências pedidas
-            {selectedMatch.missing.length > 0 && ` e não trabalha ${joinWithAnd(selectedMatch.missing)}`}. Dá para propor, mas o resultado com a organização fica
-            por sua conta.
+            {demand.skills.length > 0 && selectedMatch.discipline.skills.length > 0 && (
+              <>
+                A turma cobre {selectedMatch.covered.length} de {demand.skills.length} competências pedidas
+                {selectedMatch.missing.length > 0 && ` e não trabalha ${joinWithAnd(selectedMatch.missing)}`}.{' '}
+              </>
+            )}
+            Dá para propor, mas o resultado com a organização fica por sua conta.
           </p>
           <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-small text-ink">
             <input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} className="mt-0.5 accent-accent" />
@@ -265,7 +277,7 @@ export const ProposeDemandModal = ({ demand, disciplines, calendar, initialDisci
         <Textarea id={`${formId}-message`} rows={3} maxLength={PROPOSAL_LIMITS.message} value={message} onChange={(event) => setMessage(event.target.value)} />
       </Field>
 
-      <WhatHappensNext demand={demand} calendar={calendar} />
+      <WhatHappensNext demand={demand} deadline={selected?.dates?.linkDeadline} />
 
       {propose.isError && (
         <p role="alert" className="mt-4 text-small text-critical">

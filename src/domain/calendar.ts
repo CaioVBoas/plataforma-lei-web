@@ -1,4 +1,4 @@
-import type { ClockTime, IsoDate, SemesterCalendar } from './types';
+import type { ClockTime, Discipline, IsoDate, SemesterCalendar } from './types';
 
 const DAY_MS = 86_400_000;
 
@@ -49,10 +49,17 @@ export const formatRelativeDays = (from: IsoDate, to: IsoDate) => {
   return days > 0 ? `em ${days} dias` : `há ${-days} dias`;
 };
 
-export const semesterWeek = (calendar: SemesterCalendar) => {
-  const total = Math.ceil(daysBetween(calendar.startsAt, calendar.endsAt) / 7);
-  const current = Math.min(total, Math.max(0, Math.floor(daysBetween(calendar.startsAt, calendar.today) / 7) + 1));
-  return { current, total };
+/** Sem o fim do semestre no calendário, só há a semana atual. */
+export const semesterWeek = ({ startsAt, endsAt, today }: SemesterCalendar) => {
+  const total = endsAt ? Math.ceil(daysBetween(startsAt, endsAt) / 7) : undefined;
+  const week = Math.max(0, Math.floor(daysBetween(startsAt, today) / 7) + 1);
+  return { current: total ? Math.min(total, week) : week, total };
 };
 
-export const isLinkWindowOpen = (calendar: SemesterCalendar) => daysBetween(calendar.today, calendar.linkDeadline) >= 0;
+export const isLinkWindowOpen = ({ dates }: Pick<Discipline, 'dates'>, today: IsoDate) => dates !== null && daysBetween(today, dates.linkDeadline) >= 0;
+
+/** O último prazo, só quando há turma e o de todas já passou. */
+export const closedWindowSince = (turmas: Pick<Discipline, 'dates'>[], today: IsoDate): IsoDate | undefined => {
+  const passed = turmas.flatMap(({ dates }) => (dates && daysBetween(today, dates.linkDeadline) < 0 ? [dates.linkDeadline] : []));
+  return passed.length > 0 && passed.length === turmas.length ? passed.sort()[passed.length - 1] : undefined;
+};
