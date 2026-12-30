@@ -1,7 +1,7 @@
 import { CLASS_LABELS } from '@/content/glossary';
 import { useId, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { QueryView } from '@/components/feedback/queryStates';
+import { PendingState, QueryView } from '@/components/feedback/queryStates';
 import { useToast } from '@/components/feedback/toastContext';
 import { Button } from '@/components/ui/button';
 import { buttonClassName } from '@/components/ui/buttonStyles';
@@ -31,11 +31,13 @@ import { ConfirmDialog } from '@/components/ui/confirmDialog';
 const Empty = ({ children }: { children: string }) => <p className="text-small text-ink-3">{children}</p>;
 
 const DisciplineProjects = ({ discipline }: { discipline: DisciplineWithUsage }) => {
-  const { data: projects = [] } = useProjects();
-  const { data: calendar } = useCalendar();
+  const projectsQuery = useProjects();
+  const calendarQuery = useCalendar();
+  const projects = projectsQuery.data;
+  const calendar = calendarQuery.data;
+  if (!projects || !calendar) return <PendingState queries={[projectsQuery, calendarQuery]} />;
   // Recusadas e desistências ficam só em Projetos.
   const own = projects.filter((project) => project.disciplineId === discipline.id && (isAccepted(project) || project.stage === 'sent'));
-  if (!calendar) return null;
   if (own.length === 0) return <Empty>Nenhum projeto nesta turma ainda. Veja as demandas que combinam logo abaixo.</Empty>;
 
   return (
@@ -49,10 +51,12 @@ const DisciplineProjects = ({ discipline }: { discipline: DisciplineWithUsage })
 
 /** Demandas livres em que a turma cobre metade das competências e que cabem na altura do curso, como no cardápio. */
 const MatchingDemands = ({ discipline }: { discipline: DisciplineWithUsage }) => {
-  const { data: menu = [] } = useMenu();
-  const { data: calendar } = useCalendar();
+  const menuQuery = useMenu();
+  const calendarQuery = useCalendar();
+  const menu = menuQuery.data;
+  const calendar = calendarQuery.data;
+  if (!menu || !calendar) return <PendingState queries={[menuQuery, calendarQuery]} />;
   const matches = matchingDemands(menu, discipline);
-  if (!calendar) return null;
   if (matches.length === 0) return <Empty>Nenhuma demanda livre combina agora. Revise as competências da turma, logo abaixo, se ela trabalha mais coisas.</Empty>;
 
   return (
