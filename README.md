@@ -26,7 +26,7 @@ Em produção na VM do CIn (`/srv/plataforma-lei/web`), o container é orquestra
 | `npm run build` | Typecheck (`tsc -b`) + build de produção |
 | `npm run lint` | Oxlint |
 
-A página inicial (`/`) é o portal público do L.E.I. Para entrar como docente, use qualquer e-mail `@ufpe.br` ou `@cin.ufpe.br` com qualquer senha, ou crie uma conta em **Criar conta**. Para entrar como organização, escolha **Organização** na entrada e use qualquer e-mail e senha: a demonstração abre a conta do Hospital das Clínicas. Em **Criar conta** dá para cadastrar uma organização nova. O estudante aparece como "em breve".
+A página inicial (`/`) é o portal público do L.E.I. Para entrar como docente, use qualquer e-mail `@ufpe.br` ou `@cin.ufpe.br` com qualquer senha, ou crie uma conta em **Criar conta**. Para entrar como organização, escolha **Organização** na entrada e use qualquer e-mail e senha: a demonstração abre a conta do Hospital das Clínicas. Com `marcos.lima@exemplo.org.br` ela abre uma organização que ainda não informou o limite de turmas, para ver a pergunta do primeiro acesso (recarregar a página volta ao Hospital das Clínicas). Em **Criar conta** dá para cadastrar uma organização nova. O estudante aparece como "em breve".
 
 ## E-mails
 
@@ -61,7 +61,7 @@ O front não envia e-mail: o envio (nodemailer) fica na API, em `plataforma-lei-
 | Projetos | Que turma está trabalhando no meu problema e em que etapa? |
 | Perfil da organização | O que os docentes leem sobre nós e quem é o ponto focal? |
 
-No cardápio, o docente reserva uma demanda por 7 dias enquanto decide e depois a leva para uma disciplina. Todo projeto passa pelas mesmas seis etapas: revisar o plano, reunião de abertura, registro no SIGAA, entrega parcial, entrega final e encerramento. O estado do projeto (planejamento, em andamento, concluído) é calculado a partir delas.
+No cardápio, o docente escolhe uma demanda livre e a leva direto para uma disciplina. Todo projeto passa pelas mesmas seis etapas: revisar o plano, reunião de abertura, registro no SIGAA, entrega parcial, entrega final e encerramento. O estado do projeto (planejamento, em andamento, concluído) é calculado a partir delas.
 
 ## Stack
 
@@ -71,7 +71,7 @@ React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, React
 
 ```
 src/
-├── domain/          # Entidades e regras puras, sem React: calendário, reserva, compatibilidade, ciclo do projeto
+├── domain/          # Entidades e regras puras, sem React: calendário, compatibilidade, ciclo do projeto
 ├── assets/brand/    # Logotipo oficial em SVG (horizontal, empilhado, centralizado, caixa alta e símbolo). Ver o README da pasta
 ├── assets/portal/   # Fotos do portal público, do Início e da entrada, com origem e crédito no README
 ├── assets/covers/   # Capas de organizações e demandas, pelo id; crédito em lib/covers.ts
@@ -96,10 +96,10 @@ src/
 | Feature | Telas |
 | --- | --- |
 | `home` | Início: próximos passos e demandas sugeridas |
-| `demands` | Cardápio, detalhe com a reserva e a janela "Levar para uma disciplina" |
+| `demands` | Cardápio, detalhe da demanda e a janela "Levar para uma disciplina" |
 | `projects` | `list/` (lista de projetos), `workspace/` (próximo passo, etapas, plano e organização) e `shared/` (o que outras telas usam) |
 | `disciplines` | Disciplinas, cadastro e detalhe com as demandas que combinam |
-| `matchMaker` | Match Maker: escolher a turma, ver as demandas que combinam e reservar ou levar, com o mascote guiando |
+| `matchMaker` | Match Maker: escolher a turma, ver as demandas que combinam e levar para a turma, com o mascote guiando |
 | `organizations` | Organizações e detalhe com contato e histórico |
 | `landing` | Portal público: abertura com fotos, perfis, boas-vindas, carrossel e como funciona |
 | `notifications` | Sino e página de avisos, derivados do cardápio, dos projetos e do calendário |
@@ -113,12 +113,12 @@ src/
 - **Páginas só falam com hooks.** Uma página nunca importa `mocks/` nem `lib/api-client` diretamente.
 - **Features podem usar hooks e componentes de outra feature**, mas nunca os handlers do mock. Em `projects`, o que é usado de fora fica em `projects/shared/`.
 - **Padrão de pastas:** página, hook primário, API e tipos na raiz da feature; subpasta só para `components/`, `utils/` e hooks auxiliares. Detalhes em [`docs/plano-reestruturacao-frontend.md`](docs/plano-reestruturacao-frontend.md).
-- **Taxonomia de elementos:** rótulo estático e estado (livre, reservada, combina, cabe no semestre) são `Tag`, com `tone` suave dos tokens, link de texto usa `textLinkClassName`, ação é `Button` (ou `buttonClassName` num `Link`) e menu de ações é `ActionMenu`. Contagem é texto puro, nunca pílula. Detalhes na seção 7 do [`docs/fluxos.md`](docs/fluxos.md).
+- **Taxonomia de elementos:** rótulo estático e estado (livre, em projeto, combina, cabe no semestre) são `Tag`, com `tone` suave dos tokens, link de texto usa `textLinkClassName`, ação é `Button` (ou `buttonClassName` num `Link`) e menu de ações é `ActionMenu`. Contagem é texto puro, nunca pílula. Detalhes na seção 7 do [`docs/fluxos.md`](docs/fluxos.md).
 - **Listas usam `ItemList` e `Item`:** âncora de 40px, até três linhas e linha inteira clicável. Link ou botão dentro do item leva `aboveRowLink`.
 - **Datas só com `formatShortDate`** ("21 ago 2026").
 - **Fotos com licença que exige crédito** levam o crédito junto da foto (`PhotoCreditLine`). Fotos esperando crédito ou autorização ficam em `image/pendentes`, fora do código.
 - **Marca:** use só os SVGs de `src/assets/brand` pelo componente `BrandMark`; o favicon é o ícone da marca (`src/assets/brand/icone/plei-icone.svg`, copiado em `public/favicon.svg`).
-- **Identidade visual:** paleta do CIn, nos arquivos de `src/assets/brand` (ver o `LEIA-ME.txt` de lá). Vermelho CIn (`accent`, `cin`) para ação e marca, Grafite (`brand`, `nav-active`) para identidade e "onde estou", Cinza claro (`canvas`, `brand-50`) nos fundos, branco como base e laranja âmbar (`reserve`) só na reserva. Regras 13 a 16 da seção 7 do `docs/fluxos.md`.
+- **Identidade visual:** paleta do CIn, nos arquivos de `src/assets/brand` (ver o `LEIA-ME.txt` de lá). Vermelho CIn (`accent`, `cin`) para ação e marca, Grafite (`brand`, `nav-active`) para identidade e "onde estou", Cinza claro (`canvas`, `brand-50`) nos fundos, branco como base. Regras 13 a 16 da seção 7 do `docs/fluxos.md`.
 - **Cor, fonte, raio e movimento vêm dos tokens** do `index.css`. Não use hex solto nos componentes.
 - **URLs só em `routes/paths.ts`, chaves de cache só em `lib/queryKeys.ts`.**
 - **Arquivos em camelCase** (`projectPage.tsx`, `useProjects.ts`, `demandPresentation.ts`).

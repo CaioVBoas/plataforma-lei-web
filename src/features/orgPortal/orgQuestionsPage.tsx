@@ -44,6 +44,9 @@ const whenLabel = (stamp: string, today: string) => {
   return formatShortDate(date);
 };
 
+/** Só demanda no cardápio espera resposta: em projeto, a organização fala direto com o docente. */
+const isWaiting = (demand: Demand, question: DemandQuestion) => demand.status === 'open' && !isAnswered(question);
+
 /** A última mensagem da conversa, para a prévia e a ordem da lista. */
 const lastOf = (questions: DemandQuestion[]) => {
   const last = conversationOf(questions).at(-1);
@@ -141,7 +144,7 @@ export const OrgQuestionsPage = () => {
   const months = [...new Set(allQuestions.map((question) => question.askedAt.slice(0, 7)))].sort();
 
   const passes = (demand: Demand, question: DemandQuestion) =>
-    (situation === ALL || (situation === 'esperando' ? !isAnswered(question) : isAnswered(question))) &&
+    (situation === ALL || (situation === 'esperando' ? isWaiting(demand, question) : isAnswered(question))) &&
     (teacherFilter === ALL || question.teacherName === teacherFilter) &&
     (!month || question.askedAt.startsWith(month)) &&
     (!term || normalizeText(`${demand.title} ${question.text} ${question.replies.map((reply) => reply.text).join(' ')} ${question.teacherName}`).includes(term));
@@ -154,7 +157,7 @@ export const OrgQuestionsPage = () => {
       return {
         demand,
         questions,
-        waiting: questions.filter((question) => !isAnswered(question)).length,
+        waiting: questions.filter((question) => isWaiting(demand, question)).length,
         stamp: last.stamp,
         when: last.stamp ? whenLabel(last.stamp, calendar.today) : '',
         preview: last.text,
@@ -165,6 +168,8 @@ export const OrgQuestionsPage = () => {
     .sort((a, b) => b.stamp.localeCompare(a.stamp));
   const waitingList = conversations.filter((conversation) => conversation.waiting > 0);
   const answeredList = conversations.filter((conversation) => conversation.waiting === 0);
+  // Pergunta que ficou sem resposta quando a demanda virou projeto não é "respondida".
+  const settledTitle = answeredList.every((conversation) => conversation.questions.every(isAnswered)) ? 'Já respondidas' : 'Nada a responder';
 
   const openId = param('conversa');
   const open = conversations.find((conversation) => conversation.demand.id === openId);
@@ -190,7 +195,7 @@ export const OrgQuestionsPage = () => {
           onChange={(value) => setParam('situacao', value)}
           options={[
             { value: 'todas', label: 'Todas as perguntas', count: allQuestions.length },
-            { value: 'esperando', label: 'Esperando resposta', count: allQuestions.filter((question) => !isAnswered(question)).length },
+            { value: 'esperando', label: 'Esperando resposta', count: demands.flatMap((demand) => demand.questions.filter((question) => isWaiting(demand, question))).length },
             { value: 'respondidas', label: 'Já respondidas', count: allQuestions.filter(isAnswered).length },
           ]}
         />
@@ -240,7 +245,7 @@ export const OrgQuestionsPage = () => {
                 </ConversationGroup>
               )}
               {answeredList.length > 0 && (
-                <ConversationGroup title={`Já respondidas · ${answeredList.length}`}>
+                <ConversationGroup title={`${settledTitle} · ${answeredList.length}`}>
                   {answeredList.map((conversation) => (
                     <ConversationItem
                       key={conversation.demand.id}
@@ -274,7 +279,7 @@ export const OrgQuestionsPage = () => {
                       <div className="min-w-0">
                         <h2 className="text-h4">{shown.demand.title}</h2>
                         <div className="mt-1">
-                          <StageTag stage={shown.demand.status === 'reserved' ? 'reserved' : shown.demand.status === 'open' ? 'open' : 'in-project'} />
+                          <StageTag stage={shown.demand.status} />
                         </div>
                       </div>
                       <Link to={paths.orgDemand(shown.demand.id)} className={buttonClassName({ variant: 'secondary' })}>

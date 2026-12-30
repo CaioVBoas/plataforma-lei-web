@@ -40,6 +40,11 @@ export const markOrgTutorialSeen = () =>
     ? mockRequest(() => server.markTutorialSeen())
     : api.patch<OrgAccount>('/org-portal/account', { tutorialSeen: true }).then((response) => response.data);
 
+export const defineClassLimit = async (classLimit: number): Promise<void> => {
+  if (mocksEnabled) return mockRequest(() => server.defineClassLimit(classLimit));
+  await apiClient.post('/org-portal/account/class-limit', { classLimit });
+};
+
 export const getOrgProfile = () =>
   mocksEnabled
     ? mockRequest(() => server.getProfile())

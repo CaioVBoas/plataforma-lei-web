@@ -9,8 +9,6 @@ export const STAGE_COPY: Record<OrgDemandStage, { label: string; tone: StatusTon
   'in-review': { label: 'Na triagem do L.E.I.', tone: 'accent' },
   'needs-changes': { label: 'Ajuste pedido', tone: 'caution' },
   open: { label: 'No cardápio', tone: 'positive' },
-  // A reserva é do docente: para a organização, alguém está avaliando. Laranja fica só no portal do docente.
-  reserved: { label: 'Um docente está avaliando', tone: 'accent' },
   'in-project': { label: 'Em projeto', tone: 'positive' },
   done: { label: 'Concluída', tone: 'neutral' },
 };
@@ -18,7 +16,7 @@ export const STAGE_COPY: Record<OrgDemandStage, { label: string; tone: StatusTon
 /** As abas da lista de demandas, na ordem do caminho de um pedido. */
 export const VIEW_STAGES: Record<OrgDemandsView, OrgDemandStage[]> = {
   preparo: ['draft', 'needs-changes', 'in-review'],
-  cardapio: ['open', 'reserved'],
+  cardapio: ['open'],
   projeto: ['in-project'],
   concluidas: ['done'],
 };
@@ -34,7 +32,7 @@ export const VIEW_LABELS: Record<OrgDemandsView, string> = {
 export const JOURNEY = [
   { label: 'Envio', stages: ['draft'] },
   { label: 'Triagem do L.E.I.', stages: ['in-review', 'needs-changes'] },
-  { label: 'No cardápio', stages: ['open', 'reserved'] },
+  { label: 'No cardápio', stages: ['open'] },
   { label: 'Projeto com a turma', stages: ['in-project'] },
   { label: 'Concluída', stages: ['done'] },
 ] as const satisfies readonly { label: string; stages: readonly OrgDemandStage[] }[];
